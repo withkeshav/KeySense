@@ -10,7 +10,7 @@ apply the idea without the tool. Official sources support further study.
 | Topic | Expected skill | Practice or evidence |
 |---|---|---|
 | Wallet roles and custody | Separate interface, signer and chain data | Draw a trust map |
-| Entropy, seed words and checksum | Separate valid encoding from unpredictable generation | Bit explorer, checksum editor, entropy comparison |
+| Entropy, seed phrases and checksum | Separate valid encoding from unpredictable generation | Bit explorer, checksum editor, entropy comparison |
 | Keys and signatures | Separate key control from safe intent | Public/private key and address displays |
 | HD paths and hardened derivation | Read account, change and index; explain xpub limits | Six-step Key paths walkthrough and tree inspector |
 | Addresses and networks | Check network, asset and complete destination | Chain reference and address-format examples |

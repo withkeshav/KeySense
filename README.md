@@ -13,16 +13,16 @@ Created by [Keshav Maheshwari](https://www.withkeshav.com)
 - **Wallet course** - Twenty lessons from custody and keys to fees, permissions,
   backups, hardware signing, multisig, smart accounts and cross-chain risks.
   Worked examples, explained checks and official sources connect concepts to practice.
-- **Home** - Multi-chain HD derivation: Ethereum, Bitcoin (Legacy, SegWit, Native SegWit, Taproot), Solana, Tron, Litecoin, Dogecoin, Cosmos, Sui, Aptos
+- **Home** - Multi-chain HD derivation: Ethereum, Bitcoin (Legacy, SegWit, Native SegWit, Taproot), Solana, Tron, Litecoin, Dogecoin, Cosmos, Sui, Aptos. The language selector covers all nine offered BIP39 wordlists: English, Czech, Spanish, French, Italian, Japanese, Korean, Chinese Simplified and Chinese Traditional.
 - **Vanity Miner** - Offline EVM vanity address generator
 - **Brain Wallet** - SHA-256 passphrase -> BIP39 mnemonic -> deterministic wallet, with optional custom path override
-- **Key paths** - The live six-step derivation walkthrough, with interactive builder, quizzes, verify badges, and Recovery Detective: a public-example address-matching exercise.
-- **Blockchain Guide** - Address format reference across chains
-- **Advanced practice** - Typo suggestions, missing-word candidates and comparison
-  against fifteen listed wallet paths. No match is not proof of no funds or wrong words.
+- **Key paths** - The live six-step derivation walkthrough, with interactive builder, quizzes, verify badges, chain-aware tree inspector, and Recovery Detective: a public-example address-matching exercise.
+- **Blockchain Guide** - Address format reference across chains, a local public-address decoder (format, prefix, network and checksum, with no balance or explorer lookup), and an offline and trust checks card.
+- **Advanced practice** - Typo suggestions, missing-word candidates, comparison
+  against twelve listed wallet paths, and public-example restore practice: a restore-mismatch guide and a restore comparison. No match is not proof of no funds or wrong words.
 - **Paper output** - Print example key data. The printer and its stored jobs are part
   of the exposure risk; printing does not create an air gap.
-- **Entropy Lab** - Generate seeds from dice rolls or coin flips
+- **Entropy Lab** - Generate seeds from dice rolls or coin flips. Rolls are mixed with browser randomness by default, Reproducible mode uses typed input alone, Simulate 50 rolls reaches the 12-word gate, and a saved-salt field replays a mixed seed from the same rolls and salt.
 
 The wallet course includes ten paper-based practice cases. Each asks for a decision,
 evidence and limits before revealing a model answer. Changed cases test whether
@@ -50,21 +50,26 @@ if the page looks unstyled. Opening a detached copy of `index.html` is not enoug
 To try Recovery Detective, open **Key paths** and scroll below the mixed practice
 questions. It uses fixed public examples, never reads the active seed, and saves no progress.
 
+For restore practice, open **Advanced practice**. The restore-mismatch guide and
+test-restore comparison use the public test phrase, never read the active seed and
+save no progress. The header **Offline capable** badge and the Home **Offline use and
+verification** link open the in-app offline and trust checks in **Blockchain guide**.
+
 ## Tests and CI
 
 ```bash
 npm test
 ```
 
-Runs the full vector and safety suite in Node against the same `src/*.js` files the browser loads: official BIP/SLIP and maintainer fixtures, plus explicitly labelled cross-tool regression examples, the entropy lab, the brain wallet including custom path vectors, the RNG fail-closed suite, and a vendor pin guard. GitHub Actions runs it on Node 22 and 24 for pushes to main/master and pull requests, and re-verifies the vendored supply chain on a weekly schedule. See [RELEASE.md](RELEASE.md) for the release checklist.
+Runs the full vector and safety suite in Node against the same `src/*.js` files the browser loads: official BIP/SLIP and maintainer fixtures, all nine BIP39 wordlists, plus explicitly labelled cross-tool regression examples, the entropy lab, the brain wallet including custom path vectors, the address decoder, restore practice, the RNG fail-closed suite, and a vendor pin guard. GitHub Actions runs it on Node 22 and 24 for pushes to main/master and pull requests, and re-verifies the vendored supply chain on a weekly schedule. See [RELEASE.md](RELEASE.md) for the release checklist.
 
 ## Privacy
 
-The app does not upload wallet inputs. Default downloads are tracker-free and store only the theme preference in `localStorage`. The optional hosted package loads cookieless InsightFlare analytics, which also uses browser storage. Hosting processes request metadata. Clipboard tools, printing and compromised devices can expose inputs. See [PRIVACY.md](PRIVACY.md) for the full policy, including offline use.
+The app does not upload wallet inputs. Default downloads are tracker-free and store only the theme preference in `localStorage`. The hosted package permits Cloudflare Web Analytics if Cloudflare proxies the domain and injects its beacon; it adds no tracker tag of its own. Hosting processes request metadata. Clipboard tools, printing and compromised devices can expose inputs. See [PRIVACY.md](PRIVACY.md) for the full policy, including offline use.
 
 ## Research
 
-The Key paths tab is built on published research, and the research is done in the open. The plan, the misconception inventory, the learning science brief with its primary sources, the prior art teardown and the reader measurement kit all live in [docs/learn-research](docs/learn-research), and the plain language summary is on the wiki at [wiki/Learn-Research.md](wiki/Learn-Research.md).
+The Key paths tab is built on published research, and the research is done in the open. The misconception inventory, learning science brief with its primary sources, prior art teardown, curriculum, visual system reference and reader measurement kit all live in [docs/learn-research](docs/learn-research), and the plain language summary is on the wiki at [wiki/Learn-Research.md](wiki/Learn-Research.md).
 
 Reading level is checked by a gate you can run yourself:
 
@@ -74,7 +79,7 @@ npm run test:readability
 
 It measures running prose per teaching segment against a recorded baseline, keeps tables and diagrams in a separate reported bucket, and says plainly when it cannot measure rather than reporting a pass. Nothing in this research is measured on you: the reader session page runs offline and stores nothing. See [PRIVACY.md](PRIVACY.md) and the wiki at [github.com/withkeshav/KeySense/wiki](https://github.com/withkeshav/KeySense/wiki).
 
-Future learning tools are proposed in [wallet feature research](docs/learn-research/WALLET-FEATURE-RESEARCH.md). They are not implemented in this release.
+Future learning tools are proposed in [wallet feature research](docs/learn-research/WALLET-FEATURE-RESEARCH.md). They are not implemented.
 
 ## Contributing
 
@@ -93,7 +98,7 @@ Use HTTPS for a hosted copy. For local offline learning, open `index.html` direc
 
 Zero framework, zero build step. Pure HTML, CSS, and vanilla JavaScript.
 
-**Local cryptographic libraries.** Every cryptographic dependency is vendored into `src/vendor/` and served from the same origin as the page. The hosted-only analytics script is a separate remote-code trust dependency; use a tracker-free download offline for local experiments. Serving them locally also means the page works with the network switched off, and that you can diff what a server sends you against this repository.
+**Local cryptographic libraries.** Every cryptographic dependency is vendored into `src/vendor/` and served from the same origin as the page. The default package loads no remote scripts. The hosted package adds CSP allowances for Cloudflare Web Analytics, which remains a remote-code trust dependency if Cloudflare injects its beacon; use a tracker-free download offline for local experiments. Serving libraries locally also means the page works with the network switched off, and that you can diff what a server sends you against this repository.
 
 - [ethers.js](https://github.com/ethers-io/ethers.js) 5.8.0 - BIP39 mnemonic, BIP32 HD derivation, EVM addresses
 - [tweetnacl](https://github.com/dchest/tweetnacl-js) 1.0.3 - Ed25519 key pairs (Solana, Sui, Aptos)
@@ -135,14 +140,13 @@ Free to download and use, including commercially, unmodified. Modifying, rebrand
 
 Made and maintained by <a href="https://www.withkeshav.com" target="_blank" rel="noopener">Keshav Maheshwari</a>.
 
-### Hosted analytics packaging
+### Hosted packaging
 
 Default: `npm run package:site -- /tmp/keysense-offline` produces a tracker-free
-public package. For keysense.withkeshav.com only, use
-`npm run package:site -- /tmp/keysense-hosted --hosted`.
-This requires the git-ignored `private/hosted-analytics.json` settings file
-(see [RELEASE.md](RELEASE.md)) and inserts its configured tracker tag exactly once in the generated document
-head and allows stats.withkeshav.com in both `script-src` and `connect-src`.
-It does not modify the source page or add tracking to tests or internal tools.
-The site ID is public, not a secret. Do not distribute the hosted package as the
-offline download. See [PRIVACY.md](PRIVACY.md) for the additional trust and data use.
+public package with `script-src 'self'` and `connect-src 'none'`. For
+keysense.withkeshav.com only, use `npm run package:site -- /tmp/keysense-hosted --hosted`.
+That mode adds only the Cloudflare Web Analytics CSP allowances, needs no local
+settings file, and injects no script tag. Cloudflare can collect visit data only
+if its zone injects the beacon. It does not modify the source page or add tracking
+to tests or internal tools. Do not distribute the hosted package as the offline
+download. See [PRIVACY.md](PRIVACY.md) for the additional trust and data use.

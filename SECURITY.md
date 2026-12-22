@@ -4,7 +4,7 @@ The app processes wallet inputs locally and does not upload them. Copying, print
 
 ## Network activity
 
-The app loads its own files and does not make background wallet-data requests. External source links navigate to other sites. Hosting may produce its own security reports.
+The app loads its own files and does not make background wallet-data requests. External source links open other sites. Hosting may produce its own security reports.
 
 In the default tracker-free package, every library is vendored into `src/vendor/` and served from the same origin as the page, so nothing is fetched from a CDN or any other third party. That page contains no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry of any kind. Once the page has loaded you can disconnect the network entirely and everything still works, on every tab and every chain.
 
@@ -12,7 +12,7 @@ The default page also ships a Content-Security-Policy that includes `connect-src
 
 The optional Brain Wallet custom path selects a locally derived address and is not sent by the app.
 
-Opening the page as a `file://` URL works for everything, including Solana, Sui and Aptos. There is no dynamic `import()` and nothing requires a secure context, so the whole tool runs from a USB stick on a machine with no network stack. `npm test` checks the vectors; `npm run test:browser` checks the page in headless Chrome from both `file://` and a locally served release.
+The local address decoder and restore practice cards also make no network requests and use only public test values. Opening the page as a `file://` URL works for everything, including Solana, Sui and Aptos. There is no dynamic `import()` and nothing requires a secure context, so the whole tool runs from a USB stick on a machine with no network stack. `npm test` checks the vectors; `npm run test:browser` checks the page in headless Chrome from both `file://` and a locally served release.
 
 ## Verifying the vendored libraries
 
@@ -86,9 +86,9 @@ If you find a security issue, please open an issue on GitHub rather than emailin
 
 ## Address format evidence
 
-Chain addresses are pinned in `test/vectors.js` to either a published BIP/SLIP, or to fixtures from the chain maintainers' own repositories (Sui SDK, Aptos TS SDK, CosmJS), each with a file path and commit hash in a comment. Run `npm test` to re-check the shipped code against those values. Rows tagged `crosstool-locked` or `no-official-vector` are regression locks only; see `audit/AUDIT.md` section 5 for what is still open (notably Tron).
+Chain addresses are pinned in `test/vectors.js` to either a published BIP/SLIP, or to fixtures from the chain maintainers' own repositories (Sui SDK, Aptos TS SDK, CosmJS), each with a file path and commit hash in a comment. Run `npm test` to re-check the shipped code against those values. Rows tagged `crosstool-locked` or `no-official-vector` are regression locks only; see `audit/AUDIT.md` section 5 for what is still open (Tron in particular).
 
-These derivation checks do not add runtime network dependencies. The optional hosted analytics package has the separate network access described below.
+These derivation checks do not add runtime network dependencies. The hosted package has the separate Cloudflare Web Analytics CSP described below.
 
 ## For Testing and Educational Purposes Only
 
@@ -119,11 +119,17 @@ The optional build uses esbuild 0.28.1. Runtime library notices are retained in
 `src/vendor/NOTICES.txt`. Never automatically replace a cryptographic library: review
 its changes, update the hash, and rerun known-answer and browser checks first.
 
-## Optional hosted analytics
+## Optional hosted CSP for Cloudflare Web Analytics
 
-The `--hosted` package inserts InsightFlare in the document head and permits
-stats.withkeshav.com in both `script-src` and `connect-src`. This permits remote
-code to run in the same document as wallet inputs and allows outbound analytics
-requests. It is an additional trust dependency, not a sandboxed widget.
-Default packages and test pages retain `connect-src 'none'` and no tracker.
-Use a default download offline when network isolation matters. See [PRIVACY.md](PRIVACY.md).
+The `--hosted` package changes only the page Content-Security-Policy: it permits
+scripts from static.cloudflareinsights.com and connections to cloudflareinsights.com
+and the same-origin /cdn-cgi/rum endpoint. It does not inject a tracker tag and
+uses no local analytics settings file. This mode exists so Cloudflare Web Analytics
+can collect page-view measurements if Cloudflare proxies the domain and injects its
+beacon. Default packages and test pages retain `script-src 'self'`,
+`connect-src 'none'` and no tracker, and block an injected beacon.
+
+If Cloudflare injects the beacon, remote JavaScript runs in the same document as
+wallet inputs and can send measurements to Cloudflare. That is an additional trust
+dependency, not a sandboxed widget. Use a default download offline when network
+isolation matters. See [PRIVACY.md](PRIVACY.md).

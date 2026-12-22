@@ -1,20 +1,22 @@
 # Learn research
 
-This folder is the research behind the Learn Paths tab, published as it is done. It is the canonical
-copy: the numbered questions, the evidence, the measurements and the plan for the rebuild all live
-here so anyone can read them, check them, or disagree with them in public.
+This folder is the research and current reference material behind the Learn Paths tab. The evidence
+briefs, measurement kit and visual system reference live here so anyone can read them, check them,
+or disagree with them in public.
 
 ## What is here
 
 | File | What it is | Status |
 |---|---|---|
-| [PLAN.md](PLAN.md) | The research plan: 7 questions, 6 phases, the deliverables, and the progress log | Approved, in progress |
-| [OUTLINE.md](OUTLINE.md) | The proposed rebuild of the Learn tab, segment by segment, with success criteria | Approved, in progress |
-| [MISCONCEPTIONS.md](MISCONCEPTIONS.md) | What people get wrong about seed phrases, ranked, with sources | Evidence complete, 5 of 13 items still unconfirmed and labelled as such |
-| [LEARNING-SCIENCE.md](LEARNING-SCIENCE.md) | Which teaching techniques are proven to work, filtered by what an offline page can do | Evidence complete, 18 primary sources |
-| [PRIOR-ART.md](PRIOR-ART.md) | Teardown of 8 existing explainers, naming the teaching device each one uses | Complete |
-| [MEASUREMENT.md](MEASUREMENT.md) | The protocol for the reader sessions, the scoring rubric and the pass bar | Ready, needs readers |
-| [VISUAL-SYSTEM.md](VISUAL-SYSTEM.md) | The graphics, charts and motion system: colour roles, diagram and chart primitives, motion grammar, and how it gets verified | Implemented, with contrast and geometry checks; reader validation pending |
+| [CURRICULUM.md](CURRICULUM.md) | Wallet knowledge coverage, tool connections and limits | Current |
+| [LEARNING-SCIENCE.md](LEARNING-SCIENCE.md) | Which teaching techniques are proven to work, filtered by what an offline-default page can do | Current evidence brief, 18 primary sources |
+| [MISCONCEPTIONS.md](MISCONCEPTIONS.md) | What people get wrong about seed phrases, ranked, with sources | Research brief behind the Learn rebuild; 5 of 13 items are labelled UNCONFIRMED |
+| [PRIOR-ART.md](PRIOR-ART.md) | Teardown of 8 existing explainers, naming the teaching device each one uses | Current reference |
+| [MEASUREMENT.md](MEASUREMENT.md) | The reader-session protocol, scoring rubric and pass bar | Ready, needs readers |
+| [VISUAL-SYSTEM.md](VISUAL-SYSTEM.md) | The graphics, charts and motion system used by the Learn tab | Implemented reference, checked by contrast and geometry gates |
+| [WALLET-FEATURE-RESEARCH.md](WALLET-FEATURE-RESEARCH.md) | Proposed future learning tools and acceptance criteria | Proposals, not shipped |
+
+The Learn tab itself is the current implementation; the old planning and outline documents were removed after the rebuild shipped. The reader study has not been run, so comprehension claims remain unproven.
 
 ## How any number here was produced
 

@@ -7,11 +7,15 @@ if(!chromeBin) throw Error('Chrome is required. Set CHROME_BIN to its executable
 // Serve the packaged site, not the development checkout, for hosted-page checks.
 const release=fs.mkdtempSync(path.join(os.tmpdir(),'keysense-public-'));
 const packaged=path.join(release,'site');
+const hostedPackaged=path.join(release,'hosted-site');
 require('child_process').execFileSync(process.execPath,[path.join(root,'tools/package-site.js'),packaged]);
+require('child_process').execFileSync(process.execPath,[path.join(root,'tools/package-site.js'),hostedPackaged,'--hosted']);
 const server=http.createServer((req,res)=>{
- const name=new URL(req.url,'http://localhost').pathname;
- const file=path.join(packaged,name==='/'?'index.html':name);
- if(!file.startsWith(packaged+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
+ let name=new URL(req.url,'http://localhost').pathname;
+ let base=packaged;
+ if(name.startsWith('/hosted/')){base=hostedPackaged;name=name.slice('/hosted'.length);}
+ const file=path.join(base,name==='/'?'index.html':name);
+ if(!file.startsWith(base+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
  const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
  res.setHeader('Content-Type',mime[path.extname(file)]||'text/plain');
  fs.createReadStream(file).pipe(res);
@@ -32,8 +36,8 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   while(!fs.existsSync(portFile)&&!launchError&&chrome.exitCode===null&&chrome.signalCode===null&&Date.now()<deadline)await pause(100);
   if(!fs.existsSync(portFile))throw Error('Chrome did not become ready: '+(launchError?.message || ('exit='+chrome.exitCode+', signal='+chrome.signalCode))+'\n'+startupLog);
   const port=fs.readFileSync(portFile,'utf8').split('\n')[0];
-  for(const mode of ['healthy','zero','throws','missing','second-zero','hosted-healthy']){
-   const healthy=mode==='healthy'||mode==='hosted-healthy';
+  for(const mode of ['healthy','zero','throws','missing','second-zero','hosted-healthy','no-subtle']){
+   const healthy=mode==='healthy'||mode==='hosted-healthy'||mode==='no-subtle';
    const target=await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json();
    const ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
    let seq=0;const pending=new Map(),errors=[];
@@ -42,11 +46,40 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
    await send('Page.enable');await send('Runtime.enable');
    const stubs={zero:'b=>{b.fill(0);return b}',throws:'()=>{throw Error("test source failed")}',missing:'undefined','second-zero':'b=>{for(let i=0;i<b.length;i++)b[i]=window.__draw?0:i;window.__draw=1;return b}'};
+   await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.__ksCounts={fromMnemonic:0,seed:0};window.__cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push(e.violatedDirective+' '+e.blockedURI));window.__ksHookError=null;(function(){var real;Object.defineProperty(window,'ethers',{configurable:true,get:function(){return real;},set:function(v){real=v;try{var f=v.utils.HDNode.fromMnemonic;v.utils.HDNode.fromMnemonic=function(){window.__ksCounts.fromMnemonic++;return f.apply(this,arguments);};var sd=v.utils.mnemonicToSeed;Object.defineProperty(v.utils,'mnemonicToSeed',{configurable:true,value:function(){window.__ksCounts.seed++;return sd.apply(this,arguments);}});}catch(e){window.__ksHookError=String(e);}}});})();`});
+   if(mode==='no-subtle')await send('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(crypto,'subtle',{value:undefined,configurable:true});`});
    if(!healthy)await send('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(crypto,'getRandomValues',{value:${stubs[mode]},configurable:true});`});
-   const url=mode==='hosted-healthy'?'http://127.0.0.1:'+server.address().port+'/index.html':pathToFileURL(path.join(root,'index.html')).href;await send('Page.navigate',{url});
+   const url=mode==='hosted-healthy'?'http://127.0.0.1:'+server.address().port+'/hosted/index.html':pathToFileURL(path.join(root,'index.html')).href;await send('Page.navigate',{url});
    for(let i=0;i<100;i++){if(await evaluate(`location.href===${JSON.stringify(url)} && document.readyState==='complete'`))break;await pause(100);}
-   const result=await evaluate(`(()=>{document.getElementById('genMnemonic').click();return {valid:ethers.utils.isValidMnemonic(document.getElementById('mnemonic').value),error:document.getElementById('error').textContent,warning:document.getElementById('entropyCanaryWarning').textContent}})()`);
+   if(healthy){
+    const boot=await evaluate(`({counts:Object.assign({},window.__ksCounts),hookError:window.__ksHookError,learnStep2:document.getElementById('learnStep2Live').textContent,learnGrid:document.getElementById('learnChainGrid').textContent,csp:window.__cspViolations.slice()})`);
+    assert.equal(boot.hookError,null,mode+' ethers counter hook');
+    assert.equal(boot.counts.fromMnemonic,0,mode+' load-time fromMnemonic');
+    assert.equal(boot.counts.seed,0,mode+' load-time mnemonicToSeed');
+    assert.equal(boot.learnStep2.trim(),'',mode+' Learn must not render at load');
+    assert.equal(boot.learnGrid.trim(),'',mode+' Learn grid must not render at load');
+    assert.deepEqual(boot.csp,[],mode+' CSP violations at load');
+    if(mode==='no-subtle')assert.equal(await evaluate(`window.isSecureContext===true && crypto.subtle===undefined`),true,'no-subtle override took effect');
+    const ui=await evaluate(`({
+      label: document.querySelector('.seed-bar-label').textContent.trim(),
+      placeholder: document.getElementById('seedBarValue').textContent,
+      prompts: Array.from(document.querySelectorAll('p.quiz-item strong')).filter(x=>x.textContent.startsWith('Predict first')).length,
+      emptyDetails: Array.from(document.querySelectorAll('details')).filter(d=>d.children.length===1&&d.firstElementChild.tagName==='SUMMARY').length,
+      needsHttps: /needs\s+https/i.test(document.body.textContent),
+      staleRng: /instead of the browser's RNG|hash becomes your seed|does not depend on this machine|becomes the entropy/i.test(document.body.textContent),
+      entropyCopy: document.getElementById('entropyBody').textContent + ' ' + document.getElementById('entropyHeader').textContent
+    })`);
+    assert.equal(ui.label,'Mnemonic',mode+' sticky bar label');
+    assert.equal(ui.placeholder,'No mnemonic generated - click Generate on Home',mode+' sticky bar placeholder');
+    assert.equal(ui.prompts,6,mode+' Predict first prompt count');
+    assert.equal(ui.emptyDetails,0,mode+' empty details count');
+    assert.equal(ui.needsHttps,false,mode+' no false Needs HTTPS copy');
+    assert.equal(ui.staleRng,false,mode+' no stale replace-RNG copy');
+    assert(ui.entropyCopy.includes('Reproducible mode') && ui.entropyCopy.includes('browser randomness') && ui.entropyCopy.includes('without HTTPS'),mode+' entropy copy names mixed default, Reproducible mode and offline use');
+   }
+   const result=await evaluate(`(()=>{document.getElementById('genMnemonic').click();return {valid:ethers.utils.isValidMnemonic(document.getElementById('mnemonic').value),error:document.getElementById('error').textContent,warning:document.getElementById('entropyCanaryWarning').textContent,counts:Object.assign({},window.__ksCounts)}})()`);
    assert.equal(result.valid,healthy,mode+' generate');
+   if(healthy){assert.equal(result.counts.fromMnemonic,0,mode+' Generate fromMnemonic');assert.equal(result.counts.seed,0,mode+' Generate mnemonicToSeed');}
    if(!healthy){assert.match(result.error,/blocked/);assert.match(result.warning,/blocked/);}
    await evaluate(`document.getElementById('vanityPattern').value='0xa';document.getElementById('vanityStart').click()`);
    for(let i=0;i<50;i++){if(await evaluate(`document.getElementById('vanityResult').style.display==='block' || document.getElementById('vanityError').textContent.length>0`))break;await pause(100);}
@@ -60,6 +93,18 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    }
    assert.deepEqual(errors,[],mode+' uncaught errors');
    if(healthy){
+    const brain=await evaluate(`(async()=>{
+      const pass=document.getElementById('brainPass');
+      pass.value='correct horse battery staple';
+      pass.dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('brainCompute').click();
+      const wait=async()=>{for(let i=0;i<200;i++){const s=document.getElementById('brainSol').textContent;const e=document.getElementById('brainError').textContent;if(e||document.getElementById('brainAddress').textContent!=='—'&&s!=='Loading…'&&s!=='Deriving…'&&s!=='—')break;await new Promise(r=>setTimeout(r,25));}};
+      await wait();
+      return {eth:document.getElementById('brainAddress').textContent,sol:document.getElementById('brainSol').textContent,error:document.getElementById('brainError').textContent};
+    })()`);
+    assert.equal(brain.error,'',mode+' brain wallet error with subtle='+mode);
+    assert.equal(brain.eth,'0xbc5f7b96F113AA74fe3B6AC9Cb3B447b138fb5Fc',mode+' brain wallet ETH fixture');
+    assert.equal(brain.sol,'7TmmmtKYDuY5pkTveBDamDzRRkNtmUHpGPthsXQjpuE2',mode+' brain wallet Solana fixture');
     const phrase='abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
     const addresses=await evaluate(`(async()=>{
       const phrase=${JSON.stringify(phrase)};
@@ -71,6 +116,61 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     })()`);
     assert.equal(addresses.eth,'0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
     assert.equal(addresses.btc,'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu');
+    await evaluate(`(()=>{clearDerivationContext();window.__ksCounts.fromMnemonic=0;window.__ksCounts.seed=0;document.querySelector('[data-preset="eth"]').click();})()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('success').style.display==='block' && document.getElementById('loading').style.display==='none'`))break;await pause(30);}
+    const deriveCounts=await evaluate(`Object.assign({},window.__ksCounts)`);
+    assert.equal(deriveCounts.fromMnemonic,0,'Derive must not call HDNode.fromMnemonic');
+    assert.equal(deriveCounts.seed,1,'Derive should expand the seed once');
+    assert.equal(await evaluate(`document.getElementById('address').textContent.startsWith('0x')`),true,'EVM derive after Generate');
+    assert.equal(await evaluate(`document.getElementById('copyAddressBtn').disabled`),false,mode+' copy enabled after fresh derive');
+    assert.equal(await evaluate(`document.getElementById('printWalletBtn').disabled`),false,mode+' print enabled after fresh derive');
+    await evaluate(`(()=>{const idx=document.getElementById('index');idx.value='1';idx.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    const stale=await evaluate(`({addr:document.getElementById('address').textContent,copy:document.getElementById('copyAddressBtn').disabled,print:document.getElementById('printWalletBtn').disabled,addressLabel:document.getElementById('addressLabel').textContent,pkLabel:document.getElementById('privateKeyLabel').textContent,pubLabel:document.getElementById('pubKeyLabel').textContent,loading:document.getElementById('loading').style.display})`);
+    assert.equal(stale.addr,'—',mode+' input edit clears address');
+    assert.equal(stale.copy,true,mode+' input edit disables copy');
+    assert.equal(stale.print,true,mode+' input edit disables print');
+    assert.equal(stale.addressLabel,'Address',mode+' address label reset');
+    assert.equal(stale.pkLabel,'Private key',mode+' private label reset');
+    assert.equal(stale.pubLabel,'Public key',mode+' public label reset');
+    assert.equal(stale.loading,'none',mode+' loading cleared on edit');
+    await evaluate(`document.getElementById('derive').click()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('success').style.display==='block' && document.getElementById('loading').style.display==='none'`))break;await pause(30);}
+    const copyFail=await evaluate(`(()=>{Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});document.getElementById('copyAddressBtn').click();const toast=document.getElementById('toast').textContent;delete navigator.clipboard;return toast;})()`);
+    assert.match(copyFail,/Copy failed/,mode+' clipboard absence shows failure toast');
+    await evaluate(`(()=>{window.__savedQr2=QRCode.toCanvas;window.__pendingQr=null;QRCode.toCanvas=function(c,t,o,cb){window.__pendingQr=cb;};document.getElementById('index').value='2';document.getElementById('derive').click();})()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('address').textContent.startsWith('0x') && window.__pendingQr!==null`))break;await pause(10);}
+    assert.equal(await evaluate(`typeof window.__pendingQr`),'function',mode+' delayed QR callback captured');
+    await evaluate(`(()=>{const idx=document.getElementById('index');idx.value='3';idx.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    await evaluate(`window.__pendingQr(null)`);
+    await pause(50);
+    const race=await evaluate(`({addr:document.getElementById('address').textContent,copy:document.getElementById('copyAddressBtn').disabled,print:document.getElementById('printWalletBtn').disabled,loading:document.getElementById('loading').style.display,success:document.getElementById('success').style.display,qr:!!document.querySelector('#qrHost canvas')})`);
+    assert.equal(race.addr,'—',mode+' stale async derive must not restore address');
+    assert.equal(race.copy,true,mode+' stale async derive keeps copy disabled');
+    assert.equal(race.print,true,mode+' stale async derive keeps print disabled');
+    assert.equal(race.loading,'none',mode+' stale async derive keeps loading hidden');
+    assert.equal(race.success,'none',mode+' stale async derive keeps success hidden');
+    assert.equal(race.qr,false,mode+' stale async QR is cleared');
+    await evaluate(`QRCode.toCanvas=window.__savedQr2;window.__pendingQr=null;document.getElementById('derive').click()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('success').style.display==='block' && document.getElementById('address').textContent.startsWith('0x')`))break;await pause(30);}
+    assert.equal(await evaluate(`document.getElementById('copyAddressBtn').disabled`),false,mode+' fresh derive re-enables copy');
+    await evaluate(`(()=>{window.__ksCounts.fromMnemonic=0;window.__ksCounts.seed=0;document.querySelector('[data-preset="solana"]').click();})()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('success').style.display==='block' && document.getElementById('loading').style.display==='none' && !document.getElementById('address').textContent.startsWith('0x') && document.getElementById('address').textContent!=='—'`))break;await pause(30);}
+    const solCounts=await evaluate(`Object.assign({},window.__ksCounts)`);
+    assert.equal(solCounts.fromMnemonic,0,'Solana Derive fromMnemonic');
+    assert.equal(solCounts.seed,0,'Solana Derive must reuse the cached seed without another mnemonicToSeed');
+    await evaluate(`document.querySelector('[data-preset="eth"]').click()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('address').textContent.startsWith('0x')`))break;await pause(30);}
+    await evaluate(`(()=>{const dev=document.getElementById('devModeToggle');dev.checked=true;dev.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('treeBuildBtn').click();document.getElementById('devBatchFrom').value='0';document.getElementById('devBatchTo').value='1';document.getElementById('devBatchBtn').click();})()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.querySelectorAll('#devBatchTbody tr').length>0`))break;await pause(30);}
+    assert.equal(await evaluate(`document.querySelectorAll('#devBatchTbody tr').length>0`),true,mode+' dev batch renders');
+    assert.equal(await evaluate(`!document.getElementById('treeContainer').textContent.includes('No tree yet')`),true,mode+' tree renders');
+    await evaluate(`(()=>{const mn=document.getElementById('mnemonic');mn.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    const clearedPanels=await evaluate(`({tree:document.getElementById('treeContainer').textContent.includes('No tree yet'),rows:document.querySelectorAll('#devBatchTbody tr').length,wrap:document.getElementById('devBatchTableWrap').style.display,addr:document.getElementById('address').textContent})`);
+    assert.equal(clearedPanels.tree,true,mode+' seed edit clears tree');
+    assert.equal(clearedPanels.rows,0,mode+' seed edit clears dev batch rows');
+    assert.equal(clearedPanels.wrap,'none',mode+' seed edit hides dev batch wrap');
+    assert.equal(clearedPanels.addr,'—',mode+' seed edit clears Home result');
+    await evaluate(`(()=>{const dev=document.getElementById('devModeToggle');if(dev.checked){dev.checked=false;dev.dispatchEvent(new Event('change',{bubbles:true}));}})()`);
     await evaluate(`document.getElementById('mnemonicWordCount').value='24';document.getElementById('genMnemonic').click()`);
     assert.equal(await evaluate(`document.getElementById('mnemonic').value.trim().split(/\\s+/).length`),24);
     await evaluate(`document.getElementById('seedBarClear').click()`);
@@ -92,12 +192,16 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
       assert.equal(await evaluate(`document.getElementById('pwPrivateKey').textContent`),'');assert.equal(await evaluate(`document.querySelectorAll('#pwWordGrid .pw-word').length`),0);
      }
      const calls=await evaluate(`window.__printCalls`);
-     await evaluate(`document.getElementById('index').value='8';document.getElementById('printWalletBtn').click()`);
+     await evaluate(`(()=>{const idx=document.getElementById('index');idx.value='8';idx.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+     assert.equal(await evaluate(`document.getElementById('printWalletBtn').disabled`),true,'stale path disables print');
+     await evaluate(`document.getElementById('printWalletBtn').click()`);
      assert.equal(await evaluate(`window.__printCalls`),calls,'stale path must not print');
-     await evaluate(`document.getElementById('index').value='0';document.getElementById('bip39Pass').value='changed';document.getElementById('printWalletBtn').click()`);
+     await evaluate(`(()=>{const idx=document.getElementById('index');idx.value='0';idx.dispatchEvent(new Event('input',{bubbles:true}));const p=document.getElementById('bip39Pass');p.value='changed';p.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+     assert.equal(await evaluate(`document.getElementById('printWalletBtn').disabled`),true,'stale passphrase disables print');
+     await evaluate(`document.getElementById('printWalletBtn').click()`);
      assert.equal(await evaluate(`window.__printCalls`),calls,'stale passphrase must not print');
-     await evaluate(`document.getElementById('bip39Pass').value='';document.getElementById('seedBarClear').click()`);
-     await evaluate(`document.getElementById('mnemonic').value=${JSON.stringify(phrase)};document.querySelector('[data-preset="btc-native"]').click();document.getElementById('derive').click()`);
+     await evaluate(`(()=>{const p=document.getElementById('bip39Pass');p.value='';p.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('seedBarClear').click();})()`);
+     await evaluate(`(()=>{const mn=document.getElementById('mnemonic');mn.value=${JSON.stringify(phrase)};mn.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-preset="btc-native"]').click();document.getElementById('derive').click();})()`);
      for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('success').style.display==='block'`))break;await pause(30);}
      await evaluate(`document.getElementById('printWalletBtn').click()`);
      for(let i=0;i<100;i++){if(await evaluate(`document.body.classList.contains('print-active')`))break;await pause(30);}
@@ -114,7 +218,13 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 
    }
    if(healthy){
-    await evaluate(`document.querySelector('[data-tab="learn"]').click()`);
+    await evaluate(`(()=>{window.__ksCounts.fromMnemonic=0;window.__ksCounts.seed=0;window.__cspViolations=[];document.querySelector('[data-tab="learn"]').click();})()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('learnChainGrid').textContent.trim().length>0 && document.getElementById('learnStep2Live').textContent.trim().length>0`))break;await pause(30);}
+    const learnBoot=await evaluate(`({counts:Object.assign({},window.__ksCounts),step2:document.getElementById('learnStep2Live').textContent,grid:document.getElementById('learnChainGrid').textContent,csp:window.__cspViolations.slice()})`);
+    assert.equal(learnBoot.counts.fromMnemonic,0,mode+' Learn open fromMnemonic');
+    assert.equal(learnBoot.counts.seed,1,mode+' Learn open should expand fallback seed once');
+    assert(learnBoot.step2.length>0 && learnBoot.grid.length>0,'Learn widgets render on open');
+    assert.deepEqual(learnBoot.csp,[],mode+' CSP violations after Learn open');
     const state=await evaluate(`(async()=>{
       const host=document.getElementById('recoveryDetective');
       const before=document.getElementById('mnemonic').value;
@@ -150,9 +260,250 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     })()`);
     assert(state.every(Boolean),'Recovery Detective fixtures, feedback, reset and isolation: '+JSON.stringify(state));
     console.log('PASS Recovery Detective in '+mode+' with unchanged seed and no saved progress');
+    // S1: 24-word phrase plus passphrase must show the words-only key in the words scope.
+    await evaluate(`(()=>{document.querySelector('[data-tab="derive"]').click();const phrase=ethers.utils.entropyToMnemonic('0x'+'00'.repeat(32));const mn=document.getElementById('mnemonic');mn.value=phrase;mn.dispatchEvent(new Event('input',{bubbles:true}));const p=document.getElementById('bip39Pass');p.value='TREZOR';p.dispatchEvent(new Event('input',{bubbles:true}));clearDerivationContext();window.__ksCounts.fromMnemonic=0;window.__ksCounts.seed=0;document.querySelector('[data-tab="learn"]').click();})()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('learnChainGrid').textContent.trim().length>0 && document.getElementById('learnStep2Live').textContent.trim().length>0`))break;await pause(30);}
+    const s1=await evaluate(`(()=>{
+      const initialCounts=Object.assign({},window.__ksCounts);
+      const phrase=ethers.utils.entropyToMnemonic('0x'+'00'.repeat(32));
+      document.querySelector('[data-scope="words"]').click();
+      const wordsText=document.getElementById('accessScopeHost').textContent;
+      const wordsVal=document.querySelector('#accessScopeHost .output-value').textContent;
+      document.querySelector('[data-scope="words-pass"]').click();
+      const passText=document.getElementById('accessScopeHost').textContent;
+      return {phrase:phrase,wordsText:wordsText,wordsVal:wordsVal,passText:passText,
+        expectWords:ethers.utils.HDNode.fromMnemonic(phrase,'').privateKey,
+        expectPass:ethers.utils.HDNode.fromMnemonic(phrase,'TREZOR').privateKey,
+        counts:initialCounts};
+    })()`);
+    assert.equal(s1.counts.seed,2,mode+' Learn open with passphrase uses 2 expansions');
+    assert.equal(s1.counts.fromMnemonic,0,mode+' Learn open with passphrase fromMnemonic');
+    assert(s1.wordsText.includes('24 words') && !s1.wordsText.includes('12 words'),mode+' words scope uses actual word count');
+    assert.equal(s1.wordsVal,s1.expectWords,mode+' words scope shows words-only private key');
+    assert.notEqual(s1.wordsVal,s1.expectPass,mode+' words scope excludes passphrase');
+    assert(!/unfunded/i.test(s1.passText),mode+' words-pass copy has no unfunded');
+    await evaluate(`(()=>{document.querySelector('[data-tab="derive"]').click();const p=document.getElementById('bip39Pass');p.value='';p.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    console.log('PASS S1 words-only panel in '+mode);
    }
    if(mode==='healthy'){
+    // Every offered BIP39 language: Generate, then Derive, matches an independent ethers root.
+    const langs=['en','cz','es','fr','it','ja','ko','zh','zh_tw'];
+    for(const lang of langs){
+     const res=await evaluate(`(async()=>{
+       document.querySelector('[data-tab="derive"]').click();
+       document.getElementById('seedBarClear').click();
+       document.querySelector('[data-preset="eth"]').click();
+       const sel=document.getElementById('mnemonicLang');
+       sel.value=${JSON.stringify(lang)};sel.dispatchEvent(new Event('change',{bubbles:true}));
+       document.getElementById('mnemonicWordCount').value='12';
+       document.getElementById('genMnemonic').click();
+       const phrase=document.getElementById('mnemonic').value.trim();
+       const wl=ethers.wordlists[${JSON.stringify(lang)}];
+       const valid=ethers.utils.isValidMnemonic(phrase,wl);
+       const root=ethers.utils.HDNode.fromMnemonic(phrase,'',wl);
+       const expected=new ethers.Wallet(root.derivePath("m/44'/60'/0'/0/0").privateKey).address;
+       document.getElementById('derive').click();
+       for(let i=0;i<120;i++){if(document.getElementById('success').style.display==='block'&&document.getElementById('loading').style.display==='none')break;await new Promise(r=>setTimeout(r,30));}
+       return {phrase:phrase,valid:valid,expected:expected,address:document.getElementById('address').textContent,error:document.getElementById('error').textContent,lang:sel.value};
+     })()`);
+     assert.equal(res.valid,true,lang+' generated phrase valid in its wordlist');
+     assert.equal(res.error,'',lang+' derive error');
+     assert.equal(res.address,res.expected,lang+' derived EVM address');
+     assert.equal(res.lang,lang,lang+' selector stays on language');
+    }
+    // A pasted non-English phrase is detected even when the selector is left on English.
+    const detect=await evaluate(`(async()=>{
+      const ent=new Uint8Array(16);for(let i=0;i<16;i++)ent[i]=i;
+      const esPhrase=ethers.utils.entropyToMnemonic(ent,ethers.wordlists.es);
+      document.getElementById('seedBarClear').click();
+      document.querySelector('[data-preset="eth"]').click();
+      const sel=document.getElementById('mnemonicLang');sel.value='en';sel.dispatchEvent(new Event('change',{bubbles:true}));
+      const mn=document.getElementById('mnemonic');mn.value=esPhrase;mn.dispatchEvent(new Event('input',{bubbles:true}));
+      sel.value='en';
+      document.getElementById('derive').click();
+      for(let i=0;i<120;i++){if(document.getElementById('success').style.display==='block'&&document.getElementById('loading').style.display==='none')break;await new Promise(r=>setTimeout(r,30));}
+      return {lang:sel.value,address:document.getElementById('address').textContent,error:document.getElementById('error').textContent};
+    })()`);
+    assert.equal(detect.lang,'es','pasted Spanish phrase switches language selector');
+    assert.equal(detect.address,'0xcEaF9C931B0cbc08262b4472BF06285784217E27','pasted Spanish phrase derives expected EVM address');
+    assert.equal(detect.error,'','pasted Spanish phrase has no error');
+    console.log('PASS all 9 BIP39 languages generate and derive, plus auto-detection');
+
+    // Entropy lab: Simulate 50 rolls reaches the 12-word gate; saved-salt replay reproduces the phrase.
+    const entropyLab=await evaluate(`(async()=>{
+      document.querySelector('[data-tab="derive"]').click();
+      document.getElementById('seedBarClear').click();
+      const langSel=document.getElementById('mnemonicLang');langSel.value='en';langSel.dispatchEvent(new Event('change',{bubbles:true}));
+      const expert=document.getElementById('expertModeToggle');expert.checked=true;expert.dispatchEvent(new Event('change',{bubbles:true}));
+      document.getElementById('clearEntropyBtn').click();
+      document.getElementById('entropyReproducible').checked=false;
+      document.getElementById('entropyLowOverride').checked=false;
+      document.getElementById('rollManyBtn').click();
+      for(let i=0;i<200;i++){if(document.getElementById('diceInput').value.length>=50)break;await new Promise(r=>setTimeout(r,30));}
+      const diceLen=document.getElementById('diceInput').value.length;
+      const prog=document.getElementById('entropyProgress').textContent;
+      const gateDisabled=document.getElementById('entropyGenBtn').disabled;
+      document.getElementById('entropyGenBtn').click();
+      await new Promise(r=>setTimeout(r,120));
+      const phrase1=document.getElementById('mnemonic').value.trim();
+      const prov1=document.getElementById('entropyProvenance').textContent;
+      const salt=(prov1.match(/0x[0-9a-f]{64}/)||[])[0]||'';
+      const err1=document.getElementById('entropyError').textContent;
+      document.getElementById('entropySavedSalt').value=salt;
+      document.getElementById('entropyGenBtn').click();
+      await new Promise(r=>setTimeout(r,120));
+      const phrase2=document.getElementById('mnemonic').value.trim();
+      const prov2=document.getElementById('entropyProvenance').textContent;
+      const salt2=(prov2.match(/0x[0-9a-f]{64}/)||[])[0]||'';
+      document.getElementById('entropySavedSalt').value='01'.repeat(32);
+      document.getElementById('entropyGenBtn').click();
+      await new Promise(r=>setTimeout(r,120));
+      const phrase3=document.getElementById('mnemonic').value.trim();
+      document.getElementById('entropySavedSalt').value='not-a-salt';
+      document.getElementById('entropyGenBtn').click();
+      await new Promise(r=>setTimeout(r,120));
+      const badErr=document.getElementById('entropyError').textContent;
+      document.getElementById('entropySavedSalt').value='';
+      document.getElementById('clearEntropyBtn').click();
+      expert.checked=false;expert.dispatchEvent(new Event('change',{bubbles:true}));
+      return {diceLen:diceLen,prog:prog,gateDisabled:gateDisabled,phrase1:phrase1,phrase2:phrase2,phrase3:phrase3,salt:salt,salt2:salt2,err1:err1,badErr:badErr};
+    })()`);
+    assert.equal(entropyLab.diceLen,50,'Simulate 50 produces 50 dice rolls');
+    assert.match(entropyLab.prog,/129 \/ 128/,'50 rolls reach the 128-bit gate');
+    assert.equal(entropyLab.gateDisabled,false,'Generate enabled at 129 bits');
+    assert.equal(entropyLab.err1,'','Simulate 50 generate succeeds');
+    assert(entropyLab.phrase1.split(/\s+/).length===12,'Simulate 50 gives 12 words');
+    assert(/^0x[0-9a-f]{64}$/.test(entropyLab.salt),'mixed mode shows a 64-hex salt');
+    assert.equal(entropyLab.salt2,entropyLab.salt,'saved salt appears in provenance');
+    assert.equal(entropyLab.phrase2,entropyLab.phrase1,'saved salt replays the same mixed-mode phrase');
+    assert.notEqual(entropyLab.phrase3,entropyLab.phrase1,'a different salt gives a different phrase');
+    assert.match(entropyLab.badErr,/Salt must be 64 hex/,'invalid saved salt is rejected');
+    console.log('PASS Simulate 50 and saved-salt replay');
+
+    // Restore practice cards live in Advanced practice and use only the public fixture.
+    const restore=await evaluate(`(async()=>{
+      document.querySelector('[data-tab="experiments"]').click();
+      const wait=async(fn,ms=4000)=>{const end=Date.now()+ms;while(Date.now()<end){if(fn())return true;await new Promise(r=>setTimeout(r,30));}return false;};
+      const out=document.getElementById('restoreGuideOut');
+      await wait(()=>out.textContent.includes('bc1qcr8te'));
+      document.getElementById('restoreGuideChange').value='passphrase';
+      document.getElementById('restoreGuideChange').dispatchEvent(new Event('change',{bubbles:true}));
+      await wait(()=>out.textContent.includes('bc1qv5rm'));
+      const guidePass=out.textContent;
+      document.getElementById('restoreGuideChange').value='coinEth';
+      document.getElementById('restoreGuideChange').dispatchEvent(new Event('change',{bubbles:true}));
+      await wait(()=>out.textContent.includes('0x9858Ef'));
+      const guideEth=out.textContent;
+      document.getElementById('restoreGuideChange').value='badword';
+      document.getElementById('restoreGuideChange').dispatchEvent(new Event('change',{bubbles:true}));
+      await wait(()=>out.textContent.includes('checksum'));
+      const guideBad=out.textContent;
+      const testOut=document.getElementById('testRestoreOut');
+      document.getElementById('testRestoreChange').value='none';
+      document.getElementById('testRestoreRun').click();
+      await wait(()=>testOut.textContent.includes('Restore matches'));
+      const testNone=testOut.textContent;
+      document.getElementById('testRestoreChange').value='passphrase';
+      document.getElementById('testRestoreChange').dispatchEvent(new Event('change',{bubbles:true}));
+      await wait(()=>testOut.textContent.includes('Fingerprint and address both differ'));
+      const testPass=testOut.textContent;
+      document.getElementById('testRestoreChange').value='purpose44';
+      document.getElementById('testRestoreChange').dispatchEvent(new Event('change',{bubbles:true}));
+      await wait(()=>testOut.textContent.includes('fingerprint matches but the address differs'));
+      const test44=testOut.textContent;
+      return {guidePass:guidePass,guideEth:guideEth,guideBad:guideBad,testNone:testNone,testPass:testPass,test44:test44};
+    })()`);
+    assert(restore.guidePass.includes('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu'),'restore guide baseline address');
+    assert(restore.guidePass.includes('bc1qv5rmq0kt9yz3pm36wvzct7p3x6mtgehjul0feu'),'restore guide passphrase address');
+    assert(restore.guideEth.includes('0x9858EfFD232B4033E47d90003D41EC34EcaEda94'),'restore guide Ethereum address');
+    assert(restore.guideBad.includes('checksum'),'restore guide checksum failure');
+    assert(restore.testNone.includes('0x73c5da0a') && restore.testNone.includes('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu'),'test restore records fingerprint and address');
+    assert(restore.testPass.includes('0xb4e3f5ed') && restore.testPass.includes('bc1qv5rmq0kt9yz3pm36wvzct7p3x6mtgehjul0feu'),'test restore passphrase mismatch');
+    assert(restore.test44.includes('1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA'),'test restore purpose mismatch');
+    console.log('PASS restore guide and test-restore comparison');
+
+    // Tree inspector: chain-specific label, full xprv/xpub and copy failure feedback.
+    const tree=await evaluate(`(async()=>{
+      document.querySelector('[data-tab="derive"]').click();
+      document.getElementById('seedBarClear').click();
+      const phrase='abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+      const mn=document.getElementById('mnemonic');mn.value=phrase;mn.dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('treeBuildBtn').click();
+      const choose=(p)=>{const n=[...document.querySelectorAll('.tree-node')].find(n=>n.getAttribute('data-path')===p);if(n)n.click();return !!n;};
+      const found=choose("m/84'/0'/0'/0/0");
+      const info=document.getElementById('treeInfo');
+      for(let i=0;i<100;i++){if(info.textContent.includes('xprv'))break;await new Promise(r=>setTimeout(r,20));}
+      const text=info.textContent;
+      const xprv=document.getElementById('tree-info-xprv')?document.getElementById('tree-info-xprv').textContent:'';
+      const xpub=document.getElementById('tree-info-xpub')?document.getElementById('tree-info-xpub').textContent:'';
+      Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});
+      const btn=info.querySelector('[data-tree-copy="tree-info-xprv"]');if(btn)btn.click();
+      await new Promise(r=>setTimeout(r,20));
+      const toast=document.getElementById('toast').textContent;
+      delete navigator.clipboard;
+      return {found:found,text:text,xprv:xprv,xpub:xpub,toast:toast};
+    })()`);
+    assert.equal(tree.found,true,'tree Native SegWit leaf exists');
+    assert(tree.text.includes('Bitcoin') && tree.text.includes('Native SegWit'),'tree shows Bitcoin label');
+    assert(!tree.text.includes('EVM address'),'tree does not call a Bitcoin node EVM');
+    assert(tree.xprv.startsWith('xprv') && tree.xprv.length>100,'tree shows full xprv');
+    assert(tree.xpub.startsWith('xpub') && tree.xpub.length>100,'tree shows full xpub');
+    assert.match(tree.toast,/Copy failed/,'tree copy failure shows toast');
+    await evaluate(`document.getElementById('seedBarClear').click()`);
+    console.log('PASS tree chain address, full extended keys and copy feedback');
+
+    // Address decoder and trust/offline links in the Blockchain guide.
+    const decoder=await evaluate(`(async()=>{
+      document.querySelector('[data-tab="guide"]').click();
+      const input=document.getElementById('addressDecoderInput');
+      const out=document.getElementById('addressDecoderOut');
+      const run=async(text)=>{input.value=text;document.getElementById('addressDecoderBtn').click();await new Promise(r=>setTimeout(r,20));return out.textContent;};
+      const native=await run('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu');
+      const taproot=await run('bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr');
+      const evm=await run('0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
+      const sol=await run('HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk');
+      const bad=await run('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyv');
+      const wifText=await run(utxoWIF('0x'+'11'.repeat(32),0x80));
+      document.getElementById('homeTrustLink').click();
+      const viewAfterTrust=document.body.dataset.view;
+      document.querySelector('[data-tab="derive"]').click();
+      document.getElementById('offlineBadgeLink').click();
+      const viewAfterBadge=document.body.dataset.view;
+      return {native:native,taproot:taproot,evm:evm,sol:sol,bad:bad,wif:wifText,viewAfterTrust:viewAfterTrust,viewAfterBadge:viewAfterBadge};
+    })()`);
+    assert(decoder.native.includes('P2WPKH') && decoder.native.includes('valid (bech32)'),'decoder native SegWit');
+    assert(decoder.taproot.includes('P2TR (Taproot)') && decoder.taproot.includes('bech32m'),'decoder Taproot');
+    assert(decoder.evm.includes('EVM hex address') && decoder.evm.includes('EIP-55'),'decoder EVM checksum');
+    assert(decoder.sol.includes('Solana address') && decoder.sol.includes('no checksum'),'decoder Solana');
+    assert(decoder.bad.includes('Bech32 checksum does not match'),'decoder invalid checksum');
+    assert(decoder.wif.includes('WIF private key'),'decoder warns on a WIF private key');
+    assert.equal(decoder.viewAfterTrust,'guide','Home trust link opens guide');
+    assert.equal(decoder.viewAfterBadge,'guide','Header offline badge opens guide');
+    // Verification link goes to the existing Learn checks.
+    await evaluate(`document.querySelector('[data-tab="guide"]').click();document.getElementById('openVerifyFromTrust').click()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.body.dataset.view==='learn' && document.getElementById('learnVerifyHost').textContent.includes('PASS')`))break;await pause(30);}
+    assert.equal(await evaluate(`document.body.dataset.view`),'learn','verification link opens Learn');
+    assert((await evaluate(`document.getElementById('learnVerifyHost').textContent`)).includes('PASS'),'verification checks render from trust link');
+    console.log('PASS address decoder, trust links and verification shortcut');
+   }
+   if(mode==='healthy'){
+    // Editing while Learn is hidden must not derive; opening Learn refreshes once.
+    await evaluate(`(()=>{document.querySelector('[data-tab="derive"]').click();window.__ksCounts.fromMnemonic=0;window.__ksCounts.seed=0;const mn=document.getElementById('mnemonic');mn.value='abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';mn.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    await pause(300);
+    const hiddenCounts=await evaluate(`Object.assign({},window.__ksCounts)`);
+    assert.equal(hiddenCounts.fromMnemonic,0,'hidden Learn edit fromMnemonic');
+    assert.equal(hiddenCounts.seed,0,'hidden Learn edit must not expand seed');
     await evaluate(`document.querySelector('[data-tab="learn"]').click()`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('learnChainGrid').textContent.includes('0x9858') || document.getElementById('learnChainGrid').textContent.includes('bc1qcr8')`))break;await pause(30);}
+    const shownCounts=await evaluate(`Object.assign({},window.__ksCounts)`);
+    assert.equal(shownCounts.fromMnemonic,0,'Learn reopen fromMnemonic');
+    assert.equal(shownCounts.seed,1,'Learn reopen expands the new seed once');
+    assert.equal(await evaluate(`document.getElementById('learnChainGrid').textContent.includes('0x9858')`),true,'Learn grid uses canonical EVM address');
+    await evaluate(`document.getElementById('learnVerifyHost').scrollIntoView({block:'center'})`);
+    for(let i=0;i<100;i++){if(await evaluate(`document.getElementById('learnVerifyHost').textContent.includes('PASS')`))break;await pause(30);}
+    const verifyText=await evaluate(`document.getElementById('learnVerifyHost').textContent`);
+    assert(verifyText.includes('PASS') && !verifyText.includes('FAIL'),'Learn self-verification badges appear when scrolled into view: '+verifyText.slice(0,80));
+    assert.deepEqual(await evaluate('window.__cspViolations'),[],'CSP violations after all interactions');
     for(const [theme,width] of [['light',1200],['dark',390]]){
      await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
      await evaluate(`applyTheme(${JSON.stringify(theme)})`);
@@ -176,6 +527,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     assert.match(summary,/0 failed/,'browser vector suite: '+summary);
     console.log('PASS Chrome vector suite and Learn page at desktop/mobile widths');
    }
+   if(healthy)assert.deepEqual(await evaluate('window.__cspViolations'),[],mode+' CSP violations');
    console.log('PASS Chrome '+mode+': Generate, vanity, mixed entropy, replay, no uncaught errors');
    ws.close();await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`);
   }

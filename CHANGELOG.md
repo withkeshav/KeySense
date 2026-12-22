@@ -1,16 +1,98 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-22
 
-- Keep hosted analytics enabled with a visible notice and a detailed disclosure
-  of URL, visitor ID, page activity, device and performance collection.
+- Update social-card metadata to the hosted domain, refresh policy review dates, and
+  record restore practice and local address decoding in the privacy and security
+  summaries. Bump version to 1.1.0.
 
-- Read hosted analytics settings from a git-ignored local file. Keep public
-  packaging code generic and exclude that file from both downloads and deployment.
+- Humanise language pass: vary lesson feedback and transfer prompts, move the
+  privacy and recovery lessons before Advanced topics so stages do not go
+  backwards, trim Step 1 and app hints, and clean stock words, filler and em-dash
+  separators from docs. Standardize seed phrase, mnemonic and BIP39 seed terms.
+  Readability stays within the recorded baseline.
 
-- Allow Cloudflare Web Analytics in the hosted CSP while retaining InsightFlare
-  script and collection access. Allow same-origin connections for /cdn-cgi/rum.
-  Default downloads keep their offline policy.
+- Support all nine offered BIP39 wordlists across Generate, validation, derivation,
+  path recovery, dev batch, tree inspector and Learn widgets. Detect a pasted phrase's
+  wordlist when the selector is left on another language, normalize NFC/NFKD word
+  lookups, and add non-English node and browser checks.
+
+- Fix path recovery scope and matching: 12 deduplicated wallet paths including
+  Cosmos, aliases grouped into one result row, EVM and bech32 compared
+  case-insensitively, Base58 chains compared exactly.
+
+- Improve the tree inspector: purpose and coin metadata on nodes, Taproot purpose 86,
+  chain-appropriate address labels and addresses, full xprv/xpub values with copy
+  buttons and feedback, and a note that Ed25519 chain addresses use SLIP-0010.
+
+- Entropy lab: Simulate 50 now produces 50 dice rolls so a 12-word phrase reaches
+  its 128-bit gate. Add a saved-salt field for replaying a mixed-mode seed from the
+  same rolls and 64-hex salt, with validation feedback.
+
+- Add public-example restore practice in Advanced practice: a guided
+  "Why does my restored wallet look empty?" comparison and a fingerprint plus
+  first-address restore test. Add a local public-address decoder and in-app offline
+  and trust checks with links to the existing verification badges. Add a first-run
+  link to the Wallet course. All use public fixtures, make no network requests and
+  save no progress.
+
+- Fix Learn step 4 words-only scope: it now shows the key derived from the words
+  with no passphrase, uses the loaded word count instead of hardcoded 12, drops
+  "unfunded", and reuses the no-passphrase context explicitly so a passphrase
+  open costs two seed expansions, not three (three only when the branch input is
+  typed). Neutralize the related "same words" copy.
+
+- Replace the six empty "Predict first" disclosures with visible card-styled
+  prompt paragraphs, keeping exact wording and 12px spacing.
+
+- Rename the sticky "Seed" bar to "Mnemonic" and update its empty placeholder
+  so the glossary's BIP39 seed means the PBKDF2 output only.
+
+- Correct entropy lab copy: rolls are mixed with browser randomness by default,
+  Reproducible mode uses typed input alone, and the lab works offline without
+  HTTPS. Remove the stale replace-RNG and machine-independence claims.
+
+- Invalidate Home results on any seed, passphrase, path or dev setting edit;
+  disable Copy and Print until a fresh result exists; reset result labels and
+  clear dev batch, Tree and Advanced practice seed-derived outputs on edits.
+  Add a derive generation token so an edit during an async derive or QR render
+  cannot restore stale keys or controls. Copy shows a toast when the clipboard
+  API is absent or fails. Add shared disabled button styling.
+
+- Remove the false Brain Wallet "crypto.subtle needs HTTPS" guard. Brain wallet
+  already uses ethers.utils.sha256 and works from file://. Add a browser smoke
+  mode with crypto.subtle undefined and pin the default Solana brain-wallet
+  fixture (0xbc5f... ETH and 7Tmm... Solana).
+
+- Remove hosted InsightFlare analytics and the stats.withkeshav.com script/site ID.
+  Delete the local analytics settings dependency. The hosted package now only adds
+  Cloudflare Web Analytics CSP allowances (static.cloudflareinsights.com script,
+  cloudflareinsights.com and same-origin /cdn-cgi/rum connections); it injects no
+  tracker and needs no local config. Default downloads keep script-src 'self' and
+  connect-src 'none'. Update privacy, security, release, wiki and audit docs to match.
+
+- Fix non-canonical mnemonic handling: uppercase and extra-space mnemonics are
+  canonicalized once and shared by secp256k1 and Ed25519 paths, so Solana, Sui and
+  Aptos addresses match the canonical words instead of hashing raw typed spacing.
+  Add a one-slot in-memory seed/root context reused by Home derive, Learn widgets,
+  the chain grid, path recovery, the tree inspector and the brain wallet. Clear and
+  every mnemonic or passphrase change invalidate it. Pin parity and passphrase vectors.
+
+- Make Generate and page load fast: stop computing the hidden Learn tab on load and
+  Generate, initialize Learn on first open, debounce input refreshes, skip work while
+  Learn is hidden, add a render generation token so stale async grid writes are
+  discarded, and move learnVerifyVectors behind Learn open. A Generate click now runs
+  no PBKDF2; opening Learn runs one seed expansion instead of 19.
+
+- Move local scripts to the document head with defer in index.html and test/self-test.html
+  so downloads start with the HTML while order and DOMContentLoaded timing stay intact.
+  Update drift guards to check order, defer and APP_FILES; restamp every asset.
+
+- Security and deployment docs: add autocomplete/spellcheck off attributes to secret
+  fields, add Permissions-Policy to every nginx sample location, note that HSTS belongs
+  at the TLS terminator or Cloudflare, and cache content-hashed /src assets immutable
+  while index.html stays no-cache. Add release-safety, derivation-parity, secret-field
+  and docs-truth checks.
 
 ## 1.0.3 - 2026-11-06
 

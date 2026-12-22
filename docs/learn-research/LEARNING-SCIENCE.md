@@ -1,16 +1,18 @@
 # RQ3 Evidence Brief: Learning Techniques That Work, and Which Fit a Zero-Network Page
 
-Status: research only. No repo file was changed. This brief answers RQ3 of
-`docs/learn-research/PLAN.md` and feeds deliverable D2.
-Repo: `KeySense`, master at `c4ea8da`, 2026-09-26.
+Status: evidence brief behind the Learn tab. It answers RQ3 of the Learn research
+and informs the reader-session protocol. Scope note: claims below about a
+zero-network or no-analytics page describe the default package and the reader-session
+page. The hosted package permits only Cloudflare Web Analytics if Cloudflare injects
+its beacon. Repo: `KeySense`, 2026-09-26.
 
 ## 1. Question and filter
 
 RQ3 asks two things: which learning techniques have real evidence, and which of
-them can a static, offline page actually deliver. The page ships a
-Content-Security-Policy with `connect-src 'none'`, makes zero network calls, and
-promises in `PRIVACY.md` that it collects nothing, with no analytics, no
-telemetry, and no accounts. It runs from `file://` with the network off, and its
+them can a static, offline-default page actually deliver. The default package
+page ships a Content-Security-Policy with `connect-src 'none'`, makes zero
+network calls, and promises in `PRIVACY.md` that it collects nothing, with no
+analytics, no telemetry, and no accounts. It runs from `file://` with the network off, and its
 libraries are vendored with no CDN.
 
 That filter removes a whole class of techniques before evaluation. Anything that
@@ -92,8 +94,8 @@ Each of these has support in the learning literature. Each fails the page's own
 rules, and the reason is the rule, not the evidence.
 
 - **Adaptive sequencing from click data.** Choosing the next item from the
-  reader's past answers needs per-user response data. The page cannot collect it,
-  `connect-src 'none'` and `PRIVACY.md` forbid it, and the task marks adaptivity
+  reader's past answers needs per-user response data. The default package page
+  cannot collect it, `connect-src 'none'` and `PRIVACY.md` forbid it there, and the task marks adaptivity
   from user data as out of scope. DROPPED.
 - **Spaced scheduling and reminders.** Space the repetitions correctly means
   knowing when the reader last visited and reaching them later. That is stored

@@ -14,11 +14,27 @@
   for (var lang in wordsets) {
     (function(lang, words) {
       var idx = {};
-      for (var i = 0; i < words.length; i++) idx[words[i]] = i;
+      var idxNormalized = {};
+      function normalizeWord(w) {
+        var s = String(w);
+        if (typeof s.normalize === "function") s = s.normalize("NFKD");
+        return s.toLowerCase();
+      }
+      for (var i = 0; i < words.length; i++) {
+        idx[words[i]] = i;
+        var norm = normalizeWord(words[i]);
+        if (idxNormalized[norm] == null) idxNormalized[norm] = i;
+      }
       wl[lang] = {
         locale: lang,
         getWord: function(i) { return words[i]; },
-        getWordIndex: function(w) { return idx[w] != null ? idx[w] : -1; },
+        getWordIndex: function(w) {
+          if (idx[w] != null) return idx[w];
+          var lower = String(w).toLowerCase();
+          if (idx[lower] != null) return idx[lower];
+          var norm = normalizeWord(w);
+          return idxNormalized[norm] != null ? idxNormalized[norm] : -1;
+        },
         split: function(m) { return m.toLowerCase().split(/ +/g); },
         join: function(ws) { return ws.join(" "); }
       };

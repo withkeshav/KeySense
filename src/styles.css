@@ -561,9 +561,15 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: var(--border-strong);
       background: var(--accent-soft);
+    }
+
+    .btn-secondary:disabled,
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-danger {
@@ -1454,7 +1460,7 @@
     .acc-body.acc-closed { display: none; }
 
 /* Clickable rows in the Blockchain guide table. The row loads that preset into
-   the Derive tab, so it needs to look and behave like a control. */
+   the Home tab, so it needs to look and behave like a control. */
 .guide-table tbody tr.guide-row {
   cursor: pointer;
   transition: background var(--transition);

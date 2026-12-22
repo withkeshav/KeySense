@@ -1,6 +1,6 @@
 # Educational-use disclaimer
 
-Last updated: 2026-11-06
+Last updated: 2026-12-22
 
 KeySense is an educational and testing tool maintained by Keshav Maheshwari. It is
 not a custodian, wallet recovery service, investment adviser or a guarantee of

@@ -257,7 +257,8 @@ var KEYSENSE_VECTORS = {
   /* Brain wallet. Deliberately weak by design; these lock the demo, not endorse it. */
   brainWallet: [
     { id: "brain-xkcd", passphrase: "correct horse battery staple",
-      expectedEth: "0xbc5f7b96F113AA74fe3B6AC9Cb3B447b138fb5Fc", source: "frozen" },
+      expectedEth: "0xbc5f7b96F113AA74fe3B6AC9Cb3B447b138fb5Fc",
+      expectedSolAddress: "7TmmmtKYDuY5pkTveBDamDzRRkNtmUHpGPthsXQjpuE2", source: "frozen" },
     { id: "brain-xkcd-custom-evm", passphrase: "correct horse battery staple",
       customPath: "m/44'/60'/1'/0/5",
       expectedCustomAddress: "0xc0a6CA164eD55D7D014dc93edF711f8eb7643aD0",

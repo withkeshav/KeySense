@@ -6,7 +6,9 @@ against, where the dependencies came from, and what has already been checked.
 
 KeySense is a static, single page HD wallet derivation tool. It turns a BIP39 mnemonic plus a
 derivation path into addresses and keys for several chains, and it teaches how that works. It
-does not store keys, does not sign transactions, and makes no network requests after load.
+does not store keys, does not sign transactions, and (in the default package) makes no network
+requests after load. The hosted package differs only by allowing Cloudflare Web Analytics if
+Cloudflare injects its beacon; that trust boundary is named below.
 
 ---
 
@@ -38,7 +40,9 @@ ethers". That is correct and expected.
 
 - It never persists a key. `localStorage` holds one value, the theme preference.
 - It never signs a transaction or constructs one.
-- It makes no network requests at all after the page has loaded.
+- The default package makes no network requests at all after the page has loaded. The
+  `--hosted` package permits Cloudflare Web Analytics scripts and collection endpoints
+  so a Cloudflare-injected beacon can run; it injects no tracker itself.
 
 ---
 
@@ -59,7 +63,7 @@ ethers". That is correct and expected.
 | A malicious or compromised web host serving modified JS | Every dependency is same-origin and hash-published (section 4). There is no CDN, so there is no third party who can change the code without changing what the host serves. This does not defend against the host itself, which is stated plainly in section 5. |
 | Supply chain attack on a dependency | Exact version pins, npm tarball integrity hash for the one built file, SHA-384 for each copied file. |
 | DOM XSS through mnemonic, passphrase, or custom path input | CSP `script-src 'self'` with no `'unsafe-inline'` and no `'unsafe-eval'`. Sinks that take user input build DOM nodes rather than HTML strings. `escapeHtml` in `src/html-escape.js` for the remaining string-built HTML. |
-| Exfiltration after any script execution | CSP `connect-src 'none'`. The app makes no legitimate network calls, so this costs nothing and makes exfiltration structurally impossible rather than merely unlikely. |
+| Exfiltration after any script execution | In the default package CSP `connect-src 'none'` makes outbound connections structurally impossible. The hosted package allows Cloudflare Web Analytics origins so a Cloudflare-injected beacon can run; remote code in that page has access to wallet inputs and is an accepted trust dependency, documented in PRIVACY.md and SECURITY.md. |
 | Weak or predictable entropy | `crypto.getRandomValues` only. `Math.random` appears nowhere near key material. Rejection sampling for the simulated dice, so no modulo bias. The entropy lab refuses to mint a phrase claiming more bits than the input supplied. A one-time runtime canary (`src/secure-random.js`) checks that `crypto.getRandomValues` is not returning degenerate output before anything trusts it. |
 | A malicious browser extension patching `window.crypto.getRandomValues` before this page's own scripts run | Distinct from the DOM-access threat below: this needs no DOM read access at all, only to run first and silently substitute a weak or deterministic generator behind the same-looking API. This is the closest real analog to the July 2026 Coldcard firmware entropy failure, a silent substitution producing normal-looking output. The runtime canary above is a partial mitigation: it would catch an obviously degenerate substitute (constant or repeating output) but cannot prove a subtly weakened one is strong. Not fully mitigated, named here rather than left out. |
 | A user talked into pasting a hostile "seed phrase" | The mnemonic typo checker deliberately runs on *invalid* input, so it is the one place a mnemonic reaches the DOM without validation. It builds nodes, never markup. This was a live XSS before 2026-08-04 and is worth re-checking. |
@@ -82,15 +86,15 @@ Stated rather than left implied, because a reader should know where the line is:
 
 ## 3. Where to start
 
-1. `npm test` — vectors against the shipped files (count is printed at the end of the run). Green on arrival.
-2. `test/self-test.html` — the same suite in a browser, under the same CSP as the app.
-3. `bash tools/build-crypto.sh --check` — proves the one generated file matches its pinned inputs.
-4. `src/address-service.js` — chain dispatch and every address format.
-5. `src/crypto-utils.js` — Base58Check, Bech32/Bech32m, hash160, WIF, and the BIP86 tweak.
-6. `src/slip10-ed25519.js` — Ed25519 hierarchical derivation, about 40 lines.
-7. `src/entropy-generator.js` — the entropy pool, the mixing, and the minimum gate.
-8. `audit/reference/` — noble sources unbuilt, for reading against the bundle.
-9. `test/vectors.js` — every official-source vector carries a repository path and pinned commit.
+1. `npm test`: vectors against the shipped files (count is printed at the end of the run). Green on arrival.
+2. `test/self-test.html`: the same suite in a browser, under the same CSP as the app.
+3. `bash tools/build-crypto.sh --check`: proves the one generated file matches its pinned inputs.
+4. `src/address-service.js`: chain dispatch and every address format.
+5. `src/crypto-utils.js`: Base58Check, Bech32/Bech32m, hash160, WIF, and the BIP86 tweak.
+6. `src/slip10-ed25519.js`: Ed25519 hierarchical derivation, about 40 lines.
+7. `src/entropy-generator.js`: the entropy pool, the mixing, and the minimum gate.
+8. `audit/reference/`: noble sources unbuilt, for reading against the bundle.
+9. `test/vectors.js`: every official-source vector carries a repository path and pinned commit.
 
 ---
 
@@ -202,7 +206,9 @@ So that effort is not duplicated.
   this tool until proven otherwise.
 - **The CSP is enforced, not merely present.** Verified by attempting a blocked cross-origin
   `fetch` and an inline `<script>` injection, both refused.
-- **Zero off-origin requests**, confirmed through `performance.getEntriesByType("resource")`.
+- **Zero off-origin requests in the default package**, confirmed through
+  `performance.getEntriesByType("resource")`. The hosted package permits only the
+  Cloudflare Web Analytics origins listed in its generated CSP.
 - **`file://` works for every tab and every chain**, confirmed in headless Chrome with no CSP or
   CORS errors.
 - **The simulated dice are unbiased.** 360,000 draws, six independent runs, chi-square 5.21,

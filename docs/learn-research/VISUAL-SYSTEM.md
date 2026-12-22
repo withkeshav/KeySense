@@ -1,9 +1,8 @@
 # Visual system: graphics, charts and motion
 
-Status: plan, ready to build. Nothing here is built yet.
-Decided by the operator on 2026-09-26: benchmark is grade 8 with readers working in English as a
-second language; the deep material stays verbatim; the printable worksheet is deferred to the
-roadmap below rather than dropped.
+Status: implemented and verified. `src/learn-visuals.js` holds the primitives, `src/viz-tokens.css`
+holds the colour roles and `tools/viz-contrast.js` plus the node geometry checks verify them. The
+reader study is still pending and the printable worksheet remains deferred.
 
 ## Why a system rather than one-off drawings
 
@@ -11,8 +10,8 @@ Three diagrams drawn on three different days get three arrow styles, three colou
 labelling the same thing. Each new one also tends to add words instead of replacing them, which fights
 the gate. A small set of primitives keeps every diagram consistent, keeps the accessibility decisions
 in one place, and turns the reduced motion switch into a single decision rather than one per
-animation. The whole system is planned at roughly 250 lines of JavaScript plus CSS custom properties,
-with no new dependencies, so the page stays dependency free and works offline.
+animation. The whole system is a small vanilla JavaScript module plus CSS custom properties, with no
+new dependencies, so the page stays dependency free and works offline.
 
 ## Colour and tokens, semantic rather than decorative
 
@@ -20,7 +19,7 @@ Five roles, each with a light and a dark value and a non-colour equivalent:
 
 | Role | Used for | Non-colour equivalent |
 |---|---|---|
-| secret | private keys, seed words | solid border, notched corner |
+| secret | private keys, seed phrases | solid border, notched corner |
 | public | public keys, xpub | solid border, rounded corner |
 | hashed | anything hashed or encoded | dashed border |
 | address | the final address | double border |
@@ -73,13 +72,12 @@ Fixed grammar, reused everywhere:
 | 6 formats | four Bitcoin formats and the nine-chain grid | group, node |
 | 1 chart | the randomness comparison: axis labels, stated scale, the reader's value marked | barChart |
 
-## How it gets built and verified
+## How it is built and verified
 
-- New file `src/learn-visuals.js`, loaded by `index.html` and by `test/self-test.html`. The suite has
-  a drift guard that fails when the two pages load different script sets, so a half-added module is
-  caught by `npm test` rather than shipped.
-- Styles as CSS custom properties next to the existing tokens in `src/styles.css`, so both themes
-  come free.
+- `src/learn-visuals.js` is loaded by `index.html` and by `test/self-test.html`. The suite has a
+  drift guard that fails when the two pages load different script sets or lose defer order.
+- Colour roles are CSS custom properties in `src/viz-tokens.css`, and `tools/viz-contrast.js`
+  checks both themes.
 - A fixture page, `test/learn-visuals-sample.html`, renders every primitive once for eyeballing and
   for screenshots. It is not linked from the app.
 - Checks after every application: the reading gate (a diagram can add words), contrast measured and
@@ -93,20 +91,4 @@ Fixed grammar, reused everywhere:
 
 - **var() does not work in an SVG presentation attribute.** `stroke="var(--viz-secret)"` is not an error, it simply paints nothing, so every diagram rendered as unstyled black shapes while every structural test passed. Colours are set as CSS (`element.style.fill`), and a test now walks a built diagram and fails if a var() appears in an attribute.
 - **`<defs>` pollutes naive selectors.** Arrowhead tips and hatch patterns live in the same SVG, so `querySelectorAll("rect")` or `("path")` returns defs children first and a probe of the first one measures an invisible pattern rectangle. Select by the primitive's own group (`g.viz-node rect`, `g.viz-flow path`).
-- **A CDN can serve a stale asset after a deploy.** Measured here: `index.html` returns `cf-cache-status: DYNAMIC` (always fresh) while `/src/*.js` and `/src/styles.css` came back `HIT` with an age. So a fresh page can be paired with old scripts. Verify a deploy by fetching the asset with a cache-buster (`?v=<sha>`), and consider purging the cache or shortening the edge TTL for `/src/*`.
-
-## Order
-
-1. Build the system and the fixture page, no content changes. Self-contained and provable: the
-   fixture renders every primitive and `npm test` stays green including the drift guard.
-2. Apply while recasting segments 2, 3 and 4, so the words and the diagrams are designed together
-   instead of one after the other.
-3. Apply to segments 1, 5 and 6, and build the chart.
-4. Practice pool and teach-back boxes last, so they are not written twice.
-
-## Roadmap, decided and not now
-
-- **Printable worksheet (deliverable D7).** Deferred by the operator on 2026-09-26. One page, the
-  ladder plus the five categories, for classroom use. Tracked here so it is a decision rather than a
-  forgotten idea, and revisited after the reader sessions, when there is evidence about what a
-  reader actually needs on paper.
+- **A CDN can serve a stale asset after a deploy.** Measured here: `index.html` returns `cf-cache-status: DYNAMIC` (always fresh) while `/src/*.js` and `/src/styles.css` came back `HIT` with an age. So a fresh page can be paired with old scripts. The fix is the content-hash `?v=<sha>` stamps in every page URL plus `stamp-assets.js --check` in tests: `/src/*` can then be served `public, max-age=31536000, immutable` while `/index.html` stays `no-cache`. A deploy changes the URL of every changed asset, so a fresh page cannot reference an old cached copy.

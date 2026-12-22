@@ -38,41 +38,49 @@ with tempfile.TemporaryDirectory(prefix='keysense-release-') as temp:
     assert run('node', str(source / 'tools/package-site.js'), str(temp / 'unlisted')).returncode != 0
     assert not (temp / 'unlisted').exists()
     page.write_text(original_page)
-    # Analytics is opt-in, once in the public head, with a narrow CSP exception.
-    assert 'analytics.example.test' not in (output / 'index.html').read_text()
+    # Default package is tracker-free and keeps the strict CSP.
+    original_page = page.read_text()
+    default_html = (output / 'index.html').read_text()
+    assert "script-src 'self';" in default_html
+    assert "connect-src 'none';" in default_html
+    assert 'cloudflareinsights' not in default_html
+    assert 'stats.withkeshav.com' not in default_html
+    assert 'InsightFlare' not in default_html
+    # Hosted mode adds only the Cloudflare Web Analytics CSP origins. No local
+    # analytics settings file and no injected script or notice exist any more.
     hosted = temp / 'hosted'
-    assert run('node', str(source / 'tools/package-site.js'), str(hosted), '--hosted').returncode != 0
-    assert not hosted.exists()
-    config_file = source / 'private/hosted-analytics.json'
-    config = {
-        'scriptUrl': 'https://analytics.example.test/script.js?siteId=public-test-site',
-        'scriptOrigins': ['https://analytics.example.test', 'https://beacon.example.test'],
-        'connectOrigins': ["'self'", 'https://analytics.example.test', 'https://metrics.example.test'],
-    }
-    config_file.write_text(json.dumps(config))
     result = run('node', str(source / 'tools/package-site.js'), str(hosted), '--hosted')
     assert result.returncode == 0, result.stderr
     assert sorted(str(p.relative_to(hosted)) for p in hosted.rglob('*') if p.is_file()) == sorted(FILES)
     hosted_html = (hosted / 'index.html').read_text()
-    tracker = '<script defer src="https://analytics.example.test/script.js?siteId=public-test-site"></script>'
-    assert 'id="analyticsNotice"' not in original_page
-    assert hosted_html.count('id="analyticsNotice"') == 1
-    assert hosted_html.count(tracker) == 1
-    assert tracker in hosted_html.split('</head>')[0]
-    assert "script-src 'self' https://analytics.example.test https://beacon.example.test;" in hosted_html
-    assert "connect-src 'self' https://analytics.example.test https://metrics.example.test;" in hosted_html
+    assert "script-src 'self' https://static.cloudflareinsights.com;" in hosted_html
+    assert "connect-src 'self' https://cloudflareinsights.com;" in hosted_html
+    assert 'id="analyticsNotice"' not in hosted_html
+    for forbidden in ['stats.withkeshav.com', 'InsightFlare', 'insightflare']:
+        assert forbidden not in hosted_html
     import re
+    remote_scripts = re.findall(r'<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))', hosted_html, re.I)
+    for groups in remote_scripts:
+        src = next(g for g in groups if g)
+        assert src.startswith('./src/'), src
     assert re.findall(r'<script[^>]+src="(\./[^"]+)"', hosted_html) == re.findall(r'<script[^>]+src="(\./[^"]+)"', original_page)
     assert page.read_text() == original_page
-    page.write_text(original_page.replace('</head>', tracker + '</head>'))
-    assert run('node', str(source / 'tools/package-site.js'), str(temp / 'duplicate'), '--hosted').returncode != 0
-    assert not (temp / 'duplicate').exists()
+    # Any non-local script form must be refused before creating an output.
+    for idx, tag in enumerate([
+        '<script defer src="https://evil.example/x.js"></script>',
+        '<script src="//evil.example/x.js"></script>',
+        '<script src=https://evil.example/x.js></script>',
+        "<script src = 'https://evil.example/x.js'></script>",
+    ]):
+        page.write_text(original_page.replace('</head>', tag + '</head>'))
+        dest = temp / ('bad-hosted-' + str(idx))
+        assert run('node', str(source / 'tools/package-site.js'), str(dest), '--hosted').returncode != 0, tag
+        assert not dest.exists()
+        dest_default = temp / ('bad-default-' + str(idx))
+        assert run('node', str(source / 'tools/package-site.js'), str(dest_default)).returncode != 0, tag
+        assert not dest_default.exists()
     page.write_text(original_page)
-    config_file.write_text(json.dumps(config | {'connectOrigins': ['https://example.test; script-src *']}))
-    assert run('node', str(source / 'tools/package-site.js'), str(temp / 'unsafe'), '--hosted').returncode != 0
-    assert not (temp / 'unsafe').exists()
-    config_file.write_text(json.dumps(config))
-    print('PASS hosted analytics uses local-only settings, rejects missing/unsafe config, and never packages it')
+    print('PASS hosted mode is Cloudflare-CSP-only with no injected tracker; default package is tracker-free')
     victim = source / 'src/styles.css'
     victim.unlink()
     victim.symlink_to(source / 'private/note.txt')
@@ -141,8 +149,8 @@ finally:
     server.server_close()
 print('PASS preview blocks private paths and directory listings')
 
-for name in ['artifacts/private/note.txt', 'private/hosted-analytics.json', 'private/session.json', '.codex/state.json', '.env', '.env.production', 'wallet.keystore', 'test-results/report.json', 'dist/index.html']:
+for name in ['artifacts/private/note.txt', 'private/session.json', '.codex/state.json', '.env', '.env.production', 'wallet.keystore', 'test-results/report.json', 'dist/index.html']:
     assert run('git', 'check-ignore', '-q', name).returncode == 0, name
-for name in ['.env.example', 'test/vectors.js', 'docs/learn-research/PLAN.md', 'package-lock.json']:
+for name in ['.env.example', 'test/vectors.js', 'docs/learn-research/README.md', 'package-lock.json']:
     assert run('git', 'check-ignore', '-q', name).returncode == 1, name
 print('PASS ignore rules protect private files without hiding public fixtures or lockfiles')

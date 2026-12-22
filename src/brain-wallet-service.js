@@ -43,7 +43,8 @@ function brainStrengthInfo(text) {
 async function deriveBrainWalletData(sourcePassphrase, bip39Passphrase, account, addressIndex) {
   var hash = sha256Bytes(sourcePassphrase);
   var phrase = ethers.utils.entropyToMnemonic(hash);
-  var hdRoot = ethers.utils.HDNode.fromMnemonic(phrase, bip39Passphrase);
+  var context = getDerivationContext(phrase, bip39Passphrase || "");
+  var hdRoot = context.root;
 
   var ethPath = "m/44'/60'/" + account + "'/0/" + addressIndex;
   var btcLPath = "m/44'/0'/" + account + "'/0/" + addressIndex;
@@ -80,14 +81,14 @@ async function deriveBrainWalletData(sourcePassphrase, bip39Passphrase, account,
   };
 }
 
-async function deriveBrainSolAddress(phrase, solPath, bip39Passphrase) {
-  var solRes = await formatAddress(phrase, solPath, 44, 501, "", bip39Passphrase);
+async function deriveBrainSolAddress(phrase, solPath, bip39Passphrase, context) {
+  var solRes = await formatAddress(phrase, solPath, 44, 501, "", bip39Passphrase, context);
   return solRes.address;
 }
 
 /* Optional custom path override for the brain wallet tab. The fixed paths in
  * deriveBrainWalletData are never changed by this. Empty input means no
- * override. Ed25519 coins auto harden like the Derive tab does. */
+ * override. Ed25519 coins auto harden like the Home tab does. */
 async function deriveBrainCustomAddress(phrase, customPath, bip39Passphrase) {
   var raw = String(customPath || "").trim().replace(/\s+/g, "");
   if (!raw) throw new Error("Enter a custom derivation path.");
@@ -105,9 +106,10 @@ async function deriveBrainCustomAddress(phrase, customPath, bip39Passphrase) {
       pathNote = "Path auto-hardened for SLIP-0010 (Ed25519): " + hardened;
     }
   }
-  var hdRoot = ethers.utils.HDNode.fromMnemonic(phrase, bip39Passphrase || "");
+  var context = getDerivationContext(phrase, bip39Passphrase || "");
+  var hdRoot = context.root;
   var secpPrivateKeyHex = hdRoot.derivePath(resolvedPath).privateKey;
-  var res = await formatAddress(phrase, resolvedPath, purpose, coinType, secpPrivateKeyHex, bip39Passphrase || "");
+  var res = await formatAddress(phrase, resolvedPath, purpose, coinType, secpPrivateKeyHex, bip39Passphrase || "", context);
   res.requestedPath = raw;
   res.resolvedPath = resolvedPath;
   if (pathNote) res.pathNote = pathNote;

@@ -8,7 +8,7 @@
  * module loading is blocked there. The derivation now lives in
  * src/slip10-ed25519.js on top of ethers' own HMAC-SHA512, proven byte
  * identical to ed25519-hd-key@1.3.0 across 1500 paths before the swap. */
-function deriveEd25519Key(mnemonic, path, passphrase) {
+function deriveEd25519Key(mnemonic, path, passphrase, context) {
   var naclGlobal =
     (typeof globalThis !== "undefined" && globalThis.nacl) ||
     (typeof window !== "undefined" && window.nacl) ||
@@ -16,7 +16,11 @@ function deriveEd25519Key(mnemonic, path, passphrase) {
   if (!naclGlobal || !naclGlobal.sign || typeof naclGlobal.sign.keyPair.fromSeed !== "function") {
     throw new Error("TweetNaCl not loaded - ensure nacl-fast.min.js runs before this script.");
   }
-  var seed512 = ethers.utils.arrayify(ethers.utils.mnemonicToSeed(mnemonic, passphrase || ""));
+  var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+  var seed512 = resolved.seed;
+  if (!(seed512 instanceof Uint8Array) || seed512.length !== 64) {
+    throw new Error("BIP39 seed must be 64 bytes for SLIP-0010 Ed25519 derivation.");
+  }
   var seed32 = slip10DeriveEd25519(seed512, path).key;
   var kp = naclGlobal.sign.keyPair.fromSeed(seed32);
   /* The first 32 bytes of an ed25519 expanded secret key are the seed itself,
@@ -34,7 +38,7 @@ function deriveEd25519Key(mnemonic, path, passphrase) {
   };
 }
 
-async function formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHex, passphrase) {
+async function formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHex, passphrase, context) {
   if (coinType === 60) {
     var wallet = new ethers.Wallet(secpPrivateKeyHex);
     var pubC = ethers.utils.computePublicKey(secpPrivateKeyHex, true);
@@ -63,7 +67,7 @@ async function formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHe
     };
   }
   if (coinType === 501) {
-    var k = deriveEd25519Key(mnemonic, path, passphrase);
+    var k = deriveEd25519Key(mnemonic, path, passphrase, context);
     var addr = base58Encode(k.publicKey);
     return {
       address: addr,
@@ -78,7 +82,7 @@ async function formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHe
     };
   }
   if (coinType === SUI_COIN_TYPE) {
-    var suiK = deriveEd25519Key(mnemonic, path, passphrase);
+    var suiK = deriveEd25519Key(mnemonic, path, passphrase, context);
     /* Sui address = BLAKE2b-256(flag || pubkey), where flag is the signature
      * scheme byte: 0x00 Ed25519, 0x01 secp256k1, 0x02 secp256r1.
      *
@@ -108,7 +112,7 @@ async function formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHe
     };
   }
   if (coinType === APTOS_COIN_TYPE) {
-    var aptK = deriveEd25519Key(mnemonic, path, passphrase);
+    var aptK = deriveEd25519Key(mnemonic, path, passphrase, context);
     /* Aptos single-signer Ed25519 account address = SHA3-256(pubkey || 0x00).
      *
      * This used to call crypto.subtle.digest("SHA3-256", ...), which always
@@ -162,9 +166,9 @@ async function formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHe
   };
 }
 
-async function applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateKeyHex, purpose, coinType, devOverride) {
+async function applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateKeyHex, purpose, coinType, devOverride, context) {
   if (!devOverride || devOverride === "auto") {
-    return formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHex, passphrase);
+    return formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHex, passphrase, context);
   }
   if (devOverride === "raw_sec256") {
     return {
@@ -178,17 +182,17 @@ async function applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateKeyHe
     };
   }
   if (devOverride === "evm") {
-    return formatAddress(mnemonic, path, 44, 60, secpPrivateKeyHex, passphrase);
+    return formatAddress(mnemonic, path, 44, 60, secpPrivateKeyHex, passphrase, context);
   }
   if (devOverride === "tron") {
-    return formatAddress(mnemonic, path, 44, 195, secpPrivateKeyHex, passphrase);
+    return formatAddress(mnemonic, path, 44, 195, secpPrivateKeyHex, passphrase, context);
   }
   if (devOverride === "cosmos") {
-    return formatAddress(mnemonic, path, 44, 118, secpPrivateKeyHex, passphrase);
+    return formatAddress(mnemonic, path, 44, 118, secpPrivateKeyHex, passphrase, context);
   }
   if (devOverride === "sui") {
     var suiPath = hardenAllPathSegments(path);
-    var suiResult = await formatAddress(mnemonic, suiPath, 44, SUI_COIN_TYPE, secpPrivateKeyHex, passphrase);
+    var suiResult = await formatAddress(mnemonic, suiPath, 44, SUI_COIN_TYPE, secpPrivateKeyHex, passphrase, context);
     if (suiPath !== path) {
       suiResult.resolvedPath = suiPath;
       suiResult.pathNote = "Path auto-hardened for SLIP-0010 (Ed25519): " + suiPath;
@@ -197,7 +201,7 @@ async function applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateKeyHe
   }
   if (devOverride === "aptos") {
     var aptPath = hardenAllPathSegments(path);
-    var aptResult = await formatAddress(mnemonic, aptPath, 44, APTOS_COIN_TYPE, secpPrivateKeyHex, passphrase);
+    var aptResult = await formatAddress(mnemonic, aptPath, 44, APTOS_COIN_TYPE, secpPrivateKeyHex, passphrase, context);
     if (aptPath !== path) {
       aptResult.resolvedPath = aptPath;
       aptResult.pathNote = "Path auto-hardened for SLIP-0010 (Ed25519): " + aptPath;
@@ -206,7 +210,7 @@ async function applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateKeyHe
   }
   if (devOverride === "sol") {
     var solPath = hardenAllPathSegments(path);
-    var solResult = await formatAddress(mnemonic, solPath, purpose, 501, secpPrivateKeyHex, passphrase);
+    var solResult = await formatAddress(mnemonic, solPath, purpose, 501, secpPrivateKeyHex, passphrase, context);
     if (solPath !== path) {
       solResult.resolvedPath = solPath;
       solResult.pathNote = "Path auto-hardened for SLIP-0010 (Ed25519): " + solPath;
@@ -221,7 +225,7 @@ async function applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateKeyHe
   if (devOverride === "ltc_native") return formatUtxoAddressPure(secpPrivateKeyHex, 2, 84);
   if (devOverride === "doge_legacy") return formatUtxoAddressPure(secpPrivateKeyHex, 3, 44);
   if (devOverride === "doge_native") return formatUtxoAddressPure(secpPrivateKeyHex, 3, 84);
-  return formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHex, passphrase);
+  return formatAddress(mnemonic, path, purpose, coinType, secpPrivateKeyHex, passphrase, context);
 }
 
 function randomMnemonic(words, lang) {

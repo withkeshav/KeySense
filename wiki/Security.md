@@ -4,7 +4,7 @@ Summary of `SECURITY.md`. Read the full file for hashes and commands.
 
 ## No network
 
-The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The default page contains no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. See `SECURITY.md`.
+The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The default page contains no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The in-app **Offline use and trust checks** card repeats the offline, verification and randomness limits. See `SECURITY.md`.
 
 ## CSP connect-src none
 
@@ -37,6 +37,8 @@ Open an issue on GitHub rather than emailing; this is an educational tool and is
 
 KeySense is intended for learning, experimentation, and educational use. Use public or disposable examples, not real wallet backups. Always test derived addresses against known-good tools before relying on them. See `SECURITY.md`.
 
-The optional `--hosted` package adds InsightFlare visit analytics and permits its
-script and connections. Default downloads stay tracker-free. See `PRIVACY.md`
-and `SECURITY.md` for storage, data use and the remote-script trust boundary.
+The optional `--hosted` package adds only Cloudflare Web Analytics CSP allowances;
+it injects no tracker and needs no local settings file. Default downloads stay
+tracker-free and keep `connect-src 'none'`. Cloudflare can measure visits only if
+its zone injects the beacon. See `PRIVACY.md` and `SECURITY.md` for data use and
+the remote-script trust boundary.

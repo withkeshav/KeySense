@@ -1,6 +1,6 @@
 # RQ4: Prior art teardown for crypto key education
 
-Status: research brief only. No repository file was changed. Written for the Learn Paths design decision.
+Status: research brief written for the Learn Paths design decision. Reference for the rebuilt Learn tab.
 
 Scope: eight explainers that teach how a seed phrase becomes a private key and then an address. For each one this brief names the **teaching device** it uses, meaning the mechanism that does the teaching, not the topic it covers. Each profile is written to stand alone.
 
@@ -118,7 +118,7 @@ What it does well: colour coding is an effective way to teach "same secret, diff
 
 What it misses: colour coding has no legend and no second channel, so it fails for colour blind readers and does not survive a black and white print. The middle of the page is dense. No quizzes or retrieval, and the ask is "explore", not "answer".
 
-Takeaway for KeySense: adopt value tracking across the five steps (show the same seed changing costume) and the gating idea (unlock the next widget only after the reader acts). Add a non-colour channel, such as labels, arrows, or a repeated shape, so it works without colour, and copy the inline definition box pattern for every term at first use. That directly serves the 8th grade and ESL reader.
+Takeaway for KeySense: adopt value tracking across the five steps (show the same seed changing costume) and the gating idea (reveal the next widget only after the reader acts). Add a non-colour channel, such as labels, arrows, or a repeated shape, so it works without colour, and copy the inline definition box pattern for every term at first use. That directly serves the 8th grade and ESL reader.
 
 ---
 

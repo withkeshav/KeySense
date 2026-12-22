@@ -1,6 +1,6 @@
 # RQ6 measurement kit: how comprehension gets proven (or not proven)
 
-Status: built, ready to run. This is Phase D of `docs/learn-research/PLAN.md`.
+Status: built, ready to run. Reader-session protocol for the Learn tab.
 
 Benchmark, decided by the operator on 2026-09-26: **grade 8, with readers working in English as a
 second language.** The pass bar below is written for that reader, so a reader who is at ease in
@@ -8,8 +8,9 @@ English is not the target case.
 
 ## Why this exists
 
-The page ships `connect-src 'none'` and its privacy policy promises no analytics, so nothing about a
-reader can be measured server side. That is a design commitment, not an obstacle to route around.
+The default package page ships `connect-src 'none'` and its privacy policy promises no analytics,
+so nothing about a reader can be measured server side there. The reader-session page below has no
+network at all. That is a design commitment, not an obstacle to route around.
 It means comprehension has exactly two honest evidence sources:
 
 1. a real reader at the target level, watched while they use the page, scored on tasks;

@@ -55,6 +55,7 @@ function initTabs() {
       panel.classList.toggle("active", panel.getAttribute("data-content") === target);
     });
     document.body.dataset.view = target;
+    document.dispatchEvent(new CustomEvent("keysense:tabchange", { detail: { name: target } }));
     if (menuToggle) {
       document.getElementById("mobileNavCurrent").textContent = tab.textContent;
       document.getElementById("mobileNavCategory").textContent = target === "course" || target === "guide" ? "Learning" : "Tools";

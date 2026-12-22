@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-11-06
+Last updated: 2026-12-22
 
 This policy describes the KeySense app and its hosted site, maintained by Keshav
 Maheshwari. It does not promise privacy on a compromised browser or device.
@@ -8,58 +8,47 @@ Maheshwari. It does not promise privacy on a compromised browser or device.
 ## Wallet inputs and learning
 
 The app processes seed words, passphrases, keys and addresses locally. Its own code
-does not upload those values or create user accounts. The optional hosted-release
-analytics integration described below measures visits, not wallet inputs. The wallet
-course and Recovery Detective keep their state in memory and do not save scores.
-In the tracker-free copy, only the light/dark theme is stored in browser localStorage, under `hd-tool-theme`,
-until you clear site data. The app does not set cookies.
+does not upload those values or create user accounts. The hosted site may load
+Cloudflare Web Analytics if Cloudflare injects its beacon, as described below; that
+remote script runs with access to the page, including its inputs. The wallet course,
+Recovery Detective, restore practice and address decoder keep their state in memory
+and do not save scores or inputs. Only the light/dark theme is stored in browser
+localStorage, under `hd-tool-theme`, until you clear site data. The app does not set
+cookies.
 
 The page restricts network connections with its content security policy. That is a
 layer of protection, not a guarantee: navigation, extensions, compromised software,
 clipboard tools and other device features can expose data. Never use a real wallet
 backup in this educational tool. See [SECURITY.md](SECURITY.md).
 
-## Hosted-release analytics
+## Hosted-release Cloudflare Web Analytics
 
-The hosted package for keysense.withkeshav.com loads InsightFlare once from
-stats.withkeshav.com. The site ID is public and shared with other withkeshav.com
-apps; the dashboard separates traffic by hostname. Repository copies and default
-release downloads contain no tracker. Analytics is enabled only by the explicit
-`--hosted` packaging option, using locally stored deployment settings that are
-not included in GitHub downloads. The generated hosted HTML exposes the public
-tracker URL and site ID.
+The default package, repository copies and release downloads contain no tracker
+tag and keep `script-src 'self'` and `connect-src 'none'`. They remain tracker-free
+and block an injected beacon if the download is ever served behind Cloudflare.
 
-InsightFlare is cookieless, but the current integration is not entry-only tracking.
-The script and configuration inspected on 2026-11-06 send:
+The hosted package for keysense.withkeshav.com adds only the Content-Security-Policy
+allowances needed for Cloudflare Web Analytics: scripts from
+static.cloudflareinsights.com and connections to cloudflareinsights.com and the
+same-origin /cdn-cgi/rum endpoint. No tracker script or visitor ID is added by
+KeySense packaging, and no local analytics settings file is used or packaged. The
+beacon appears only if Cloudflare proxies the domain and Web Analytics is enabled
+in the Cloudflare zone; that hosting configuration is outside this repository.
 
-- Page visits, hostname, path, page title, referrer, URL query strings and fragments.
-- Visit timestamps, duration, and when the page becomes visible or hidden.
-- Page-load and interaction timing measurements, not the contents of interactions.
-- Browser/device details, language, timezone and screen dimensions.
-- A random visitor ID stored in localStorage, which can link repeat visits.
+Cloudflare describes Web Analytics as cookieless. When its beacon runs, the
+browser loads that remote script and sends page-view and performance measurements
+to Cloudflare or its same-origin endpoint. Connection metadata such as IP address,
+browser details and requested URL is also visible to Cloudflare and the hosting
+provider. KeySense does not call any custom-event or identify API, and its own
+code does not read or submit seed fields, passphrases, keys, addresses, quiz
+answers or generated results. Cloudflare's current beacon behaviour should be
+checked against its documentation and its processing and retention terms have
+not been independently verified here.
 
-The current configuration enables performance sampling for all visits, disables
-automatic outbound-link tracking, and ignores the browser's Do Not Track setting.
-Requests also disclose connection metadata to the analytics service. Do not put
-wallet secrets or personal information in URLs, which are included in visit data.
-
-KeySense does not call the tracker's custom-event or identify functions and has
-no tracker-marked form or click elements. In the script inspected, we found no
-reading or submission of seed fields, passphrases, keys, addresses, quiz answers,
-or generated results, and no screen recording. This is a review of the current
-code, not a guarantee about future versions of the remotely served script.
-The tracker automatically observes URL changes; the app's current section switches
-do not change the URL. Its visibility and timing events still describe page activity.
-
-The hosted policy permits scripts and connections to stats.withkeshav.com.
-It also permits Cloudflare Web Analytics scripts from static.cloudflareinsights.com
-and connections to cloudflareinsights.com and the same-origin /cdn-cgi/rum endpoint
-when the hosting service injects its beacon.
 Remote JavaScript runs with access to the page, including its inputs. This is an
-additional trust dependency; cookieless analytics does not isolate it from wallet
-data. The remote script can change independently of this repository. Analytics
-retention and server-side processing have not been independently verified here.
-Use the tracker-free copy with the network disconnected for offline learning.
+additional trust dependency; cookieless measurement does not isolate it from
+wallet data, and the remote script can change independently of this repository.
+Use a default download with the network disconnected for offline learning.
 
 ## Hosting and external services
 

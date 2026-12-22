@@ -32,7 +32,7 @@ el('check').addEventListener('click',()=>{
  if(!answer){el('feedback').textContent='Choose an explanation first.';return;}
  const correct=answer.value==='route';
  el('complete').hidden=!correct;
- el('feedback').textContent=correct?'Correct. Nothing moved, and the seed words did not change.':'No coins moved. Different paths can make different valid addresses from the same seed. Try again.';
+ el('feedback').textContent=correct?'Right. Nothing moved, and the seed phrase did not change.':'No coins moved. Different paths can make different valid addresses from the same seed. Try again.';
  if(!correct)assisted=true;
  el('completionNote').textContent=assisted?'Completed with help. Try again later to see what you remember.':'You matched the address and explained why it changed.';
 });

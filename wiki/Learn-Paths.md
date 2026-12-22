@@ -7,9 +7,11 @@ limits, an explained knowledge check, an independent reasoning task and source l
 Course answers are not saved and opening a page does not mark it mastered.
 
 Use **Key paths** for the existing live derivation walkthrough below. **Home**
-contains the key tools. **Advanced practice** contains the existing typo, missing-word
-and limited path-comparison helpers, formerly labelled Experiments (alpha).
-These tools accept disposable examples only; they are not a full recovery service.
+contains the key tools and the nine BIP39 wordlists. **Advanced practice** contains
+the existing typo, missing-word and limited path-comparison helpers, formerly
+labelled Experiments (alpha), plus the restore-mismatch guide and test-restore
+comparison. These tools accept disposable examples only; they are not a full
+recovery service.
 
 See the [curriculum map](../docs/learn-research/CURRICULUM.md) for coverage,
 tool connections and the advanced topics that still require specialist study.
@@ -61,7 +63,7 @@ The page recomputes the official BIP39 PBKDF2 seed, BIP32 master key and chain c
 
 ## Glossary
 
-Twelve plain-language terms: entropy, checksum, mnemonic, seed (BIP39), master key / chain code, xprv / xpub, hardened, derivation path, purpose / coin type, WIF, Bech32 / HRP, secp256k1 / Ed25519.
+Twelve plain-language terms: entropy, checksum, mnemonic (also called the seed phrase), BIP39 seed, master key / chain code, xprv / xpub, hardened, derivation path, purpose / coin type, WIF, Bech32 / HRP, secp256k1 / Ed25519.
 
 ## Recovery Detective
 
@@ -70,6 +72,18 @@ Choose a format, compare the address, then explain why it changed. The example
 keeps the words, passphrase, network, account and address index fixed. The format
 choices use different standard wallet paths, so the key changes too.
 
-This exercise uses public test words only. It does not read the seed in the Derive
+This exercise uses public test words only. It does not read the seed in the Home
 tab, accept private input, check balances or save progress. Never fund its example
 addresses. Hints and corrected answers are labelled as completion with help.
+
+## Restore practice in Advanced practice
+
+The restore-mismatch guide changes one setting at a time for the public test
+phrase: passphrase, Bitcoin purpose, account, address index, coin type or a
+changed last word. It shows the address for each branch and why a restored
+wallet can look empty.
+
+The test-restore comparison records the master fingerprint and first address for
+the public example, changes one setting, then compares the restored result. It
+teaches the difference between an identity check and spend control. Both use only
+public fixtures, check no balances and save no progress.

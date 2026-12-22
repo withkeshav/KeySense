@@ -3,9 +3,10 @@
 This page explains the research behind the Key paths tab: what we are trying to find out, what we
 measured, what the evidence says, and how you can reproduce or challenge any of it.
 
-Status: research in the open. The plan, the evidence briefs and the measurement kit all live in the
-repository under `docs/learn-research/`. Nothing on this page is a claim you have to take on trust.
-Every source is named with a link, and every number was produced by a command anyone can run.
+Status: research in the open. The evidence briefs, curriculum, visual system reference and
+measurement kit live under `docs/learn-research/`. Nothing on this page is a claim you have to take
+on trust. Every source is named with a link, and every number was produced by a command anyone can
+run.
 
 ## Why this exists
 
@@ -63,21 +64,20 @@ the redesign is the thing that failed, not the readers.
 ## What we do not collect
 
 Nothing. The reader session page runs from a local file, makes no network requests, and stores
-nothing. There is no telemetry anywhere in this project and there are no plans for any. All research
-output is qualitative and volunteered, and it is published in the repository as we go. See
-`PRIVACY.md`.
+nothing. The default package loads no analytics or telemetry. The hosted site permits Cloudflare
+Web Analytics only if Cloudflare injects its beacon; that measures visits, not quiz answers. All
+research output is qualitative and volunteered, and it is published in the repository as we go.
+See `PRIVACY.md`.
 
 ## Where it stands
 
 | Piece | State |
 |---|---|
-| Research plan, 7 questions | Published: `docs/learn-research/PLAN.md` |
-| Misconception inventory | Published, sources verified |
-| Learning science brief | Published, 18 primary sources with quoted evidence |
-| Prior art teardown | Published, 8 explainers |
+| Misconception inventory | Published, sources verified: `docs/learn-research/MISCONCEPTIONS.md` |
+| Learning science brief | Published, 18 primary sources with quoted evidence: `docs/learn-research/LEARNING-SCIENCE.md` |
+| Prior art teardown | Published, 8 explainers: `docs/learn-research/PRIOR-ART.md` |
 | Readability gate and baseline | Live in the repo, wired as `npm run test:readability` |
-| Reader session protocol | Published, needs readers |
-| Learn redesign outline | Published as a proposal: `docs/learn-research/OUTLINE.md` |
+| Reader session protocol | Published, needs readers: `docs/learn-research/MEASUREMENT.md` |
 | Visual system: diagrams, charts, motion | Built and in use: `docs/learn-research/VISUAL-SYSTEM.md` and `src/learn-visuals.js` |
 | Rebuild | All six segments rewritten and drawn, a mixed practice section added, every segment below the grade 8 target. Measured: segment 2 dropped from 6.88 to 4.38 with its longest sentence down from 43 words to 22 |
 | Wallet course | Twenty lessons and ten fictional practice cases; coverage and limits in `docs/learn-research/CURRICULUM.md` |

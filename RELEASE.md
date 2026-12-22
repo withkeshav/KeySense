@@ -38,11 +38,13 @@ are the ones you intend, then push a tag.
 ## Public artifact and privacy
 
 - `npm run package:site` creates a new public folder from `tools/site-files.json`.
-  The default package is tracker-free. Use `npm run package:site -- /tmp/keysense-hosted --hosted`
-  only for the hosted website, never for downloadable offline archives. Check the
-  generated head has exactly one tracker and that script and collection requests
-  pass its CSP.
-  Deploy only that folder. Never deploy the checkout or ignored local files.
+  The default package is tracker-free with `script-src 'self'` and `connect-src 'none'`.
+  Use `npm run package:site -- /tmp/keysense-hosted --hosted` only for the hosted
+  website, never for downloadable offline archives. The hosted package adds only
+  the Cloudflare Web Analytics CSP origins; it injects no script tag and needs no
+  local settings file. After deployment, verify the hosted page has no CSP
+  violations and that any Cloudflare beacon request is permitted. Deploy only that
+  folder. Never deploy the checkout or ignored local files.
 - Review `git status --short`, `git diff` and `git ls-files --cached --others --exclude-standard`, including new documents, for credentials,
   workstation paths and operational notes. Ignore rules do not remove tracked history.
 - Check upstream dependency advisories separately from byte verification.
@@ -73,26 +75,12 @@ are the ones you intend, then push a tag.
     To verify a past release, check out its tag separately and rerun the vendor checks.
     Confirm scheduled checks stay green, and review upstream advisories separately.
 
-## Local hosted analytics settings
+## Hosted package
 
-The hosted build reads `private/hosted-analytics.json`. This file is git-ignored,
-required only with `--hosted`, and never copied into the public package. Keep a
-private backup for deployment recovery. A fresh clone can create a tracker-free
-package without this file. The generated hosted HTML necessarily exposes the
-tracker URL and public site ID to visitors; this is not a way to hide credentials.
-
-Create the local file using this schema, replacing the example values:
-
-```json
-{
-  "scriptUrl": "https://analytics.example.test/script.js?siteId=YOUR_PUBLIC_SITE_ID",
-  "scriptOrigins": ["https://analytics.example.test"],
-  "connectOrigins": ["'self'", "https://analytics.example.test"]
-}
-```
-
-Add any other required beacon script and collection origins to those arrays.
-Only exact HTTPS origins are accepted; `connectOrigins` also accepts `'self'`.
-Run the hosted package command above locally, then upload only its generated files.
-Do not upload the private settings file or the repository checkout. Public tests
-use fictional example settings and do not need the deployment configuration.
+`npm run package:site -- /tmp/keysense-hosted --hosted` changes only the CSP in the
+generated `index.html`: it permits scripts from static.cloudflareinsights.com and
+connections to cloudflareinsights.com and the same-origin /cdn-cgi/rum endpoint.
+No tracker script, notice or local configuration file is injected or read. The
+default package and test pages stay tracker-free. Cloudflare Web Analytics only
+runs if Cloudflare proxies the domain and injects its beacon; see
+[docs/deploy/README.md](docs/deploy/README.md) and [PRIVACY.md](PRIVACY.md).

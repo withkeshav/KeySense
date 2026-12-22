@@ -30,15 +30,21 @@ function learnBinary11(index) {
  * the last word are checksum rather than entropy. */
 function learnEntropyBreakdown(mnemonic, lang) {
   var out = { valid: false, usedFallback: false, words: [], entropyHex: null,
-    entropyBits: 0, checksumBits: 0, wordCount: 0, error: null };
+    entropyBits: 0, checksumBits: 0, wordCount: 0, error: null, lang: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
-  var wl = (ethers.wordlists && (ethers.wordlists[lang] || ethers.wordlists.en)) || null;
   var trimmed = (mnemonic || "").trim();
   var candidate = trimmed;
   var usedFallback = false;
-  if (!trimmed || !ethers.utils.isValidMnemonic(trimmed, wl)) {
+  var detected = trimmed ? findValidMnemonicWordlist(trimmed, lang) : null;
+  var wl = null;
+  if (!detected) {
     candidate = LEARN_FALLBACK_MNEMONIC;
     usedFallback = true;
+    wl = getWordlist("en");
+    out.lang = "en";
+  } else {
+    wl = detected.wordlist;
+    out.lang = detected.lang;
   }
   try {
     out.entropyHex = ethers.utils.mnemonicToEntropy(candidate, wl);
@@ -72,14 +78,14 @@ function learnEntropyBreakdown(mnemonic, lang) {
  * split into master private key and chain code. ethers computes this split
  * internally when building the root HDNode; the two halves are exposed
  * directly on the node as .privateKey and .chainCode. */
-function learnMasterKeyBreakdown(mnemonic, passphrase) {
+function learnMasterKeyBreakdown(mnemonic, passphrase, context) {
   var out = { seedHex: null, masterPrivateKeyHex: null, chainCodeHex: null, error: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
   try {
-    out.seedHex = ethers.utils.mnemonicToSeed(mnemonic, passphrase || "");
-    var root = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "");
-    out.masterPrivateKeyHex = root.privateKey;
-    out.chainCodeHex = root.chainCode;
+    var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+    out.seedHex = resolved.seedHex;
+    out.masterPrivateKeyHex = resolved.root.privateKey;
+    out.chainCodeHex = resolved.root.chainCode;
   } catch (e) {
     out.error = e && e.message ? e.message : String(e);
   }
@@ -110,11 +116,12 @@ function learnPathSegments(path) {
  * parent, so the two different resulting keys sit side by side. Only valid
  * on secp256k1 paths (Ed25519/SLIP-0010 requires every segment hardened, so
  * there is no "normal" counterpart to show for those chains). */
-function learnHardenedComparison(mnemonic, passphrase, parentPath, index) {
+function learnHardenedComparison(mnemonic, passphrase, parentPath, index, context) {
   var out = { normal: null, hardened: null, error: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
   try {
-    var parent = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "").derivePath(parentPath);
+    var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+    var parent = resolved.root.derivePath(parentPath);
     var normalNode = parent.derivePath(String(index));
     var hardenedNode = parent.derivePath(index + "'");
     out.normal = { path: parentPath + "/" + index, privateKeyHex: normalNode.privateKey };
@@ -128,11 +135,12 @@ function learnHardenedComparison(mnemonic, passphrase, parentPath, index) {
 /* Step 5: decompose the private-key-to-address pipeline for two archetypal
  * chains, at fixed illustrative paths independent of whatever the Home
  * currently has selected, so this box is self-contained. */
-function learnAddressPipeline(mnemonic, passphrase) {
+function learnAddressPipeline(mnemonic, passphrase, context) {
   var out = { evm: null, btc: null, error: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
   try {
-    var evmNode = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "").derivePath("m/44'/60'/0'/0/0");
+    var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+    var evmNode = resolved.root.derivePath("m/44'/60'/0'/0/0");
     var evmPubUncompressed = ethers.utils.computePublicKey(evmNode.privateKey, false);
     var evmHash = ethers.utils.keccak256("0x" + evmPubUncompressed.slice(4));
     var evmWallet = new ethers.Wallet(evmNode.privateKey);
@@ -148,7 +156,7 @@ function learnAddressPipeline(mnemonic, passphrase) {
     return out;
   }
   try {
-    var btcNode = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "").derivePath("m/84'/0'/0'/0/0");
+    var btcNode = resolved.root.derivePath("m/84'/0'/0'/0/0");
     var btcPubCompressed = ethers.utils.computePublicKey(btcNode.privateKey, true);
     var btcHash160 = hash160(btcPubCompressed);
     out.btc = {
@@ -201,9 +209,9 @@ function learnRenderStep1(hostEl, breakdown) {
     var note = document.createElement("p");
     note.className = "hint";
     note.style.marginBottom = "8px";
-    note.textContent = "No valid seed is loaded yet (or the checksum does not pass), so this box " +
-      "shows the standard published test phrase instead. Generate a seed on Home, or " +
-      "fix the checksum below, to see your own.";
+    note.textContent = "No valid seed is loaded, or the checksum failed. This box uses the " +
+      "standard public test phrase instead. Generate a seed on Home, or fix the " +
+      "checksum below, to see your own.";
     hostEl.appendChild(note);
   }
   learnRenderKeyValueRow(hostEl, "Entropy (hex)", breakdown.entropyHex);
@@ -452,10 +460,18 @@ function learnRenderChecksumDemo(hostEl, firstWords, typedLastWord, lang) {
 /* Same mnemonic, two passphrases, side by side. Reuses learnAddressPipeline
  * exactly as step 5 does; the only thing that differs between the two calls
  * is the passphrase argument. */
-function learnRenderPassphraseBranch(hostEl, mnemonicForDerive, typedPassphrase) {
+function learnRenderPassphraseBranch(hostEl, mnemonicForDerive, typedPassphrase, noPassContext, wordlist) {
   if (!hostEl) return;
   hostEl.textContent = "";
-  var withoutPass = learnAddressPipeline(mnemonicForDerive, "");
+  var wl = wordlist || (noPassContext && noPassContext.wordlist) || null;
+  if (!wl) {
+    var detected = findValidMnemonicWordlist(mnemonicForDerive, "en");
+    if (detected) wl = detected.wordlist;
+  }
+  var withoutContext = noPassContext
+    ? resolveDerivationContext(mnemonicForDerive, "", noPassContext, wl || undefined)
+    : getDerivationContext(mnemonicForDerive, "", wl || undefined);
+  var withoutPass = learnAddressPipeline(mnemonicForDerive, "", withoutContext);
   if (withoutPass.error || !withoutPass.evm) {
     var err = document.createElement("p");
     err.className = "hint";
@@ -498,7 +514,7 @@ function learnRenderPassphraseBranch(hostEl, mnemonicForDerive, typedPassphrase)
   title2.style.marginBottom = "4px";
   var typed = typedPassphrase || "";
   if (typed) {
-    var withPass = learnAddressPipeline(mnemonicForDerive, typed);
+    var withPass = learnAddressPipeline(mnemonicForDerive, typed, getDerivationContext(mnemonicForDerive, typed, wl || undefined));
     title2.textContent = 'With "' + typed + '"';
     col2.appendChild(title2);
     var addr2 = document.createElement("div");
@@ -525,7 +541,7 @@ function learnRenderPassphraseBranch(hostEl, mnemonicForDerive, typedPassphrase)
     note.className = "hint";
     note.style.marginTop = "8px";
     note.style.marginBottom = "0";
-    note.textContent = "Same 12 words, one character of difference in the passphrase, a completely " +
+    note.textContent = "Same words, one character of difference in the passphrase, a completely " +
       "unrelated address. Nothing links these two wallets without both pieces.";
     hostEl.appendChild(note);
   }
@@ -608,11 +624,12 @@ function learnRenderChainGrid(hostEl, results) {
  * appears on the derived nodes below). Proves the claim rather than stating
  * it: this really cannot sign anything, because the derivation never touches
  * a private key at all. */
-function learnXpubOnlyDemo(mnemonic, passphrase, accountPath) {
+function learnXpubOnlyDemo(mnemonic, passphrase, accountPath, context) {
   var out = { xpub: null, addresses: [], error: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
   try {
-    var account = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "").derivePath(accountPath);
+    var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+    var account = resolved.root.derivePath(accountPath);
     var neutered = account.neuter();
     out.xpub = neutered.extendedKey;
     var fromXpub = ethers.utils.HDNode.fromExtendedKey(out.xpub);
@@ -644,12 +661,13 @@ function learnXpubOnlyDemo(mnemonic, passphrase, accountPath) {
  * index) is exactly what an xpub already contains. matchesRealParent is a
  * live sanity check against the actual parent key derived the normal way,
  * not something a real attacker would have to confirm against. */
-function learnParentKeyRecovery(mnemonic, passphrase, parentPath, childIndex) {
+function learnParentKeyRecovery(mnemonic, passphrase, parentPath, childIndex, context) {
   var out = { parentXpub: null, childPath: null, childPrivateKeyHex: null,
     recoveredParentPrivateKeyHex: null, matchesRealParent: false, error: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
   try {
-    var parent = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "").derivePath(parentPath);
+    var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+    var parent = resolved.root.derivePath(parentPath);
     var child = parent.derivePath(String(childIndex));
     out.parentXpub = parent.neuter().extendedKey;
     out.childPath = parentPath + "/" + childIndex;
@@ -688,16 +706,18 @@ function learnRenderAccessScope(hostEl, scope, ctx) {
   }
 
   if (scope === "words") {
-    para("Full control. These 12 words alone compute the master key, and from it every private key on " +
+    var wordCount = ctx.wordCount || 12;
+    var wordsBreakdown = ctx.wordsOnlyBreakdown || ctx.masterKeyBreakdown;
+    para("Full control. These " + wordCount + " words alone compute the master key, and from it every private key on " +
       "every chain this tool supports, at any path. Whoever has them can derive and spend everything, " +
       "instantly, forever - there is nothing else standing between these words and every address they touch.");
     learnRenderKeyValueRow(hostEl, "Master private key, derived from the words alone",
-      ctx.masterKeyBreakdown ? ctx.masterKeyBreakdown.masterPrivateKeyHex : null, { color: "var(--error)" });
+      wordsBreakdown ? wordsBreakdown.masterPrivateKeyHex : null, { color: "var(--error)" });
     return;
   }
 
   if (scope === "words-pass") {
-    para("Two separate secrets now. The words alone reach a different, unfunded wallet; only words + the " +
+    para("Two separate secrets now. The words alone reach a different wallet; only words + the " +
       "exact passphrase reach this one. See the passphrase demo above step 1 for this computed live. One " +
       "real caveat: the passphrase alone is protected by only 2048 rounds of PBKDF2, which is fast to " +
       "brute-force if the words ever leak and the passphrase is short or guessable.");
@@ -739,11 +759,12 @@ function learnRenderAccessScope(hostEl, scope, ctx) {
 /* W3: same seed, same Bitcoin account, two different wallet-default purposes.
  * Reuses formatUtxoAddressPure exactly as step 5 does; the only thing that
  * differs between the two calls is the purpose argument. */
-function learnWalletMismatchDemo(mnemonic, passphrase) {
+function learnWalletMismatchDemo(mnemonic, passphrase, context) {
   var out = { legacy: null, native: null, error: null };
   if (typeof ethers === "undefined") { out.error = "ethers not loaded"; return out; }
   try {
-    var root = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase || "");
+    var resolved = resolveDerivationContext(mnemonic, passphrase || "", context);
+    var root = resolved.root;
     var legacyPriv = root.derivePath("m/44'/0'/0'/0/0").privateKey;
     var nativePriv = root.derivePath("m/84'/0'/0'/0/0").privateKey;
     out.legacy = formatUtxoAddressPure(legacyPriv, 0, 44);
@@ -804,7 +825,7 @@ function learnRenderWalletMismatch(hostEl, demo) {
   note.className = "hint";
   note.style.marginTop = "8px";
   note.style.marginBottom = "0";
-  note.textContent = "Send BTC to the first address, restore the same 12 words in a wallet defaulting to " +
+  note.textContent = "Send BTC to the first address, restore the same words in a wallet defaulting to " +
     "the second, and it will show a zero balance. The funds are not lost. They are one purpose byte away, " +
     "recoverable by entering the correct path or trying the other preset on Home.";
   hostEl.appendChild(note);
@@ -892,12 +913,12 @@ function learnBitExplorerSeedState(breakdown) {
 function learnRenderBitExplorer(hostEl, breakdown, lang) {
   if (typeof document === "undefined") return;
   if (!hostEl) return;
-  lang = lang || "en";
   if (!breakdown || !breakdown.valid) {
     hostEl.textContent = "";
     learnBitExplorerState = null;
     return;
   }
+  lang = breakdown.lang || lang || "en";
   if (!learnBitExplorerState || learnBitExplorerState.sourceEntropyHex !== breakdown.entropyHex) {
     learnBitExplorerState = learnBitExplorerSeedState(breakdown);
     if (!learnBitExplorerState) { hostEl.textContent = ""; return; }
@@ -1013,12 +1034,12 @@ function learnRenderBitExplorer(hostEl, breakdown, lang) {
  * official BIP39/BIP32/BIP44/BIP84 test vectors in the reader's browser and
  * shows the verdict. Any red row means this copy of the page is broken or
  * tampered with and must not be trusted. */
-function learnVerifyVectors() {
+function learnVerifyVectors(fallbackContext) {
   var out = [];
   if (typeof ethers === "undefined") return out;
   var MN = LEARN_FALLBACK_MNEMONIC;
   try {
-    var mk = learnMasterKeyBreakdown(MN, "");
+    var mk = learnMasterKeyBreakdown(MN, "", fallbackContext);
     out.push({
       label: "BIP39 PBKDF2 seed of abandon...about (2048 rounds)",
       expect: "0x5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4",
@@ -1034,7 +1055,7 @@ function learnVerifyVectors() {
       expect: "0x7923408dadd3c7b56eed15567707ae5e5dca089de972e07f3b860450e2a3b70e",
       got: mk.chainCodeHex
     });
-    var pipe = learnAddressPipeline(MN, "");
+    var pipe = learnAddressPipeline(MN, "", fallbackContext);
     out.push({
       label: "BIP44 EVM address m/44'/60'/0'/0/0",
       expect: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
@@ -1365,21 +1386,23 @@ var learnDiagramSignature = null;
 function learnRenderDiagrams(opts) {
   opts = opts || {};
   if (typeof document === "undefined" || !window.KeySenseVisuals) return;
-  var signature = [opts.mnemonic, opts.passphrase, opts.path, opts.lang].join("|");
+  var signature = [opts.mnemonic, opts.passphrase, opts.path, opts.lang,
+    opts.context ? opts.context.canonicalMnemonic : ""].join("|");
   if (signature === learnDiagramSignature) return;
   learnDiagramSignature = signature;
   try {
+    var context = resolveDerivationContext(opts.mnemonic, opts.passphrase || "", opts.context);
     var breakdown = learnEntropyBreakdown(opts.mnemonic, opts.lang);
     learnDiagramWordsToBits("vizStep1", breakdown);
     learnDiagramRandomnessChart("vizStep1Chart", breakdown);
-    learnDiagramSeedSplit("vizStep2", learnMasterKeyBreakdown(opts.mnemonic, opts.passphrase));
+    learnDiagramSeedSplit("vizStep2", learnMasterKeyBreakdown(opts.mnemonic, opts.passphrase, context));
     learnDiagramPathLadder("vizStep3", opts.path);
     if (opts.path) {
       var segs = learnPathSegments(opts.path);
       var parentPath = "m/" + segs.slice(0, -1).map(function (s) { return s.raw; }).join("/");
-      learnDiagramHardenedBranch("vizStep4", learnHardenedComparison(opts.mnemonic, opts.passphrase, parentPath, 0), parentPath);
+      learnDiagramHardenedBranch("vizStep4", learnHardenedComparison(opts.mnemonic, opts.passphrase, parentPath, 0, context), parentPath);
     }
-    learnDiagramAddressPipeline("vizStep5", learnAddressPipeline(opts.mnemonic, opts.passphrase));
+    learnDiagramAddressPipeline("vizStep5", learnAddressPipeline(opts.mnemonic, opts.passphrase, context));
     learnDiagramFormats("vizStep6");
   } catch (e) {
     /* A drawing must never take the page down with it: the text above each host

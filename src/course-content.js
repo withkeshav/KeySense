@@ -15,12 +15,12 @@ var KEYSENSE_COURSE = [
     deeper: 'Separate three roles: the interface, the signer and the node that supplies chain data. One app may combine all three. A watch-only wallet can show funds without holding signing keys. Ask which role fails if a provider disappears.',
     question: 'A watch-only wallet shows a balance. What does that prove?',
     options: ['It holds the private key.', 'It can display activity for the watched account.', 'It can recover a lost seed.'], answer: 1,
-    feedback: ['Watching an account does not give signing authority.', 'Correct. Reading chain data and authorizing a spend are separate abilities.', 'A display cannot recreate a lost secret.'],
+    feedback: ['Watching an account does not give signing authority.', 'Right. Reading chain data and authorizing a spend are separate abilities.', 'A display cannot recreate a lost secret.'],
     transfer: 'Draw the interface, signer and data source for a phone wallet linked to a hardware device. Which parts need a backup?',
     sources: [['Bitcoin wallet guide', 'https://developer.bitcoin.org/devguide/wallets.html']], practice: {tab: 'guide', label: 'Explore the blockchain reference'}
   },
   {
-    id: 'entropy', stage: 'Foundations', title: 'Randomness, seed words and checksums',
+    id: 'entropy', stage: 'Foundations', title: 'Randomness, seed phrases and checksums',
     outcome: 'Distinguish a valid phrase from a hard-to-guess phrase.',
     concept: 'Entropy means uncertainty. A checksum catches some errors; it does not make a secret hard to guess.',
     body: [
@@ -34,8 +34,8 @@ var KEYSENSE_COURSE = [
     deeper: 'Every bit doubles the set of possible values. This only models security when the choices are genuinely unpredictable. Hashing a short guessable input changes its appearance, not the amount of uncertainty an attacker faces.',
     question: 'A phrase passes the checksum. Which claim is justified?',
     options: ['Its encoding is consistent.', 'Nobody could guess it.', 'It was made by secure hardware.'], answer: 0,
-    feedback: ['Correct. Consistent encoding says nothing about how the words were chosen.', 'Public test phrases pass too. Secrecy depends on the source.', 'A checksum cannot identify the hardware or its quality.'],
-    transfer: 'Explain why both a public example and a fresh random phrase can pass the same validation test.',
+    feedback: ['That is right. Consistent encoding says nothing about how the words were chosen.', 'Public test phrases pass too. Secrecy depends on the source.', 'A checksum cannot identify the hardware or its quality.'],
+    transfer: 'Say why a public example and a fresh random phrase can both pass the same validation test.',
     sources: [['BIP39: mnemonic codes', 'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki']], practice: {tab: 'learn', step: 1, label: 'Explore bits and checksum changes'}
   },
   {
@@ -53,8 +53,8 @@ var KEYSENSE_COURSE = [
     deeper: 'A proof should be bound to the place that will use it. This is called domain separation. A signed request may name a chain, contract, nonce or expiry. A nonce helps stop reuse. Read these fields; do not trust just the button label.',
     question: 'A transaction signature is valid. What follows?',
     options: ['The destination is trustworthy.', 'The transaction will be profitable.', 'The signed data satisfies the signature check.'], answer: 2,
-    feedback: ['Signature checks do not judge the recipient.', 'Cryptography makes no promise about economic outcomes.', 'Correct. Other validity rules and human intent still matter.'],
-    transfer: 'Explain why checking a signature and checking the destination are two separate tasks.',
+    feedback: ['Signature checks do not judge the recipient.', 'Cryptography makes no promise about economic outcomes.', 'Exactly. Other validity rules and human intent still matter.'],
+    transfer: 'Describe why checking a signature and checking the destination are two separate tasks.',
     sources: [['Ethereum accounts and keys', 'https://ethereum.org/en/developers/docs/accounts/'], ['Solana transaction signatures', 'https://solana.com/docs/core/transactions']], practice: {tab: 'learn', step: 5, label: 'Compare keys and addresses'}
   },
   {
@@ -72,7 +72,7 @@ var KEYSENSE_COURSE = [
     deeper: 'An extended key carries a key and a chain code used in child derivation. An xpub is privacy-sensitive even though it cannot normally spend alone. With a parent xpub and a corresponding non-hardened child private key, the parent private key can be recovered.',
     question: 'Two paths produce different addresses from the same words. What should you conclude?',
     options: ['One calculation must be broken.', 'Different branches can produce different valid addresses.', 'Coins moved between them.'], answer: 1,
-    feedback: ['Different valid branches are expected.', 'Correct. Compare the full settings and the expected address.', 'Derivation does not broadcast a transaction.'],
+    feedback: ['Different valid branches are expected.', 'Yes. Compare the full settings and the expected address.', 'Derivation does not broadcast a transaction.'],
     transfer: 'Explain which path segment you would inspect for a different account, then for a different receiving address.',
     sources: [['BIP32: HD wallets', 'https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki'], ['BIP44: path structure', 'https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki']], practice: {tab: 'learn', step: 3, label: 'Inspect a path and its branches'}
   },
@@ -91,7 +91,7 @@ var KEYSENSE_COURSE = [
     deeper: 'An address and a public key are not always the same thing. Some addresses commit to scripts or contract accounts. Compatibility must include the chain, address type and receiving service, not just whether a parser accepts the string.',
     question: 'The same 0x address appears on two EVM networks. Are the balances shared?',
     options: ['Yes, because the address matches.', 'No, each network tracks its own state.', 'Only if the checksum passes.'], answer: 1,
-    feedback: ['Address text does not join two ledgers.', 'Correct. Network and asset identity must be checked separately.', 'A checksum checks encoding, not balances.'],
+    feedback: ['Address text does not join two ledgers.', 'True. Network and asset identity must be checked separately.', 'A checksum checks encoding, not balances.'],
     transfer: 'List the four facts you would verify before preparing a payment to an address sent in a chat.',
     sources: [['BIP84: native SegWit', 'https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki'], ['Ethereum accounts', 'https://ethereum.org/en/developers/docs/accounts/']], practice: {tab: 'learn', step: 6, label: 'Explore address formats'}
   },
@@ -110,7 +110,7 @@ var KEYSENSE_COURSE = [
     deeper: 'A mempool is a node’s set of pending transactions, not one global queue. Reorganizations can replace recent blocks. Confirmation policies depend on the network and risk. KeySense does not broadcast transactions or check live confirmations.',
     question: 'An Ethereum contract call fails after inclusion. Must its fee be zero?',
     options: ['Yes, all effects including fees are undone.', 'No, execution can consume gas even when the call fails.', 'Yes, if the wallet hides the failure.'], answer: 1,
-    feedback: ['State rollback does not imply free network work.', 'Correct. Failure and fee payment are separate facts.', 'The interface does not set network rules.'],
+    feedback: ['State rollback does not imply free network work.', 'That fits. Failure and fee payment are separate facts.', 'The interface does not set network rules.'],
     transfer: 'Explain the difference between a signed transaction, a broadcast transaction and a confirmed transaction.',
     sources: [['Bitcoin transactions', 'https://developer.bitcoin.org/devguide/transactions.html'], ['Ethereum transaction lifecycle', 'https://ethereum.org/en/developers/docs/transactions/']], practice: {tab: 'guide', label: 'Compare network models'}
   },
@@ -129,7 +129,7 @@ var KEYSENSE_COURSE = [
     deeper: 'Replace-by-fee changes a pending Bitcoin transaction under applicable policy. Child-pays-for-parent spends an output with a fee that may help a package be selected. Availability depends on the transaction, wallet and node policy. Layer 2 fees can also include data costs.',
     question: 'Does a higher Ethereum gas limit always mean the full limit is charged?',
     options: ['Yes, the limit is a flat price.', 'No, the limit and actual gas used are different.', 'No fees apply when sending tokens.'], answer: 1,
-    feedback: ['A cap is not a flat charge.', 'Correct. Learn the chain’s charging rules and inspect the actual use.', 'Token calls require network work too.'],
+    feedback: ['A cap is not a flat charge.', 'Right. Learn the chain’s charging rules and inspect the actual use.', 'Token calls require network work too.'],
     transfer: 'A user says “the payment is stuck.” Name the chain, transaction status and fee facts you need before diagnosing it.',
     sources: [['Ethereum gas and fees', 'https://ethereum.org/en/developers/docs/gas/'], ['Bitcoin transaction guide', 'https://developer.bitcoin.org/devguide/transactions.html']], practice: {tab: 'guide', label: 'Review chain differences'}
   },
@@ -148,7 +148,7 @@ var KEYSENSE_COURSE = [
     deeper: 'Typed-data signing puts named fields in the request. These can help you read it. They do not make it safe. Check the site, action, nonce and expiry. Revoking a right limits future use. It does not bring back funds already sent.',
     question: 'You disconnect a site. What can you safely assume about an existing token allowance?',
     options: ['It is automatically zero.', 'It may still exist on-chain.', 'It expires with the browser tab.'], answer: 1,
-    feedback: ['Disconnecting is not an on-chain allowance update.', 'Correct. Review the permission itself, not only the connection list.', 'Contract state does not follow browser-tab lifetime.'],
+    feedback: ['Disconnecting is not an on-chain allowance update.', 'Yes. Review the permission itself, not only the connection list.', 'Contract state does not follow browser-tab lifetime.'],
     transfer: 'Explain a token approval to someone who thinks every signature sends a payment immediately.',
     sources: [['ERC-20 allowance standard', 'https://eips.ethereum.org/EIPS/eip-20'], ['ERC-721 NFTs', 'https://ethereum.org/en/developers/docs/standards/tokens/erc-721/']], practice: {tab: 'guide', label: 'Use the reference alongside the lesson'}
   },
@@ -165,9 +165,9 @@ var KEYSENSE_COURSE = [
     example: 'Two copies in the same drawer help with a damaged sheet but may both be lost in one fire or theft.',
     caution: 'Do not invent a word-splitting scheme. BIP39 words, SLIP39 shares and multisig keys are different structures.',
     deeper: 'A threshold backup uses a defined number of shares to recover a secret. SLIP39 specifies one such format; it is not plain BIP39 word splitting. Software support, share thresholds and passphrase requirements must be known before a recovery is needed.',
-    question: 'You have all seed words but lost the required passphrase. What is the honest conclusion?',
+    question: 'You have the full seed phrase but lost the required passphrase. What is the honest conclusion?',
     options: ['Any wallet can reset it.', 'The checksum reveals it.', 'The backup may not be sufficient.'], answer: 2,
-    feedback: ['There is no universal passphrase reset.', 'The checksum does not encode the passphrase.', 'Correct. Recovery depends on the actual scheme and missing information.'],
+    feedback: ['There is no universal passphrase reset.', 'The checksum does not encode the passphrase.', 'Exactly. Recovery depends on the actual scheme and missing information.'],
     transfer: 'Write a backup checklist using only category names. Include secrets, public policy data and who can access each.',
     sources: [['SLIP39 threshold backups', 'https://github.com/satoshilabs/slips/blob/master/slip-0039.md'], ['BIP39 passphrases', 'https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki']], practice: {tab: 'learn', step: 1, label: 'Compare the passphrase branches'}
   },
@@ -186,9 +186,47 @@ var KEYSENSE_COURSE = [
     deeper: 'An air gap separates devices from direct network links. QR codes and removable media still carry data across that gap. File parsing, update trust and what the device displays remain part of the security boundary. Offline is an exposure choice, not proof of correctness.',
     question: 'Does a hardware wallet make blind signing safe?',
     options: ['Yes, because the key stays inside.', 'No, key isolation does not establish the request’s intent.', 'Yes, if the website looks professional.'], answer: 1,
-    feedback: ['Key protection and informed authorization are separate.', 'Correct. The request must still be understood and checked.', 'Appearance is not a security check.'],
+    feedback: ['Key protection and informed authorization are separate.', 'That is correct. The request must still be understood and checked.', 'Appearance is not a security check.'],
     transfer: 'Name one attack blocked by key isolation and one attack it does not block.',
     sources: [['Bitcoin signing-only wallets', 'https://developer.bitcoin.org/devguide/wallets.html'], ['Ethereum security guide', 'https://ethereum.org/en/security/']], practice: {tab: 'learn', step: 4, label: 'Inspect access to public and private keys'}
+  },
+  {
+    id: 'privacy', stage: 'Security', title: 'Privacy, nodes and trust boundaries',
+    outcome: 'Explain who learns what when you share an address or ask for a balance.',
+    concept: 'Public does not mean harmless to share. A group of public addresses can reveal much more than one address.',
+    body: [
+      'A block explorer can link activity around an address. An xpub can expose a set of derived public addresses. Neither should be confused with private signing material.',
+      'A wallet often asks a remote service for balances and history. That service may observe query patterns and network metadata. A local app can still depend on remote data.',
+      'Running a node changes which provider you trust for chain data. It does not automatically hide your network traffic or erase links already published.'
+    ],
+    flow: ['Data you reveal', 'Who receives it', 'What they can infer', 'How long it remains'],
+    example: 'Sharing one invoice address is different from sharing an account xpub. The latter can reveal a whole branch of activity.',
+    caution: 'A fresh receiving address is useful privacy hygiene, not a promise of anonymity.',
+    deeper: 'A threat model names what you protect, who may attack it and what you trust. Check browser add-ons, copied addresses, changed code and false chain data as separate risks. An offline page blocks some routes. It cannot prove that your device is safe.',
+    question: 'Can an xpub disclosure matter if it cannot spend alone?',
+    options: ['No, only private keys matter.', 'Yes, it can expose related wallet activity.', 'Yes, it always permits spending by itself.'], answer: 1,
+    feedback: ['Privacy is a separate asset worth protecting.', 'Yes. Read access can be broad and sensitive.', 'An xpub alone does not normally grant signing authority.'],
+    transfer: 'Map one wallet action from device to data provider. List what each party learns without using any personal addresses.',
+    sources: [['BIP32 public-key derivation', 'https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki'], ['Bitcoin transaction privacy context', 'https://developer.bitcoin.org/devguide/transactions.html']], practice: {tab: 'learn', step: 4, label: 'Explore public-key access scope'}
+  },
+  {
+    id: 'recovery', stage: 'Security', title: 'Recovery diagnosis without false promises',
+    outcome: 'Investigate an empty wallet without treating a limited search as proof of loss.',
+    concept: 'Recovery is a diagnosis problem. A wrong setting and a missing secret can produce similar symptoms.',
+    body: [
+      'First separate a data-display problem from a key mismatch. Record the expected network, address, wallet scheme and any required passphrase. Use public records where possible.',
+      'A different account, path, address format or passphrase can lead elsewhere. A wallet may also scan only a limited range of unused addresses.',
+      'A missing-word helper lists candidates under its assumptions. Passing a checksum does not identify the original wallet. A known address can help test a candidate without proving it has funds.'
+    ],
+    flow: ['Expected public record', 'Network and wallet scheme', 'Paths and account range', 'Evidence and limits'],
+    example: 'Recovery Detective holds words and passphrase fixed. Only the common Bitcoin path changes, so you can isolate that one cause.',
+    caution: 'KeySense checks a small fixed set of paths. No match does not prove a seed is wrong or that a wallet has no funds.',
+    deeper: 'Discovery rules often stop after a run of unused addresses, called a gap limit. Multisig also needs its policy. A contract wallet may need different recovery steps from a seed-based wallet. Do not expose a real backup to someone offering a universal fix.',
+    question: 'A scan of 12 listed wallet paths finds no match. What is supported?',
+    options: ['Those checked candidates did not match.', 'The funds no longer exist.', 'The seed must be wrong.'], answer: 0,
+    feedback: ['That is right. The result is limited to the paths and settings actually checked.', 'A local path scan does not inspect funds.', 'Other paths, passphrases or schemes may explain the mismatch.'],
+    transfer: 'Build a diagnosis tree for an empty restored wallet. Mark which checks use public data and where you should stop.',
+    sources: [['BIP44 account discovery', 'https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki']], practice: {tab: 'learn', anchor: 'recoveryDetective', label: 'Solve Recovery Detective'}
   },
   {
     id: 'multisig', stage: 'Advanced', title: 'Multisig, descriptors and PSBT',
@@ -205,7 +243,7 @@ var KEYSENSE_COURSE = [
     deeper: 'Each signer should check the outputs, fees and wallet rules. A descriptor checksum can catch a typo. It cannot tell if the rules are honest. Keep the public policy data safe too. It can expose wallet use even if it cannot spend alone.',
     question: 'For a 2-of-3 wallet, is keeping any two seed backups always a complete recovery plan?',
     options: ['Yes, all policies are identical.', 'No, policy and reconstruction data may also be needed.', 'No, all three signatures are always required.'], answer: 1,
-    feedback: ['Script and path choices can differ.', 'Correct. Signing authority and wallet reconstruction are related but distinct.', 'Two signatures meet this threshold, if the rest of the policy is known.'],
+    feedback: ['Script and path choices can differ.', 'Right. Signing authority and wallet reconstruction are related but distinct.', 'Two signatures meet this threshold, if the rest of the policy is known.'],
     transfer: 'Draw a 2-of-3 plan and mark shared physical, software and human risks. Do not include real keys.',
     sources: [['BIP380: descriptors', 'https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki'], ['BIP174: PSBT', 'https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki'], ['BIP67: multisig key ordering', 'https://github.com/bitcoin/bips/blob/master/bip-0067.mediawiki']], practice: {tab: 'learn', step: 4, label: 'Review extended-key access boundaries'}
   },
@@ -224,51 +262,13 @@ var KEYSENSE_COURSE = [
     deeper: 'Some rules live on-chain. Some secrets are held in shares off-chain. Passkeys and services that restore access add other trust choices. A service may bundle requests or pay fees for you. Ask what still works if it stops and who can change the code.',
     question: 'A wallet advertises social recovery. What must you inspect?',
     options: ['Only its colour and ratings.', 'The guardian rules, delays and authority to change them.', 'Nothing, because recovery is automatic.'], answer: 1,
-    feedback: ['Presentation cannot establish a recovery policy.', 'Correct. Evaluate the actual control and failure model.', 'Recovery mechanisms have conditions and dependencies.'],
+    feedback: ['Presentation cannot establish a recovery policy.', 'True. Evaluate the actual control and failure model.', 'Recovery mechanisms have conditions and dependencies.'],
     transfer: 'Compare a single-key wallet, a multisig wallet and a smart account by who can spend, recover and change the rules.',
     sources: [['Ethereum account abstraction', 'https://ethereum.org/en/developers/docs/account-abstraction/']], practice: {tab: 'guide', label: 'Compare account models in the reference'}
   },
   {
-    id: 'privacy', stage: 'Security', title: 'Privacy, nodes and trust boundaries',
-    outcome: 'Explain who learns what when you share an address or ask for a balance.',
-    concept: 'Public does not mean harmless to share. A group of public addresses can reveal much more than one address.',
-    body: [
-      'A block explorer can link activity around an address. An xpub can expose a set of derived public addresses. Neither should be confused with private signing material.',
-      'A wallet often asks a remote service for balances and history. That service may observe query patterns and network metadata. A local app can still depend on remote data.',
-      'Running a node changes which provider you trust for chain data. It does not automatically hide your network traffic or erase links already published.'
-    ],
-    flow: ['Data you reveal', 'Who receives it', 'What they can infer', 'How long it remains'],
-    example: 'Sharing one invoice address is different from sharing an account xpub. The latter can reveal a whole branch of activity.',
-    caution: 'A fresh receiving address is useful privacy hygiene, not a promise of anonymity.',
-    deeper: 'A threat model names what you protect, who may attack it and what you trust. Check browser add-ons, copied addresses, changed code and false chain data as separate risks. An offline page blocks some routes. It cannot prove that your device is safe.',
-    question: 'Can an xpub disclosure matter if it cannot spend alone?',
-    options: ['No, only private keys matter.', 'Yes, it can expose related wallet activity.', 'Yes, it always permits spending by itself.'], answer: 1,
-    feedback: ['Privacy is a separate asset worth protecting.', 'Correct. Read access can be broad and sensitive.', 'An xpub alone does not normally grant signing authority.'],
-    transfer: 'Map one wallet action from device to data provider. List what each party learns without using any personal addresses.',
-    sources: [['BIP32 public-key derivation', 'https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki'], ['Bitcoin transaction privacy context', 'https://developer.bitcoin.org/devguide/transactions.html']], practice: {tab: 'learn', step: 4, label: 'Explore public-key access scope'}
-  },
-  {
-    id: 'recovery', stage: 'Security', title: 'Recovery diagnosis without false promises',
-    outcome: 'Investigate an empty wallet without treating a limited search as proof of loss.',
-    concept: 'Recovery is a diagnosis problem. A wrong setting and a missing secret can produce similar symptoms.',
-    body: [
-      'First separate a data-display problem from a key mismatch. Record the expected network, address, wallet scheme and any required passphrase. Use public records where possible.',
-      'A different account, path, address format or passphrase can lead elsewhere. A wallet may also scan only a limited range of unused addresses.',
-      'A missing-word helper lists candidates under its assumptions. Passing a checksum does not identify the original wallet. A known address can help test a candidate without proving it has funds.'
-    ],
-    flow: ['Expected public record', 'Network and wallet scheme', 'Paths and account range', 'Evidence and limits'],
-    example: 'Recovery Detective holds words and passphrase fixed. Only the common Bitcoin path changes, so you can isolate that one cause.',
-    caution: 'KeySense checks a small fixed set of paths. No match does not prove a seed is wrong or that a wallet has no funds.',
-    deeper: 'Discovery rules often stop after a run of unused addresses, called a gap limit. Multisig also needs its policy. A contract wallet may need different recovery steps from a seed-based wallet. Do not expose a real backup to someone offering a universal fix.',
-    question: 'A scan of 15 listed paths finds no match. What is supported?',
-    options: ['Those checked candidates did not match.', 'The funds no longer exist.', 'The seed must be wrong.'], answer: 0,
-    feedback: ['Correct. The result is limited to the paths and settings actually checked.', 'A local path scan does not inspect funds.', 'Other paths, passphrases or schemes may explain the mismatch.'],
-    transfer: 'Build a diagnosis tree for an empty restored wallet. Mark which checks use public data and where you should stop.',
-    sources: [['BIP44 account discovery', 'https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki']], practice: {tab: 'learn', anchor: 'recoveryDetective', label: 'Solve Recovery Detective'}
-  },
-  {
     id: 'cross-chain', stage: 'Advanced', title: 'Chains, bridges and asset identity',
-    outcome: 'Explain why a valid address can still be used on the wrong chain.',
+    outcome: 'Show why a valid address can still be used on the wrong chain.',
     concept: 'A bridge has its own rules and risks. It does not merge two chains.',
     body: [
       'Two chains can use the same address format yet track their own funds. Tokens can share a name but come from different contracts or issuers.',
@@ -281,13 +281,13 @@ var KEYSENSE_COURSE = [
     deeper: 'Ask who checks the bridge, who can change it, who holds funds and what can delay an exit. Chains also differ in how they group work. Solana groups instructions into a transaction. EVM chains follow a different model. Check each chain’s source docs.',
     question: 'The receiving address accepts the same text format. Is that enough to choose a deposit network?',
     options: ['Yes, matching text guarantees support.', 'No, the service must support that network and asset.', 'Yes, if fees are lower there.'], answer: 1,
-    feedback: ['Encoding compatibility is only one property.', 'Correct. Confirm the complete deposit requirements.', 'Lower fees do not establish compatibility.'],
+    feedback: ['Encoding compatibility is only one property.', 'Right. Confirm the complete deposit requirements.', 'Lower fees do not establish compatibility.'],
     transfer: 'Compare two representations of a token by chain, contract identity, backing and exit mechanism.',
     sources: [['Ethereum bridge models and risks', 'https://ethereum.org/en/developers/docs/bridges/'], ['Solana transaction model', 'https://solana.com/docs/core/transactions']], practice: {tab: 'guide', label: 'Inspect the chain reference'}
   },
   {
     id: 'scripts', stage: 'Advanced', title: 'Bitcoin scripts, Taproot and signing scope',
-    outcome: 'Explain why an output is a spending rule, not just an address string.',
+    outcome: 'Say why an output is a spending rule, not just an address string.',
     concept: 'Bitcoin locks outputs to rules. A spend must provide data that satisfies those rules.',
     body: [
       'A simple output can require proof from one key. Other policies can need several keys or a time condition. The address encodes a destination for a particular kind of rule.',
@@ -300,13 +300,13 @@ var KEYSENSE_COURSE = [
     deeper: 'Scripts, key ordering and path data affect wallet reconstruction. Use reviewed policy formats and independent test vectors rather than inventing a script from memory. A readable policy name is useful, but the actual encoded policy determines what the network checks.',
     question: 'Does a Taproot-looking address tell you every possible spending condition behind it?',
     options: ['Yes, all rules are printed in the address.', 'No, the address does not display the full policy.', 'Yes, it proves there is only one signer.'], answer: 1,
-    feedback: ['The encoded output is not a readable list of all rules.', 'Correct. An address alone is not a complete policy description.', 'The address does not prove how control is shared.'],
+    feedback: ['The encoded output is not a readable list of all rules.', 'Exactly. An address alone is not a complete policy description.', 'The address does not prove how control is shared.'],
     transfer: 'Explain the difference between deriving an address and proving that a proposed spend satisfies its rules.',
     sources: [['BIP341: Taproot spending rules', 'https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki']], practice: {tab: 'learn', step: 6, label: 'Compare the address formats'}
   },
   {
     id: 'channels', stage: 'Advanced', title: 'Lightning channels and changing state',
-    outcome: 'Explain why some wallets need both keys and changing state.',
+    outcome: 'Show why some wallets need both keys and changing state.',
     concept: 'A payment channel changes as people pay. Keep the keys and the data needed to recover the channel. These have different jobs.',
     body: [
       'Lightning uses channels to send payments. Each payment need not go on the base chain. The channel still relies on Bitcoin’s rules to open and close.',
@@ -319,8 +319,8 @@ var KEYSENSE_COURSE = [
     deeper: 'A watchtower can help check some channel risks while a node is offline. It does not replace all backups or ensure that payments can route. Some Lightning services hold keys for you. Others let you control your own node and keys.',
     question: 'Should you assume a Lightning wallet can always be restored with any BIP39 app?',
     options: ['Yes, all word backups are interchangeable.', 'No, the backup format and channel recovery process can differ.', 'Yes, if the word count matches.'], answer: 1,
-    feedback: ['Word-based formats can encode different data.', 'Correct. Identify the wallet and its documented recovery requirements.', 'Word count alone does not identify the format.'],
-    transfer: 'Explain why “I backed up my keys” and “I can recover my channel funds” are different claims.',
+    feedback: ['Word-based formats can encode different data.', 'Yes. Identify the wallet and its documented recovery requirements.', 'Word count alone does not identify the format.'],
+    transfer: 'In your own words, explain why “I backed up my keys” and “I can recover my channel funds” are different claims.',
     sources: [['LND disaster recovery requirements', 'https://docs.lightning.engineering/lightning-network-tools/lnd/disaster-recovery']], practice: {tab: 'guide', label: 'Review what KeySense does and does not implement'}
   },
   {
@@ -338,7 +338,7 @@ var KEYSENSE_COURSE = [
     deeper: 'Two active copies of a validator key can sign votes that conflict. Learn how the protocol guards against this before restoring a node. Copying a wallet file is not a full recovery plan. KeySense does not make validator keys or manage staking.',
     question: 'Does a staking receipt token have exactly the same risks as holding the original coin?',
     options: ['Yes, because the names are related.', 'No, the pool, contract and exit mechanism add risks.', 'Yes, if it shows a positive reward rate.'], answer: 1,
-    feedback: ['A related name does not remove service or contract risks.', 'Correct. Evaluate the whole arrangement and its control model.', 'A quoted rate does not establish safety.'],
+    feedback: ['A related name does not remove service or contract risks.', 'True. Evaluate the whole arrangement and its control model.', 'A quoted rate does not establish safety.'],
     transfer: 'Draw the roles in a staking service using no real account data. Mark who controls validation, withdrawal and upgrades.',
     sources: [['Ethereum staking models', 'https://ethereum.org/en/staking/']], practice: {tab: 'guide', label: 'Compare chain models before assuming shared rules'}
   },
@@ -357,7 +357,7 @@ var KEYSENSE_COURSE = [
     deeper: 'Distinguish a leaked seed, a bad token allowance, an unsafe account delegation and a false balance display. Each affects a different boundary. Record public transaction IDs and timing where relevant. Do not run random “rescue” scripts or send more funds as a test.',
     question: 'A wallet shows an unexpected balance. What should you conclude first?',
     options: ['The private key is certainly stolen.', 'You need independent evidence about the chain, data source and activity.', 'A stranger’s recovery link will fix it.'], answer: 1,
-    feedback: ['The display alone does not prove a key leak.', 'Correct. Diagnose the boundary before claiming a cause.', 'Unsolicited recovery links can expose your secrets.'],
+    feedback: ['The display alone does not prove a key leak.', 'Right. Diagnose the boundary before claiming a cause.', 'Unsolicited recovery links can expose your secrets.'],
     transfer: 'Review a fictional wallet using a checklist for custody, signer, updates, permissions, backups, privacy and failure handling.',
     sources: [['EIP712: typed data and replay limits', 'https://eips.ethereum.org/EIPS/eip-712'], ['EIP7702: account code delegation', 'https://eips.ethereum.org/EIPS/eip-7702']], practice: {tab: 'learn', anchor: 'recoveryDetective', label: 'Practice separating evidence from assumptions'}
   },
@@ -376,7 +376,7 @@ var KEYSENSE_COURSE = [
     deeper: 'A strong final check spans topics. Diagnose a deposit on the wrong chain. Review a request to spend tokens. Rebuild a wallet from a public policy. Say what facts you still need. Try these tasks again later with no hints. Reading every page is not proof of skill.',
     question: 'Two tools agree on an address. What has that established?',
     options: ['The seed is secret and securely generated.', 'Those tools agree for those inputs, subject to shared bugs.', 'Every network has funds at that address.'], answer: 1,
-    feedback: ['Output agreement does not test secrecy or the random source.', 'Correct. Independence and input coverage still matter.', 'Derivation is not a balance check.'],
+    feedback: ['Output agreement does not test secrecy or the random source.', 'That is right. Independence and input coverage still matter.', 'Derivation is not a balance check.'],
     transfer: 'Teach a newcomer why a valid phrase, a valid address and a valid signature each leave different safety questions unanswered.',
     sources: [['Ethereum scam prevention', 'https://ethereum.org/en/security/'], ['Bitcoin standards and test vectors', 'https://github.com/bitcoin/bips']], practice: {tab: 'experiments', label: 'Inspect the advanced practice limits'}
   }
@@ -388,7 +388,7 @@ var KEYSENSE_CASES = {
     "scenario": "A Bitcoin payment spends one input worth 120,000 satoshis. A satoshi is one hundred millionth of a bitcoin. The recipient gets 70,000. A second output gets 48,000. The app calls it change.",
     "tasks": [
       "Work out the fee. State what you assumed about the input list.",
-      "Explain why a change label is not proof that you control the second output."
+      "Say why a change label is not proof that you control the second output."
     ],
     "answer": "The fee is 2,000 satoshis: 120,000 minus 70,000 minus 48,000. This assumes the record lists every input and output. Check that the second output follows your own wallet policy before signing. A correct sum does not prove the destination is right.",
     "criteria": [
@@ -409,7 +409,7 @@ var KEYSENSE_CASES = {
       "Separates a connection from a spending right.",
       "Does not assume a pending revoke has already taken effect."
     ],
-    "variation": "The owner also signed a permit that has not been used. Explain why checking only current allowances may miss a future right. Review that permit format and its expiry and nonce rules. A nonce is a value used to prevent reuse."
+    "variation": "The owner also signed a permit that has not been used. Say why checking only current allowances may miss a future right. Review that permit format and its expiry and nonce rules. A nonce is a value used to prevent reuse."
   },
   "hardware": {
     "title": "The device disagrees",
@@ -455,7 +455,7 @@ var KEYSENSE_CASES = {
   },
   "recovery": {
     "title": "A search is not a verdict",
-    "scenario": "A helper checks 15 listed paths at account zero and index zero. None matches an old address. The seed passes its checksum. A stranger offers a wider search if you send the words.",
+    "scenario": "A helper checks 12 listed paths at account zero and index zero. None matches an old address. The seed passes its checksum. A stranger offers a wider search if you send the words.",
     "tasks": [
       "Write the narrow conclusion supported by this result.",
       "Name three remaining causes and reject any step that exposes the seed."
@@ -471,7 +471,7 @@ var KEYSENSE_CASES = {
     "title": "What did this signature cover?",
     "scenario": "A Bitcoin signing request uses a signing mode you do not recognize. The app says a signature always locks every input and output. You have not checked the script or signing rules.",
     "tasks": [
-      "Explain why that blanket claim needs evidence.",
+      "Show why that blanket claim needs evidence.",
       "List the parts of the request you must understand before signing."
     ],
     "answer": "Signing scope depends on the signature hash mode and the spending rules. Some modes commit to fewer transaction fields than others. Identify the mode, inputs, outputs and applicable script before drawing a conclusion. A signature that verifies only proves the required cryptographic relation. It does not establish that every field matched your intent.",
@@ -479,13 +479,13 @@ var KEYSENSE_CASES = {
       "Does not assume every mode covers the whole transaction.",
       "Asks for the actual rules instead of inferring them from a familiar address."
     ],
-    "variation": "The app changes an output after a signature is made. Whether the signature remains valid depends on what it covered. Explain why this case cannot be decided without the mode and context."
+    "variation": "The app changes an output after a signature is made. Whether the signature remains valid depends on what it covered. Say why this case cannot be decided without the mode and context."
   },
   "channels": {
     "title": "A seed and an old channel file",
     "scenario": "An LND node has failed. LND is one Lightning node implementation. You have its seed and a static channel backup. A friend also found an old copy of the live channel database.",
     "tasks": [
-      "Explain why on-chain key recovery differs from channel recovery.",
+      "Describe how on-chain key recovery differs from channel recovery.",
       "Choose what documentation and evidence to gather before a restore."
     ],
     "answer": "Channel state changes as payments happen. Static channel backups are not a copy of the latest balance state. LND recovery uses them to seek channel closure with peers; outcomes depend on peer and chain conditions. Do not treat an old live database as a safe replacement. Follow the recovery procedure for the exact implementation and version. Keep the original files intact while planning.",
@@ -493,7 +493,7 @@ var KEYSENSE_CASES = {
       "Separates keys, static backup data and live channel state.",
       "Does not promise instant or guaranteed recovery."
     ],
-    "variation": "A peer is offline. Explain why possession of a backup does not promise that recovery finishes now. State the dependency rather than inventing a completion time."
+    "variation": "A peer is offline. Say why possession of a backup does not promise that recovery finishes now. State the dependency rather than inventing a completion time."
   },
   "staking": {
     "title": "Who can withdraw?",
@@ -507,7 +507,7 @@ var KEYSENSE_CASES = {
       "Finds who can let funds out and change the rules.",
       "Does not assume signing a deposit means keeping sole control."
     ],
-    "variation": "The contract pauses exits. The wallet still signs. Explain why having the key does not let you ignore the contract rules."
+    "variation": "The contract pauses exits. The wallet still signs. Show why having the key does not let you ignore the contract rules."
   },
   "judgment": {
     "title": "Review a wallet claim",

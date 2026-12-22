@@ -32,7 +32,7 @@ Thumbs.db
 /.codex/
 /.agents/
 /.worktrees/
-# Includes hosted analytics settings; never publish or package this directory.
+# Private local work and deployment settings; never publish or package this directory.
 /private/
 /artifacts/private/
 /.npmrc

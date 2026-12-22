@@ -39,7 +39,7 @@
             seedBarValue.textContent = v;
             seedBarValue.classList.remove("seed-bar-empty");
           } else {
-            seedBarValue.textContent = "No seed generated - click Generate on Home";
+            seedBarValue.textContent = "No mnemonic generated - click Generate on Home";
             seedBarValue.classList.add("seed-bar-empty");
             seedBarValue.classList.remove("seed-bar-masked");
           }
@@ -81,6 +81,7 @@
         if (!el) return;
         el.value = value;
         syncSeedBar();
+        clearDerivationContext();
         /* Programmatic .value assignment fires neither "input" nor "change",
          * so the Learn tab's live-value listeners (attached to those events)
          * never see it. */
@@ -156,9 +157,46 @@
         var solanaSecret64 = document.getElementById("solanaSecret64");
         var solanaKeyHint = document.getElementById("solanaKeyHint");
         var pubKeyLabel = document.getElementById("pubKeyLabel");
+        var defaultAddressLabel = addressLabel ? addressLabel.textContent : "Address";
+        var defaultPkLabel = pkLabel ? pkLabel.textContent : "Private key";
+        var defaultPubKeyLabel = pubKeyLabel ? pubKeyLabel.textContent : "Public key";
+        var copyAddressBtn = document.getElementById("copyAddressBtn");
+        var printWalletBtn = document.getElementById("printWalletBtn");
+        var hasFreshResult = false;
+        var deriveGeneration = 0;
         var qrHost = document.getElementById("qrHost");
         var incrementIndex = document.getElementById("incrementIndex");
         var incrementAccount = document.getElementById("incrementAccount");
+        var learnGeneration = 0;
+        var learnRefreshTimer = null;
+        var learnUiInitialized = false;
+        var learnDirty = true;
+
+        function selectedMnemonicLang() {
+          var ls = document.getElementById("mnemonicLang");
+          return ls ? ls.value : "en";
+        }
+
+        function applyMnemonicLanguageInfo(info, rerenderLearn) {
+          if (!info) return;
+          var ls = document.getElementById("mnemonicLang");
+          if (ls && ls.value !== info.lang) {
+            ls.value = info.lang;
+            if (rerenderLearn) {
+              if (learnUiInitialized) renderWordlistExplorer();
+              markLearnDirty(180);
+            }
+          }
+        }
+
+        function detectMnemonicLanguageInfo(mnemonic, rerenderLearn) {
+          var raw = mnemonic == null ? "" : String(mnemonic).trim();
+          if (!raw) return null;
+          var info = findValidMnemonicWordlist(raw, selectedMnemonicLang());
+          if (!info) info = findMatchingWordlistForWords(raw, selectedMnemonicLang());
+          applyMnemonicLanguageInfo(info, rerenderLearn);
+          return info;
+        }
 
         var presets = {
           eth: { purpose: 44, coinType: 60, account: 0, change: 0, index: 0 },
@@ -215,6 +253,19 @@
           pathSpan.textContent = getEffectivePath();
         }
 
+        function setResultControlsFresh(fresh) {
+          hasFreshResult = !!fresh;
+          if (copyAddressBtn) copyAddressBtn.disabled = !hasFreshResult;
+          if (printWalletBtn) printWalletBtn.disabled = !hasFreshResult;
+        }
+
+        function clearDevBatchResults() {
+          var wrap = document.getElementById("devBatchTableWrap");
+          var tbody = document.getElementById("devBatchTbody");
+          if (wrap) wrap.style.display = "none";
+          if (tbody) tbody.textContent = "";
+        }
+
         function clearDevDeriveExtras() {
           var xb = document.getElementById("devXpubBlock");
           var ub = document.getElementById("devUtxoAllBlock");
@@ -224,17 +275,21 @@
           var uo = document.getElementById("devUtxoAllOut");
           if (eo) eo.innerHTML = "";
           if (uo) uo.innerHTML = "";
+          clearDevBatchResults();
         }
 
-        /* Reset every derive result back to its empty state. Mirrors the reset
-         * block at the top of deriveKeys so Clear Seed leaves the results panel
-         * looking exactly like it does before a first derivation. */
+        /* Reset every derive result back to its empty state. Callers bump the
+         * generation token and clear seed-dependent panels when inputs change. */
         function resetDeriveResults() {
           printableResult = null;
+          setResultControlsFresh(false);
           clearPaperWallet();
           clearFeatureError(errorDiv);
           successDiv.style.display = "none";
           successDiv.textContent = "";
+          if (addressLabel) addressLabel.textContent = defaultAddressLabel;
+          if (pkLabel) pkLabel.textContent = defaultPkLabel;
+          if (pubKeyLabel) pubKeyLabel.textContent = defaultPubKeyLabel;
           addrSpan.textContent = "—";
           pkSpan.textContent = "—";
           wifBlock.style.display = "none";
@@ -248,15 +303,24 @@
           if (solanaSecret64) solanaSecret64.textContent = "—";
           if (solanaKeyHint) solanaKeyHint.textContent = "";
           if (qrHost) qrHost.innerHTML = "";
+          if (loadingDiv) loadingDiv.style.display = "none";
           clearDevDeriveExtras();
         }
 
+        function invalidateDeriveResults(options) {
+          options = options || {};
+          deriveGeneration++;
+          resetDeriveResults();
+          if (options.seedChanged) resetSeedDependentPanels();
+        }
+
         /* Clear also retires every other panel showing data derived from the
-         * previous seed: the HD tree (it displays xprvs) and the Experiments
+         * previous seed: the HD tree (it displays xprvs) and Advanced practice
          * outputs (typo suggestions, word finder, path recovery). Each is
          * restored to its initial hint state rather than just hidden, so a
          * later tab visit cannot mistake stale output for a fresh run. */
         function resetSeedDependentPanels() {
+          clearDevDeriveExtras();
           var tc = document.getElementById("treeContainer");
           if (tc) {
             tc.textContent = "";
@@ -274,7 +338,7 @@
             var q = document.createElement("p");
             q.className = "hint";
             q.style.color = "var(--text-subtle)";
-            q.textContent = "Click a tree node on the left to see its derived keys, extended key (xprv/xpub), and EVM address here.";
+            q.textContent = "Click a tree node on the left to see its derived keys, extended key (xprv/xpub) and chain address here.";
             ti.appendChild(q);
           }
           ["typoSuggestOut", "wordFinderOut", "recoveryOut"].forEach(function (id) {
@@ -366,25 +430,10 @@
         }
 
         async function deriveKeys() {
-          printableResult = null;
+          var deriveToken = ++deriveGeneration;
+          resetDeriveResults();
           var printState = printInputState();
-          clearFeatureError(errorDiv);
-          successDiv.style.display = "none";
-          successDiv.textContent = "";
           addrSpan.textContent = "Deriving…";
-          pkSpan.textContent = "—";
-          wifBlock.style.display = "none";
-          wifOut.textContent = "—";
-          if (tronEvmRow) tronEvmRow.style.display = "none";
-          if (tronEvmAddr) tronEvmAddr.textContent = "—";
-          if (pubKeyCompressed) pubKeyCompressed.textContent = "—";
-          if (pubKeyUncompressedWrap) pubKeyUncompressedWrap.style.display = "none";
-          if (pubKeyUncompressed) pubKeyUncompressed.textContent = "—";
-          if (solanaExtraWrap) solanaExtraWrap.style.display = "none";
-          if (solanaSecret64) solanaSecret64.textContent = "—";
-          if (solanaKeyHint) solanaKeyHint.textContent = "";
-          if (qrHost) qrHost.innerHTML = "";
-          clearDevDeriveExtras();
           loadingDiv.style.display = "flex";
 
           var mnemonic = mnemonicInput.value.trim();
@@ -402,8 +451,9 @@
           }
 
           try {
-            if (!ethers.utils.isValidMnemonic(mnemonic)) {
-              showFeatureError(errorDiv, "Derive", "Invalid BIP39 mnemonic (check words and checksum).", { userInput: true });
+            var langInfo = detectMnemonicLanguageInfo(mnemonic, false);
+            if (!langInfo) {
+              showFeatureError(errorDiv, "Derive", "Invalid BIP39 mnemonic (check words, language and checksum).", { userInput: true });
               loadingDiv.style.display = "none";
               addrSpan.textContent = "—";
               pkSpan.textContent = "—";
@@ -429,10 +479,12 @@
             var devFormatEl = document.getElementById("devOutputFormat");
             var devFmt = devToggle && devToggle.checked && devFormatEl ? devFormatEl.value : "auto";
 
-            var hdNode = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase);
+            var context = getDerivationContext(mnemonic, passphrase, langInfo.wordlist);
+            var hdNode = context.root;
             var secpPrivateHex = hdNode.derivePath(path).privateKey;
 
-            var result = await applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateHex, purpose, coinType, devFmt);
+            var result = await applyDevOutputFormat(mnemonic, path, passphrase, secpPrivateHex, purpose, coinType, devFmt, context);
+            if (deriveToken !== deriveGeneration || printState !== printInputState()) return;
 
             var uiCoin = uiCoinTypeFromDevFmt(devFmt, coinType);
 
@@ -493,6 +545,10 @@
               if (qrHost) qrHost.innerHTML = "";
             } else {
               await renderQr(qrHost, result.address);
+              if (deriveToken !== deriveGeneration || printState !== printInputState()) {
+                if (qrHost) qrHost.innerHTML = "";
+                return;
+              }
             }
 
             if (devToggle && devToggle.checked) {
@@ -504,15 +560,17 @@
             successDiv.textContent = "Derived path: " + displayPath +
               (result.pathNote ? "  -  " + result.pathNote : "");
             successDiv.style.display = "block";
-            if (!result.rawOnly && printState === printInputState()) {
+            if (!result.rawOnly && deriveToken === deriveGeneration && printState === printInputState()) {
               printableResult = { state: printState, data: {
                 mnemonic: mnemonic, address: result.address, path: displayPath,
                 network: result.addressLabel, privateKey: result.privateHex,
                 wif: result.wif || '', pubKey: result.publicKeyHex || '',
                 passphraseRequired: passphrase.length > 0
               }};
+              setResultControlsFresh(true);
             }
           } catch (e) {
+            if (deriveToken !== deriveGeneration) return;
             console.error(e);
             showFeatureError(errorDiv, "Derive", e);
             addrSpan.textContent = "—";
@@ -523,7 +581,7 @@
             if (solanaExtraWrap) solanaExtraWrap.style.display = "none";
             if (qrHost) qrHost.innerHTML = "";
           } finally {
-            loadingDiv.style.display = "none";
+            if (deriveToken === deriveGeneration) loadingDiv.style.display = "none";
           }
         }
 
@@ -558,6 +616,7 @@
             setMnemonic("");
             resetDeriveResults();
             resetSeedDependentPanels();
+            resetLearnLiveOutputs();
           });
         }
 
@@ -581,12 +640,30 @@
           el.addEventListener("input", function () {
             updatePathDisplay();
             updateSolanaUiHints();
+            invalidateDeriveResults();
           });
         });
 
         coinTypeInput.addEventListener("input", updateSolanaUiHints);
 
         var bip39PassEl = document.getElementById("bip39Pass");
+        function syncTypedMnemonicLanguage() {
+          if (!mnemonicInput) return;
+          var raw = mnemonicInput.value.trim();
+          if (!raw) return;
+          var wc = raw.split(/\s+/).length;
+          if (wc !== 12 && wc !== 15 && wc !== 18 && wc !== 21 && wc !== 24) return;
+          detectMnemonicLanguageInfo(raw, true);
+        }
+        if (mnemonicInput) {
+          mnemonicInput.addEventListener("input", syncTypedMnemonicLanguage);
+          mnemonicInput.addEventListener("change", syncTypedMnemonicLanguage);
+        }
+        [mnemonicInput, bip39PassEl].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener("input", onSeedOrPassphraseChanged);
+          el.addEventListener("change", onSeedOrPassphraseChanged);
+        });
         [mnemonicInput, purposeInput, coinTypeInput, accountInput, changeInput, indexInput, bip39PassEl].forEach(function (el) {
           if (!el) return;
           el.addEventListener("keydown", function (e) {
@@ -614,13 +691,19 @@
                 if (dc && !dc.value.trim()) dc.value = buildPathFromInputs();
                 updatePathDisplay();
               }
+              invalidateDeriveResults();
             });
           }
           var devCustomPathEl = document.getElementById("devCustomPath");
           if (devCustomPathEl) {
             devCustomPathEl.addEventListener("input", function () {
               if (devModeToggle && devModeToggle.checked) updatePathDisplay();
+              invalidateDeriveResults();
             });
+          }
+          var devOutputFormatEl = document.getElementById("devOutputFormat");
+          if (devOutputFormatEl) {
+            devOutputFormatEl.addEventListener("change", invalidateDeriveResults);
           }
           var devSyncPathBtn = document.getElementById("devSyncPathBtn");
           if (devSyncPathBtn) {
@@ -628,6 +711,7 @@
               var dc = document.getElementById("devCustomPath");
               if (dc) dc.value = buildPathFromInputs();
               updatePathDisplay();
+              invalidateDeriveResults();
             });
           }
           var devBatchBtn = document.getElementById("devBatchBtn");
@@ -635,7 +719,8 @@
             devBatchBtn.addEventListener("click", async function () {
               var errEl = document.getElementById("error");
               var mnemonic = mnemonicInput.value.trim();
-              if (!mnemonic || !ethers.utils.isValidMnemonic(mnemonic)) {
+              var batchLangInfo = mnemonic ? detectMnemonicLanguageInfo(mnemonic, false) : null;
+              if (!mnemonic || !batchLangInfo) {
                 showFeatureError(errEl, "Dev batch", "Enter a valid mnemonic first.", { userInput: true });
                 return;
               }
@@ -660,7 +745,8 @@
               tbody.innerHTML = "";
               clearFeatureError(errEl);
               try {
-                var hd = ethers.utils.HDNode.fromMnemonic(mnemonic, passphrase);
+                var batchContext = getDerivationContext(mnemonic, passphrase, batchLangInfo.wordlist);
+                var hd = batchContext.root;
                 for (var bi = from; bi <= to; bi++) {
                   var bp = pathWithLastIndexReplaced(basePath, bi);
                   var inf = inferPurposeCoinFromPath(bp);
@@ -668,7 +754,7 @@
                   var ct = inf ? inf.coinType : parseInt(coinTypeInput.value, 10);
                   var node = hd.derivePath(bp);
                   var pk = node.privateKey;
-                  var res = await applyDevOutputFormat(mnemonic, bp, passphrase, pk, purp, ct, devFmt);
+                  var res = await applyDevOutputFormat(mnemonic, bp, passphrase, pk, purp, ct, devFmt, batchContext);
                   var tr = document.createElement("tr");
                   var addrDisp = res.rawOnly ? "—" : res.address;
                   var displayPath = res.resolvedPath || bp;
@@ -803,7 +889,7 @@
         if (vanityStop) {
           vanityStop.addEventListener("click", function () {
             vanityMiner.stop();
-            vanityStats.textContent = (vanityStats.textContent || "") + " — stopped";
+            vanityStats.textContent = (vanityStats.textContent || "") + " - stopped";
           });
         }
 
@@ -878,10 +964,6 @@
             var t = brainPass ? brainPass.value : "";
             if (!t.trim()) {
               showFeatureError(brainError, "Brain Wallet", "Enter a source passphrase.", { userInput: true });
-              return;
-            }
-            if (!crypto || !crypto.subtle) {
-              showFeatureError(brainError, "Brain Wallet", "SHA-256 needs HTTPS or localhost - open via Cloudflare Pages or a local server, not file://.", { userInput: true });
               return;
             }
             try {
@@ -977,14 +1059,33 @@
         }
         /* Wrap clipboard writes with toast feedback where copy buttons exist.
          * Kept minimal: any element with data-copy attribute gets a click handler. */
+        var COPY_PLACEHOLDERS = ["", "\u2014", "Run Derive to generate", "Deriving\u2026"];
         document.querySelectorAll("[data-copy]").forEach(function (btn) {
           btn.addEventListener("click", function () {
+            function copyFailed() {
+              showToast("Copy failed - select the value and copy it manually.");
+            }
+            if (!hasFreshResult) {
+              showToast("Derive again before copying.");
+              return;
+            }
             var target = btn.getAttribute("data-copy");
             var el = document.getElementById(target);
-            if (el && el.textContent && navigator.clipboard) {
-              navigator.clipboard.writeText(el.textContent).then(function () {
+            var text = el && el.textContent ? String(el.textContent).trim() : "";
+            if (COPY_PLACEHOLDERS.indexOf(text) !== -1) {
+              showToast("Nothing to copy yet - run Derive first.");
+              return;
+            }
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+              copyFailed();
+              return;
+            }
+            try {
+              navigator.clipboard.writeText(text).then(function () {
                 showToast("\u2713 Copied to clipboard");
-              }).catch(function () {});
+              }, copyFailed);
+            } catch (_) {
+              copyFailed();
             }
           });
         });
@@ -1040,13 +1141,13 @@
         var wordFinderOut = document.getElementById("wordFinderOut");
 
         function currentLang() {
-          var ls = document.getElementById("mnemonicLang");
-          return ls ? ls.value : "en";
+          return selectedMnemonicLang();
         }
 
         if (typoCheckBtn) typoCheckBtn.addEventListener("click", function () {
           var mn = mnemonicInput.value.trim();
           if (!mn) { if (typoSuggestOut) { typoSuggestOut.style.display = "block"; typoSuggestOut.innerHTML = '<p class="hint">Enter a mnemonic first.</p>'; } return; }
+          detectMnemonicLanguageInfo(mn, true);
           var res = suggestMnemonicFixes(mn, currentLang());
           if (!typoSuggestOut) return;
           typoSuggestOut.style.display = "block";
@@ -1126,6 +1227,7 @@
             return;
           }
           var first11 = words.slice(0, 11).join(" ");
+          detectMnemonicLanguageInfo(first11, true);
           wordFinderOut.style.display = "block";
           wordFinderOut.innerHTML = '<p class="hint">Scanning all 2048 candidates...</p>';
           setTimeout(function () {
@@ -1177,6 +1279,7 @@
             return;
           }
           var first23 = words.slice(0, 23).join(" ");
+          detectMnemonicLanguageInfo(first23, true);
           wordFinderOut.style.display = "block";
           wordFinderOut.innerHTML = '<p class="hint">Scanning all 2048 candidates (24th word)...</p>';
           setTimeout(function () {
@@ -1232,6 +1335,7 @@
         var diceFaceEl = document.getElementById("diceFace");
         var coinFaceEl = document.getElementById("coinFace");
         var entropyBar = document.getElementById("entropyBar");
+        var entropySavedSalt = document.getElementById("entropySavedSalt");
         var entropyMuted = false;
 
         /* Web Audio sound engine - synthesized, no external files.
@@ -1376,9 +1480,12 @@
 
         /* Shared options for both generate buttons, so the two paths cannot drift. */
         function entropyOptions() {
+          var deterministic = entropyIsReproducible();
+          var savedSalt = entropySavedSalt ? entropySavedSalt.value.trim() : "";
           return {
-            deterministic: entropyIsReproducible(),
-            allowLowEntropy: entropyAllowsLow()
+            deterministic: deterministic,
+            allowLowEntropy: entropyAllowsLow(),
+            saltHex: deterministic ? null : (savedSalt || null)
           };
         }
 
@@ -1425,25 +1532,25 @@
           }
         });
         if (rollManyBtn) rollManyBtn.addEventListener("click", function () {
-          /* Auto-roll 50 times with a small stagger so the animation is visible. */
+          /* Auto-roll 50 dice so a 12-word phrase reaches its 128-bit gate. */
           var i = 0;
           var total = 50;
           var timer = setInterval(function () {
             if (i >= total) { clearInterval(timer); successChime(); return; }
             try {
-              if (i % 2 === 0) appendRoll("dice", secureDieFace());
-              else appendRoll("coin", secureCoinFace());
+              appendRoll("dice", secureDieFace());
             } catch (e) {
               clearInterval(timer);
               showFeatureError(entropyErrorEl, "Entropy", e);
               return;
             }
             i++;
-          }, 90);
+          }, 25);
         });
         if (clearEntropyBtn) clearEntropyBtn.addEventListener("click", function () {
           if (diceInput) diceInput.value = "";
           if (coinInput) coinInput.value = "";
+          if (entropySavedSalt) entropySavedSalt.value = "";
           clearStage();
           showEntropySalt(null, null, null);
           updateEntropyProgress();
@@ -1540,12 +1647,14 @@
           var target = recoveryTarget ? recoveryTarget.value.trim() : "";
           if (!mn) { showFeatureError(recoveryErrorEl, "Recovery", "Enter a mnemonic in Step 1 first.", { userInput: true }); return; }
           if (!target) { showFeatureError(recoveryErrorEl, "Recovery", "Enter the target address to match.", { userInput: true }); return; }
-          if (!ethers.utils.isValidMnemonic(mn)) { showFeatureError(recoveryErrorEl, "Recovery", "Mnemonic is invalid.", { userInput: true }); return; }
+          var recoveryLangInfo = detectMnemonicLanguageInfo(mn, false);
+          if (!recoveryLangInfo) { showFeatureError(recoveryErrorEl, "Recovery", "Mnemonic is invalid.", { userInput: true }); return; }
           if (recoveryOut) { recoveryOut.style.display = "block"; recoveryOut.innerHTML = '<p class="hint">Scanning ' + WALLET_PATHS.length + ' paths...</p>'; }
           var passEl = document.getElementById("bip39Pass");
           var pass = passEl ? passEl.value : "";
           try {
-            var res = await scanPathsForAddress(mn, pass, target);
+            var recoveryContext = getDerivationContext(mn, pass, recoveryLangInfo.wordlist);
+            var res = await scanPathsForAddress(mn, pass, target, recoveryContext, recoveryLangInfo.wordlist);
             if (recoveryOut) recoveryOut.innerHTML = matchesToHtml(res);
           } catch (e) {
             showFeatureError(recoveryErrorEl, "Recovery", e);
@@ -1553,7 +1662,6 @@
         });
 
         /* ── PAPER WALLET PRINT ─────────────────────────────────────────── */
-        var printWalletBtn = document.getElementById("printWalletBtn");
         if (printWalletBtn) printWalletBtn.addEventListener("click", async function () {
           if (!printableResult || printableResult.state !== printInputState()) {
             showToast("Derive again with the current settings before printing.");
@@ -1562,7 +1670,7 @@
           printWalletBtn.disabled = true;
           try { await printPaperWallet(printableResult.data); }
           catch (e) { showToast("Printing stopped: " + e.message); }
-          finally { printWalletBtn.disabled = false; }
+          finally { printWalletBtn.disabled = !hasFreshResult; }
         });
 
         /* ── HD TREE INSPECTOR ──────────────────────────────────────────── */
@@ -1571,28 +1679,219 @@
         var treeInfo = document.getElementById("treeInfo");
         var treeErrorEl = document.getElementById("treeError");
 
+        if (treeInfo) {
+          treeInfo.addEventListener("click", function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest("[data-tree-copy]") : null;
+            if (!btn) return;
+            var target = document.getElementById(btn.getAttribute("data-tree-copy"));
+            var text = target && target.textContent ? String(target.textContent).trim() : "";
+            if (!text) { showToast("Nothing to copy yet."); return; }
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+              showToast("Copy failed - select the value and copy it manually.");
+              return;
+            }
+            try {
+              navigator.clipboard.writeText(text).then(function () {
+                showToast("✓ Copied to clipboard");
+              }, function () {
+                showToast("Copy failed - select the value and copy it manually.");
+              });
+            } catch (_) {
+              showToast("Copy failed - select the value and copy it manually.");
+            }
+          });
+        }
+
         if (treeBuildBtn) treeBuildBtn.addEventListener("click", function () {
           clearFeatureError(treeErrorEl);
           var mn = mnemonicInput.value.trim();
-          if (!mn || !ethers.utils.isValidMnemonic(mn)) {
+          var treeLangInfo = mn ? detectMnemonicLanguageInfo(mn, false) : null;
+          if (!mn || !treeLangInfo) {
             showFeatureError(treeErrorEl, "Tree", "Enter a valid mnemonic in Step 1 first.", { userInput: true });
             return;
           }
           var passEl = document.getElementById("bip39Pass");
           var pass = passEl ? passEl.value : "";
+          var treeContext = null;
+          try { treeContext = getDerivationContext(mn, pass, treeLangInfo.wordlist); } catch (_) {}
           var model = buildTreeModel(mn, pass);
-          renderTree(model, treeContainer, async function (path) {
+          renderTree(model, treeContainer, async function (path, node) {
             if (!treeInfo) return;
             treeInfo.innerHTML = '<p class="hint">Deriving ' + path + '...</p>';
             try {
-              var info = await deriveNodeInfo(mn, path, pass);
+              var info = await deriveNodeInfo(mn, path, pass, treeContext, node, treeLangInfo.wordlist);
               treeInfo.innerHTML = nodeInfoToHtml(info);
             } catch (e) {
               setHintMessage(treeInfo, String(e.message || e), "var(--error)");
             }
           });
-          if (treeInfo) treeInfo.innerHTML = '<p class="hint" style="color:var(--text-subtle);">Tree built. Click any node on the left to derive its keys (xprv, xpub, EVM address). Click a branch node again to expand or collapse its children.</p>';
+          if (treeInfo) treeInfo.innerHTML = '<p class="hint" style="color:var(--text-subtle);">Tree built. Click any node on the left to derive its keys and chain address. Click a branch node again to expand or collapse its children.</p>';
         });
+
+        /* ── TRUST, ADDRESS DECODER AND RESTORE PRACTICE ─────────────────── */
+        function openTabAndScroll(tabName, targetId) {
+          var tab = document.querySelector('.tab[data-tab="' + tabName + '"]');
+          if (tab) tab.click();
+          var target = targetId ? document.getElementById(targetId) : null;
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        var offlineBadgeLink = document.getElementById("offlineBadgeLink");
+        if (offlineBadgeLink) offlineBadgeLink.addEventListener("click", function (e) {
+          e.preventDefault();
+          openTabAndScroll("guide", "trustOffline");
+        });
+        var homeTrustLink = document.getElementById("homeTrustLink");
+        if (homeTrustLink) homeTrustLink.addEventListener("click", function (e) {
+          e.preventDefault();
+          openTabAndScroll("guide", "trustOffline");
+        });
+        var openVerifyFromTrust = document.getElementById("openVerifyFromTrust");
+        if (openVerifyFromTrust) openVerifyFromTrust.addEventListener("click", function (e) {
+          e.preventDefault();
+          openTabAndScroll("learn", "verifyCard");
+        });
+
+        var addressDecoderInput = document.getElementById("addressDecoderInput");
+        var addressDecoderBtn = document.getElementById("addressDecoderBtn");
+        var addressDecoderOut = document.getElementById("addressDecoderOut");
+        function renderAddressDecoderResult() {
+          if (!addressDecoderOut) return;
+          var result = inspectAddress(addressDecoderInput ? addressDecoderInput.value : "");
+          addressDecoderOut.textContent = "";
+          addressDecoderOut.style.display = "block";
+          var heading = document.createElement("p");
+          heading.className = "hint";
+          heading.style.marginBottom = "4px";
+          heading.style.color = result.ok ? "var(--success)" : "var(--error)";
+          heading.style.fontWeight = "600";
+          heading.textContent = result.title || "Address check";
+          addressDecoderOut.appendChild(heading);
+          if (result.summary) {
+            var summary = document.createElement("p");
+            summary.className = "hint";
+            summary.style.marginTop = "0";
+            summary.textContent = result.summary;
+            addressDecoderOut.appendChild(summary);
+          }
+          (result.rows || []).forEach(function (row) {
+            learnRenderKeyValueRow(addressDecoderOut, row.label, row.value, { small: true });
+          });
+          (result.notes || []).forEach(function (note) {
+            var p = document.createElement("p");
+            p.className = "hint";
+            p.style.marginTop = "6px";
+            p.style.marginBottom = "0";
+            p.textContent = note;
+            addressDecoderOut.appendChild(p);
+          });
+        }
+        if (addressDecoderBtn) addressDecoderBtn.addEventListener("click", renderAddressDecoderResult);
+        if (addressDecoderInput) addressDecoderInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); renderAddressDecoderResult(); }
+        });
+
+        var restoreGuideChange = document.getElementById("restoreGuideChange");
+        var restoreGuideRun = document.getElementById("restoreGuideRun");
+        var restoreGuideOut = document.getElementById("restoreGuideOut");
+        var restoreGuideToken = 0;
+        var restoreGuideStarted = false;
+        async function runRestoreGuide() {
+          if (!restoreGuideOut) return;
+          var token = ++restoreGuideToken;
+          var change = restoreGuideChange ? restoreGuideChange.value : "passphrase";
+          restoreGuideOut.textContent = "";
+          var busy = document.createElement("p");
+          busy.className = "hint";
+          busy.textContent = "Deriving the public example...";
+          restoreGuideOut.appendChild(busy);
+          var baseline = await deriveRestoreScenario("none");
+          var changed = await deriveRestoreScenario(change);
+          if (token !== restoreGuideToken) return;
+          restoreGuideOut.textContent = "";
+          if (baseline.ok) {
+            learnRenderKeyValueRow(restoreGuideOut, "Original public address (" + baseline.path + ")", baseline.address, { small: true });
+          }
+          if (!changed.ok) {
+            var fail = document.createElement("p");
+            fail.className = "hint";
+            fail.style.marginTop = "8px";
+            fail.style.color = "var(--error)";
+            fail.textContent = changed.explain || changed.error || "No address can be derived.";
+            restoreGuideOut.appendChild(fail);
+          } else {
+            learnRenderKeyValueRow(restoreGuideOut, "After this change (" + changed.path + ")", changed.address, { small: true, color: changed.address === (baseline && baseline.address) ? "var(--success)" : "var(--accent)" });
+            var explanation = document.createElement("p");
+            explanation.className = "hint";
+            explanation.style.marginTop = "8px";
+            explanation.textContent = changed.explain;
+            restoreGuideOut.appendChild(explanation);
+          }
+          var note = document.createElement("p");
+          note.className = "hint";
+          note.style.marginBottom = "0";
+          note.textContent = "An address match does not prove funds or ownership. This page checks no balance and uses only the public test phrase.";
+          restoreGuideOut.appendChild(note);
+        }
+        function ensureRestoreGuideShown() {
+          if (restoreGuideStarted) return;
+          restoreGuideStarted = true;
+          runRestoreGuide();
+        }
+        if (restoreGuideRun) restoreGuideRun.addEventListener("click", runRestoreGuide);
+        if (restoreGuideChange) restoreGuideChange.addEventListener("change", runRestoreGuide);
+
+        var testRestoreChange = document.getElementById("testRestoreChange");
+        var testRestoreRun = document.getElementById("testRestoreRun");
+        var testRestoreOut = document.getElementById("testRestoreOut");
+        var testRestoreToken = 0;
+        async function runTestRestore() {
+          if (!testRestoreOut) return;
+          var token = ++testRestoreToken;
+          var change = testRestoreChange ? testRestoreChange.value : "none";
+          testRestoreOut.textContent = "";
+          var busy = document.createElement("p");
+          busy.className = "hint";
+          busy.textContent = "Rebuilding the public example...";
+          testRestoreOut.appendChild(busy);
+          var recorded = await deriveRestoreScenario("none");
+          var restored = await deriveRestoreScenario(change);
+          if (token !== testRestoreToken) return;
+          testRestoreOut.textContent = "";
+          if (!restored.ok) {
+            var fail = document.createElement("p");
+            fail.className = "hint";
+            fail.style.color = "var(--error)";
+            fail.textContent = restored.explain || restored.error || "No address can be derived.";
+            testRestoreOut.appendChild(fail);
+            return;
+          }
+          var fingerprintMatch = restored.fingerprint === recorded.fingerprint;
+          var addressMatch = restored.address === recorded.address;
+          learnRenderKeyValueRow(testRestoreOut, "Recorded master fingerprint", recorded.fingerprint, { small: true });
+          learnRenderKeyValueRow(testRestoreOut, "Restored master fingerprint", restored.fingerprint + " (" + (fingerprintMatch ? "match" : "different") + ")", { small: true, color: fingerprintMatch ? "var(--success)" : "var(--error)" });
+          learnRenderKeyValueRow(testRestoreOut, "Recorded first address", recorded.address, { small: true });
+          learnRenderKeyValueRow(testRestoreOut, "Restored first address", restored.address, { small: true, color: addressMatch ? "var(--success)" : "var(--error)" });
+          learnRenderKeyValueRow(testRestoreOut, "Restored path", restored.path, { small: true });
+          var verdict = document.createElement("p");
+          verdict.className = "hint";
+          verdict.style.marginTop = "8px";
+          verdict.style.fontWeight = "600";
+          if (fingerprintMatch && addressMatch) {
+            verdict.textContent = "Restore matches. The same words, passphrase and path rebuilt the same public keys.";
+          } else if (!fingerprintMatch) {
+            verdict.textContent = "Fingerprint and address both differ. A different passphrase changes the seed, so the whole wallet changes.";
+          } else {
+            verdict.textContent = "The fingerprint matches but the address differs. The seed is the same; the wallet is on a different path or address index.";
+          }
+          testRestoreOut.appendChild(verdict);
+          var explanation = document.createElement("p");
+          explanation.className = "hint";
+          explanation.style.marginBottom = "0";
+          explanation.textContent = restored.explain;
+          testRestoreOut.appendChild(explanation);
+        }
+        if (testRestoreRun) testRestoreRun.addEventListener("click", runTestRestore);
+        if (testRestoreChange) testRestoreChange.addEventListener("change", runTestRestore);
 
         /* ── LEARN -> ENTROPY CROSS-LINK ─────────────────────────────────── */
         /* ── BLOCKCHAIN GUIDE: rows load their preset ───────────────────────
@@ -1664,7 +1963,6 @@
           learnPathIndex.addEventListener("input", renderLearnPathBuilder);
           learnPathIndex.addEventListener("change", renderLearnPathBuilder);
         }
-        renderLearnPathBuilder();
 
         /* ── LEARN STEP 3: empty wallet guided task ───────────────────────
          * One click per path. Reuses the same preset logic as the guide rows
@@ -1718,7 +2016,6 @@
         }
         if (compareInput) compareInput.addEventListener("input", renderLearnCompare);
         if (compareRateSlider) compareRateSlider.addEventListener("input", renderLearnCompare);
-        renderLearnCompare();
 
         /* ── L1/L2: LIVE VALUES + CHECKSUM DEMO IN THE 5-STEP WALKTHROUGH ── */
         var checksumLastWordInput = document.getElementById("checksumLastWord");
@@ -1737,16 +2034,16 @@
             checksumLastWordInput.value = breakdown.words[breakdown.words.length - 1].word;
           }
           learnRenderChecksumDemo(checksumResultHost, firstWords,
-            checksumLastWordInput ? checksumLastWordInput.value : "", langSelect ? langSelect.value : "en");
+            checksumLastWordInput ? checksumLastWordInput.value : "", breakdown.lang || selectedMnemonicLang());
         }
         if (checksumLastWordInput) {
           checksumLastWordInput.addEventListener("input", function () {
             var mn = document.getElementById("mnemonic");
-            var bd = learnEntropyBreakdown(mn ? mn.value : "", langSelect ? langSelect.value : "en");
+            var bd = learnEntropyBreakdown(mn ? mn.value : "", selectedMnemonicLang());
             if (!bd.valid) return;
             var firstWords = bd.words.slice(0, -1).map(function (w) { return w.word; }).join(" ");
             learnRenderChecksumDemo(checksumResultHost, firstWords, checksumLastWordInput.value,
-              langSelect ? langSelect.value : "en");
+              bd.lang || selectedMnemonicLang());
           });
         }
 
@@ -1755,7 +2052,7 @@
         var lastMnemonicForDerive = LEARN_FALLBACK_MNEMONIC;
         if (passphraseBranchInput) {
           passphraseBranchInput.addEventListener("input", function () {
-            learnRenderPassphraseBranch(passphraseBranchHost, lastMnemonicForDerive, passphraseBranchInput.value);
+            markLearnDirty(180);
           });
         }
 
@@ -1772,72 +2069,230 @@
               b.style.borderColor = b === btn ? "var(--accent)" : "";
             });
             accessScopeCurrent = btn.getAttribute("data-scope");
+            if (!accessScopeCtx || !accessScopeCtx.masterKeyBreakdown) {
+              if (accessScopeHost) accessScopeHost.textContent = "";
+              return;
+            }
             learnRenderAccessScope(accessScopeHost, accessScopeCurrent, accessScopeCtx);
           });
         });
 
-        function renderLearnLiveValues() {
-          var mnEl = document.getElementById("mnemonic");
-          var passphrase = document.getElementById("bip39Pass");
-          passphrase = passphrase ? passphrase.value : "";
-          var lang = langSelect ? langSelect.value : "en";
-          var breakdown = learnEntropyBreakdown(mnEl ? mnEl.value : "", lang);
-          learnRenderStep1(document.getElementById("learnStep1Live"), breakdown);
-          renderChecksumDemo(breakdown);
-          /* 3b: bit-flip explorer keeps its own scratch state and re-seeds only
-           * when the entropy changes, so passing the live breakdown on every
-           * render is safe - unrelated input changes do not reset the user's
-           * flips. No-op when invalid (state cleared inside). */
-          learnRenderBitExplorer(document.getElementById("learnBitExplorer"), breakdown, lang);
-          if (!breakdown.valid) return;
-          var mnemonicForDerive = breakdown.usedFallback ? LEARN_FALLBACK_MNEMONIC : mnEl.value.trim();
-          lastMnemonicForDerive = mnemonicForDerive;
-          learnRenderPassphraseBranch(passphraseBranchHost, mnemonicForDerive,
-            passphraseBranchInput ? passphraseBranchInput.value : "");
+        function learnIsVisible() {
+          return document.body.dataset.view === "learn";
+        }
 
-          var masterKeyBreakdown = learnMasterKeyBreakdown(mnemonicForDerive, passphrase);
-          learnRenderStep2(document.getElementById("learnStep2Live"), masterKeyBreakdown);
-
-          accessScopeCtx = {
-            masterKeyBreakdown: masterKeyBreakdown,
-            xpubOnly: learnXpubOnlyDemo(mnemonicForDerive, passphrase, "m/44'/60'/0'"),
-            parentRecovery: learnParentKeyRecovery(mnemonicForDerive, passphrase, "m/44'/60'/0'", 0)
-          };
-          learnRenderAccessScope(accessScopeHost, accessScopeCurrent, accessScopeCtx);
-
-          var path = buildPathFromInputs();
-          var segments = learnPathSegments(path);
-          learnRenderStep3(document.getElementById("learnStep3Live"), segments, path);
-          learnRenderWalletMismatch(document.getElementById("walletMismatchHost"),
-            learnWalletMismatchDemo(mnemonicForDerive, passphrase));
-
-          if (segments.length) {
-            var lastSeg = segments[segments.length - 1];
-            var parentPath = "m/" + segments.slice(0, -1).map(function (s) { return s.raw; }).join("/");
-            if (parentPath === "m/") parentPath = "m";
-            var idxVal = lastSeg.value == null ? 0 : lastSeg.value;
-            learnRenderStep4(document.getElementById("learnStep4Live"),
-              learnHardenedComparison(mnemonicForDerive, passphrase, parentPath, idxVal));
+        function cancelLearnRefresh() {
+          if (learnRefreshTimer) {
+            clearTimeout(learnRefreshTimer);
+            learnRefreshTimer = null;
           }
+        }
 
-          learnRenderStep5(document.getElementById("learnStep5Live"),
-            learnAddressPipeline(mnemonicForDerive, passphrase));
+        function scheduleLearnRefresh(delay) {
+          cancelLearnRefresh();
+          learnRefreshTimer = setTimeout(function () {
+            learnRefreshTimer = null;
+            if (!learnIsVisible()) return;
+            renderLearnLiveValues();
+          }, delay);
+        }
 
-          /* 3i: the drawings, built from the same live values the panels above
-           * show. One call, and it is a no-op when the primitives are missing,
-           * so the Learn tab still works if src/learn-visuals.js fails to
-           * load. */
-          learnRenderDiagrams({
-            mnemonic: mnemonicForDerive,
-            passphrase: passphrase,
-            path: path,
-            lang: lang
+        function clearLearnLiveDom() {
+          LEARN_LIVE_HOST_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = "";
           });
+          accessScopeCtx = {};
+          learnDiagramSignature = null;
+        }
 
-          /* Address derivation is async (Ed25519 chains, QR-free here), so
-           * this runs after the synchronous steps above rather than blocking
-           * them; the grid fills in a beat later on a slow device. */
-          renderChainGrid(mnemonicForDerive, passphrase);
+        function onSeedGenerated() {
+          clearDerivationContext();
+          invalidateDeriveResults({ seedChanged: true });
+          learnGeneration++;
+          learnDirty = true;
+          cancelLearnRefresh();
+          if (learnUiInitialized && !learnIsVisible()) clearLearnLiveDom();
+          if (learnUiInitialized && learnIsVisible()) scheduleLearnRefresh(0);
+        }
+
+        function onSeedOrPassphraseChanged() {
+          clearDerivationContext();
+          invalidateDeriveResults({ seedChanged: true });
+          learnGeneration++;
+          learnDirty = true;
+          cancelLearnRefresh();
+          if (learnUiInitialized && !learnIsVisible()) clearLearnLiveDom();
+          if (learnUiInitialized && learnIsVisible()) scheduleLearnRefresh(180);
+        }
+
+        function markLearnDirty(delay) {
+          learnGeneration++;
+          learnDirty = true;
+          cancelLearnRefresh();
+          if (learnUiInitialized && learnIsVisible()) scheduleLearnRefresh(delay || 0);
+        }
+
+        var LEARN_LIVE_HOST_IDS = [
+          "learnStep1Live", "learnStep2Live", "learnStep3Live", "learnStep4Live", "learnStep5Live",
+          "learnChainGrid", "checksumResultHost", "passphraseBranchHost", "accessScopeHost",
+          "walletMismatchHost", "learnBitExplorer",
+          "vizStep1", "vizStep1Chart", "vizStep2", "vizStep3", "vizStep4", "vizStep5", "vizStep6"
+        ];
+        var LEARN_DERIVED_HOST_IDS = [
+          "learnStep2Live", "learnStep3Live", "learnStep4Live", "learnStep5Live",
+          "learnChainGrid", "passphraseBranchHost", "accessScopeHost", "walletMismatchHost",
+          "vizStep2", "vizStep3", "vizStep4", "vizStep5", "vizStep6"
+        ];
+
+        function resetLearnLiveOutputs() {
+          learnGeneration++;
+          learnDirty = true;
+          cancelLearnRefresh();
+          clearLearnLiveDom();
+          lastMnemonicForDerive = LEARN_FALLBACK_MNEMONIC;
+          var panel = document.querySelector('.tab-content[data-content="learn"]');
+          if (panel) panel.removeAttribute("aria-busy");
+          if (learnUiInitialized && learnIsVisible()) scheduleLearnRefresh(0);
+        }
+
+        var learnVerifyStarted = false;
+        function renderLearnVerifyWhenVisible() {
+          if (learnVerifyStarted) return;
+          var host = document.getElementById("learnVerifyHost");
+          if (!host) return;
+          function run() {
+            if (learnVerifyStarted) return;
+            learnVerifyStarted = true;
+            learnRenderVerifyBadges(host, learnVerifyVectors());
+          }
+          if (typeof IntersectionObserver === "function") {
+            var observer = new IntersectionObserver(function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                if (entries[i].isIntersecting) {
+                  observer.disconnect();
+                  run();
+                  return;
+                }
+              }
+            }, { rootMargin: "200px" });
+            observer.observe(host);
+          } else {
+            setTimeout(run, 0);
+          }
+        }
+
+        function ensureLearnUi() {
+          if (learnUiInitialized) return;
+          learnUiInitialized = true;
+          renderLearnPathBuilder();
+          renderLearnCompare();
+          renderWordlistExplorer();
+          renderLearnVerifyWhenVisible();
+        }
+
+        function openLearnTab() {
+          if (!learnUiInitialized) ensureLearnUi();
+          if (learnDirty || !document.getElementById("learnStep1Live").textContent) {
+            renderLearnLiveValues();
+          }
+        }
+
+        function renderLearnLiveValues() {
+          var generation = ++learnGeneration;
+          learnDirty = false;
+          cancelLearnRefresh();
+          var panel = document.querySelector('.tab-content[data-content="learn"]');
+          if (panel) panel.setAttribute("aria-busy", "true");
+          try {
+            var mnEl = document.getElementById("mnemonic");
+            var passphrase = document.getElementById("bip39Pass");
+            passphrase = passphrase ? passphrase.value : "";
+            var rawMnemonic = mnEl ? mnEl.value.trim() : "";
+            if (rawMnemonic) {
+              var beforeLang = selectedMnemonicLang();
+              detectMnemonicLanguageInfo(rawMnemonic, false);
+              if (learnUiInitialized && selectedMnemonicLang() !== beforeLang) renderWordlistExplorer();
+            }
+            var lang = selectedMnemonicLang();
+            var breakdown = learnEntropyBreakdown(rawMnemonic, lang);
+            var effectiveLang = breakdown.lang || lang;
+            learnRenderStep1(document.getElementById("learnStep1Live"), breakdown);
+            renderChecksumDemo(breakdown);
+            /* 3b: bit-flip explorer keeps its own scratch state and re-seeds only
+             * when the entropy changes, so passing the live breakdown on every
+             * render is safe - unrelated input changes do not reset the user's
+             * flips. No-op when invalid (state cleared inside). */
+            learnRenderBitExplorer(document.getElementById("learnBitExplorer"), breakdown, effectiveLang);
+            if (!breakdown.valid) {
+              LEARN_DERIVED_HOST_IDS.forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = "";
+              });
+              accessScopeCtx = {};
+              learnDiagramSignature = null;
+              return;
+            }
+            var mnemonicForDerive = breakdown.usedFallback ? LEARN_FALLBACK_MNEMONIC : mnEl.value.trim();
+            lastMnemonicForDerive = mnemonicForDerive;
+            var learnWordlist = getWordlist(effectiveLang);
+            var context = getDerivationContext(mnemonicForDerive, passphrase, learnWordlist);
+            var wordsOnlyContext = passphrase ? getDerivationContext(mnemonicForDerive, "", learnWordlist) : context;
+            learnRenderPassphraseBranch(passphraseBranchHost, mnemonicForDerive,
+              passphraseBranchInput ? passphraseBranchInput.value : "", wordsOnlyContext, learnWordlist);
+
+            var masterKeyBreakdown = learnMasterKeyBreakdown(mnemonicForDerive, passphrase, context);
+            var wordsOnlyBreakdown = passphrase
+              ? learnMasterKeyBreakdown(mnemonicForDerive, "", wordsOnlyContext)
+              : masterKeyBreakdown;
+            learnRenderStep2(document.getElementById("learnStep2Live"), masterKeyBreakdown);
+
+            accessScopeCtx = {
+              masterKeyBreakdown: masterKeyBreakdown,
+              wordsOnlyBreakdown: wordsOnlyBreakdown,
+              wordCount: breakdown.wordCount,
+              xpubOnly: learnXpubOnlyDemo(mnemonicForDerive, passphrase, "m/44'/60'/0'", context),
+              parentRecovery: learnParentKeyRecovery(mnemonicForDerive, passphrase, "m/44'/60'/0'", 0, context)
+            };
+            learnRenderAccessScope(accessScopeHost, accessScopeCurrent, accessScopeCtx);
+
+            var path = buildPathFromInputs();
+            var segments = learnPathSegments(path);
+            learnRenderStep3(document.getElementById("learnStep3Live"), segments, path);
+            learnRenderWalletMismatch(document.getElementById("walletMismatchHost"),
+              learnWalletMismatchDemo(mnemonicForDerive, passphrase, context));
+
+            if (segments.length) {
+              var lastSeg = segments[segments.length - 1];
+              var parentPath = "m/" + segments.slice(0, -1).map(function (s) { return s.raw; }).join("/");
+              if (parentPath === "m/") parentPath = "m";
+              var idxVal = lastSeg.value == null ? 0 : lastSeg.value;
+              learnRenderStep4(document.getElementById("learnStep4Live"),
+                learnHardenedComparison(mnemonicForDerive, passphrase, parentPath, idxVal, context));
+            }
+
+            learnRenderStep5(document.getElementById("learnStep5Live"),
+              learnAddressPipeline(mnemonicForDerive, passphrase, context));
+
+            /* 3i: the drawings, built from the same live values the panels above
+             * show. One call, and it is a no-op when the primitives are missing,
+             * so the Learn tab still works if src/learn-visuals.js fails to
+             * load. */
+            learnRenderDiagrams({
+              mnemonic: mnemonicForDerive,
+              passphrase: passphrase,
+              path: path,
+              lang: effectiveLang,
+              context: context
+            });
+
+            /* Address derivation is async (Ed25519 chains, QR-free here), so
+             * this runs after the synchronous steps above rather than blocking
+             * them; the grid fills in a beat later on a slow device. */
+            renderChainGrid(mnemonicForDerive, passphrase, context, generation);
+          } finally {
+            if (panel && generation === learnGeneration) panel.removeAttribute("aria-busy");
+          }
         }
 
         /* W1: the same account-0/index-0 address on every chain this tool
@@ -1856,10 +2311,10 @@
           { key: "aptos", label: "Aptos" }
         ];
 
-        async function renderChainGrid(mnemonicForDerive, passphrase) {
+        async function renderChainGrid(mnemonicForDerive, passphrase, context, generation) {
           var host = document.getElementById("learnChainGrid");
           if (!host) return;
-          var root = ethers.utils.HDNode.fromMnemonic(mnemonicForDerive, passphrase || "");
+          var root = context.root;
           var results = await Promise.all(CHAIN_GRID_CHAINS.map(async function (c) {
             var preset = presets[c.key];
             if (!preset) return { label: c.label, error: true };
@@ -1868,30 +2323,26 @@
               : "m/" + preset.purpose + "'/" + preset.coinType + "'/" + preset.account + "'/" + preset.change + "/" + preset.index;
             try {
               var secpPrivateHex = root.derivePath(path).privateKey;
-              var res = await formatAddress(mnemonicForDerive, path, preset.purpose, preset.coinType, secpPrivateHex, passphrase || "");
+              var res = await formatAddress(mnemonicForDerive, path, preset.purpose, preset.coinType, secpPrivateHex, passphrase || "", context);
               return { label: c.label, address: res.address };
             } catch (e) {
               return { label: c.label, error: true };
             }
           }));
+          if (generation !== learnGeneration) return;
           learnRenderChainGrid(host, results);
         }
 
         ["mnemonic", "bip39Pass", "purpose", "coinType", "account", "change", "index"].forEach(function (id) {
           var el = document.getElementById(id);
           if (!el) return;
-          el.addEventListener("input", renderLearnLiveValues);
-          el.addEventListener("change", renderLearnLiveValues);
+          if (id === "mnemonic" || id === "bip39Pass") return;
+          el.addEventListener("input", function () { markLearnDirty(180); });
+          el.addEventListener("change", function () { markLearnDirty(180); });
         });
         /* Bridges the scope gap for setMnemonic, defined in the outer
          * closure - see the comment on learnLiveRenderHook there. */
-        learnLiveRenderHook = renderLearnLiveValues;
-        renderLearnLiveValues();
-
-        /* 3g: one-time self-verification against the official BIP vectors.
-         * Rendered once at load - the vectors are constants, so there is
-         * nothing to recompute when the user's own seed changes. */
-        learnRenderVerifyBadges(document.getElementById("learnVerifyHost"), learnVerifyVectors());
+        learnLiveRenderHook = onSeedGenerated;
 
         /* 3h: wordlist explorer. Follows the mnemonic language select, same
          * as the rest of the Learn tab. */
@@ -1903,8 +2354,25 @@
             wordlistSearchInput ? wordlistSearchInput.value : "");
         }
         if (wordlistSearchInput) wordlistSearchInput.addEventListener("input", renderWordlistExplorer);
-        if (langSelect) langSelect.addEventListener("change", renderWordlistExplorer);
-        renderWordlistExplorer();
+        if (langSelect) langSelect.addEventListener("change", function () {
+          if (learnUiInitialized) renderWordlistExplorer();
+          markLearnDirty(180);
+        });
+
+        var homeStartCourse = document.getElementById("homeStartCourse");
+        if (homeStartCourse) homeStartCourse.addEventListener("click", function (e) {
+          e.preventDefault();
+          var courseTab = document.querySelector('.tab[data-tab="course"]');
+          if (courseTab) courseTab.click();
+        });
+
+        document.addEventListener("keysense:tabchange", function (e) {
+          var name = e && e.detail ? e.detail.name : "";
+          if (name === "learn") openLearnTab();
+          else cancelLearnRefresh();
+          if (name === "experiments") ensureRestoreGuideShown();
+        });
+        if (learnIsVisible()) openLearnTab();
 
         var learnOpenEntropy = document.getElementById("learnOpenEntropy");
         if (learnOpenEntropy) learnOpenEntropy.addEventListener("click", function (e) {

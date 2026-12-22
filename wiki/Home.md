@@ -15,19 +15,21 @@ Menu beside the current section to open navigation. Larger screens show a sideba
 
 **Tools**
 
-- Home: seed and path inspection
-- Key paths: six live derivation lessons and Recovery Detective
-- Advanced practice: limited typo, missing-word and path searches
+- Home: seed and path inspection, all nine BIP39 wordlists, example printing and the Physical entropy lab
+- Key paths: six live derivation lessons, verification checks, tree inspector and Recovery Detective
+- Advanced practice: limited typo, missing-word and path searches, plus the restore-mismatch guide and test-restore comparison
 - Vanity lab: EVM address-prefix experiments
 - Brain wallet lab: why chosen phrases are unsafe
 
 **Learning**
 
 - Wallet course: twenty lessons and ten practical cases
-- Blockchain guide: chain and address reference
+- Blockchain guide: chain and address reference, local public-address decoder, and offline and trust checks
 
-Print example backup and the Physical entropy lab are inside the Home.
-The course checks reasoning without saving progress or claiming certification.
+The header **Offline capable** badge and the Home **Offline use and verification**
+link open the offline and trust checks card. The Key paths tab recomputes the official
+BIP test vectors in the browser. The course checks reasoning without saving progress
+or claiming certification.
 
 ## Quick start
 
@@ -37,7 +39,7 @@ npm run dev
 python3 tools/devserver.py
 ```
 
-Open `http://127.0.0.1` in your browser while the server is running. Python 3.9 or newer is required. Keep the full folder together for offline `file://` use; an HTML attachment preview may not load its sibling assets. See the README Quick Start.
+Open `http://127.0.0.1:8731` in your browser while the server is running. Python 3.9 or newer is required. Keep the full folder together for offline `file://` use; an HTML attachment preview may not load its sibling assets. See the README Quick Start.
 
 ## Tests
 
@@ -62,7 +64,7 @@ For testing and educational purposes only. Not a custodian or wallet provider. A
 
 ## Privacy
 
-The app collects nothing. Hosting sees routine server traces only. See `PRIVACY.md` and `wiki/Security.md`.
+The app does not upload wallet inputs. Default downloads are tracker-free. The hosted site permits Cloudflare Web Analytics if Cloudflare injects its beacon, and hosting sees routine connection metadata. See `PRIVACY.md` and `wiki/Security.md`.
 
 ## Participate
 
@@ -70,7 +72,7 @@ Found an issue or idea. Open an issue at `https://github.com/withkeshav/KeySense
 
 ## Research
 
-The Key paths walkthrough is built on published research, and the research is in the open: the plan, the evidence briefs and the measurement kit live in `docs/learn-research/`, and the reading level is checked by a gate, `npm run test:readability`. Nothing is measured on you. The reader session page has no network and stores nothing. See [Learn Research](Learn-Research.md) and `PRIVACY.md`.
+The Key paths walkthrough is built on published research, and the evidence briefs, curriculum, visual system reference and measurement kit live in `docs/learn-research/`. The reading level is checked by `npm run test:readability`. Nothing is measured on you. The reader session page has no network and stores nothing. See [Learn Research](Learn-Research.md) and `PRIVACY.md`.
 
 ## More pages
 
@@ -80,6 +82,8 @@ The Key paths walkthrough is built on published research, and the research is in
 - [Verification](Verification.md)
 - [Security](Security.md)
 
-The optional `--hosted` package adds InsightFlare visit analytics and permits its
-script and connections. Default downloads stay tracker-free. See `PRIVACY.md`
-and `SECURITY.md` for storage, data use and the remote-script trust boundary.
+The optional `--hosted` package adds Cloudflare Web Analytics CSP allowances only;
+it injects no tracker and needs no local settings file. Default downloads stay
+tracker-free and keep `connect-src 'none'`. Cloudflare can measure visits only if
+its zone injects the beacon. See `PRIVACY.md` and `SECURITY.md` for data use and
+the remote-script trust boundary.

@@ -6,7 +6,7 @@
  *
  * Every check calls the shipped functions, not a copy of them. The entry point
  * mirrors what the UI does in main.js: derive the secp key with ethers, then
- * hand it to applyDevOutputFormat exactly as the Derive tab does. */
+ * hand it to applyDevOutputFormat exactly as the Home tab does. */
 
 function runAllVectors() {
   var V = (typeof KEYSENSE_VECTORS !== "undefined")
@@ -479,6 +479,17 @@ function runAllVectors() {
         }).then(function (b) {
           if (v.expectedEth !== undefined) {
             record("brain", v.id, v.expectedEth, b && b.ethAddress, { source: v.source });
+          }
+          if (v.expectedSolAddress !== undefined) {
+            if (typeof deriveBrainSolAddress !== "function") {
+              fail("brain", v.id + "-sol", new Error("deriveBrainSolAddress not defined"));
+            } else {
+              return attempt(function () {
+                return deriveBrainSolAddress(b.phrase, b.paths.solPath, "");
+              }).then(function (sol) {
+                record("brain", v.id + "-sol", v.expectedSolAddress, sol, { source: v.source, path: b.paths.solPath });
+              }, function (e) { fail("brain", v.id + "-sol", e); });
+            }
           }
           if (v.customPath) {
             if (typeof deriveBrainCustomAddress !== "function") {

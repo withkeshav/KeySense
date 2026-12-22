@@ -1,6 +1,6 @@
 # Contributing
 
-KeySense is source-available under KeySense License 1.0, not an OSI open source license. Free to download and use unmodified, including commercially. Modifying, rebranding, or redistributing a changed version requires prior written permission. See `LICENSE` and `README.md:97-100`.
+KeySense is source-available under KeySense License 1.0, not an OSI open source license. Free to download and use unmodified, including commercially. Modifying, rebranding, or redistributing a changed version requires prior written permission. See `LICENSE`.
 
 ## How to participate
 

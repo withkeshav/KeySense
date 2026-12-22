@@ -12,8 +12,8 @@
  * gets ?v=<first 8 hex of the file's sha256>, so a browser or an edge that is
  * holding an old copy is holding it under a different URL and cannot be
  * reached at all. That removes the need to purge a cache after a deploy, and it
- * works with nginx's "no-cache" on the app's own files and "immutable" on the
- * vendored ones.
+ * works with nginx's "immutable" cache on the hashed app and vendored assets while
+ * index.html stays "no-cache" so each deploy points at the new URLs.
  *
  *   node tools/stamp-assets.js          rewrite the stamps in place
  *   node tools/stamp-assets.js --check  report only, exit 1 if any are stale

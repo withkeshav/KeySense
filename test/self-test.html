@@ -9,8 +9,41 @@
   <title>KeySense self test</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="../src/styles.css?v=5873122d">
+  <link rel="stylesheet" href="../src/styles.css?v=abc4e44e">
   <link rel="stylesheet" href="../src/layout.css?v=fb1604fd">
+  <!-- Same load order as index.html. main.js, ui.js and paper-wallet.js are the
+       only files that touch the DOM at load, so they are the only ones left out.
+       node-harness.js enforces that this list does not drift. -->
+  <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
+  <script defer src="../src/vendor/qrcode-1.5.1.min.js?v=95a7172c"></script>
+  <script defer src="../src/vendor/tweetnacl-1.0.3-nacl-fast.min.js?v=3ec535c0"></script>
+  <script defer src="../src/vendor/keysense-hashes.js?v=4bf748c1"></script>
+  <script defer src="../src/bip39-wordlists.js?v=de194177"></script>
+  <script defer src="../src/constants.js?v=7c6d1ce9"></script>
+  <script defer src="../src/html-escape.js?v=bf756224"></script>
+  <script defer src="../src/secure-random.js?v=7eb43414"></script>
+  <script defer src="../src/crypto-utils.js?v=f2ab2601"></script>
+  <script defer src="../src/address-decoder.js?v=f4321f20"></script>
+  <script defer src="../src/derivation-context.js?v=4e57b0d1"></script>
+  <script defer src="../src/slip10-ed25519.js?v=0e3eb191"></script>
+  <script defer src="../src/hd-paths.js?v=eca40647"></script>
+  <script defer src="../src/vanity-service.js?v=687f471d"></script>
+  <script defer src="../src/address-service.js?v=7f25f335"></script>
+  <script defer src="../src/brain-wallet-service.js?v=da913f10"></script>
+  <script defer src="../src/bip39-helper.js?v=bc5a2ab0"></script>
+  <script defer src="../src/entropy-generator.js?v=1adbdc78"></script>
+  <script defer src="../src/entropy-compare.js?v=21777731"></script>
+  <script defer src="../src/learn-visuals.js?v=f9a41535"></script>
+  <script defer src="../src/course-content.js?v=22d1b5b6"></script>
+  <script defer src="../src/course.js?v=3930547f"></script>
+  <script defer src="../src/learn-recovery.js?v=ba31dcb1"></script>
+  <script defer src="../src/restore-lab.js?v=79f3a52d"></script>
+  <script defer src="../src/learn-live.js?v=1b20374a"></script>
+  <script defer src="../src/path-recovery.js?v=1a39e00a"></script>
+  <script defer src="../src/tree-inspector.js?v=c21741ca"></script>
+  <script defer src="./vectors.js"></script>
+  <script defer src="./run-vectors.js"></script>
+  <script defer src="./report.js"></script>
 </head>
 <body>
   <div class="container" style="max-width:1000px;margin:0 auto;padding:24px 16px;">
@@ -32,36 +65,6 @@
     </div>
   </div>
 
-  <!-- Same load order as index.html. main.js, ui.js and paper-wallet.js are the
-       only files that touch the DOM at load, so they are the only ones left out.
-       node-harness.js enforces that this list does not drift. -->
-  <script src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
-  <script src="../src/vendor/qrcode-1.5.1.min.js?v=95a7172c"></script>
-  <script src="../src/vendor/tweetnacl-1.0.3-nacl-fast.min.js?v=3ec535c0"></script>
-  <script src="../src/vendor/keysense-hashes.js?v=4bf748c1"></script>
-  <script src="../src/bip39-wordlists.js?v=704bf197"></script>
-  <script src="../src/constants.js?v=7c6d1ce9"></script>
-  <script src="../src/html-escape.js?v=bf756224"></script>
-  <script src="../src/secure-random.js?v=7eb43414"></script>
-  <script src="../src/crypto-utils.js?v=f2ab2601"></script>
-  <script src="../src/slip10-ed25519.js?v=0e3eb191"></script>
-  <script src="../src/hd-paths.js?v=eca40647"></script>
-  <script src="../src/vanity-service.js?v=687f471d"></script>
-  <script src="../src/address-service.js?v=0cbcadea"></script>
-  <script src="../src/brain-wallet-service.js?v=fa3fa242"></script>
-  <script src="../src/bip39-helper.js?v=22dc12ef"></script>
-  <script src="../src/entropy-generator.js?v=1adbdc78"></script>
-  <script src="../src/entropy-compare.js?v=21777731"></script>
-  <script src="../src/learn-visuals.js?v=f9a41535"></script>
-  <script src="../src/course-content.js?v=9d371108"></script>
-  <script src="../src/course.js?v=3930547f"></script>
-  <script src="../src/learn-recovery.js?v=b9775b8d"></script>
-  <script src="../src/learn-live.js?v=964bfb24"></script>
-  <script src="../src/path-recovery.js?v=749e9a0f"></script>
-  <script src="../src/tree-inspector.js?v=730b6dec"></script>
 
-  <script src="./vectors.js"></script>
-  <script src="./run-vectors.js"></script>
-  <script src="./report.js"></script>
 </body>
 </html>

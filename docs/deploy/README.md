@@ -18,10 +18,19 @@ KeySense is a static site. Keep the repository checkout separate from the public
    credential files. Do not use `cp -r .` or serve the checkout directly.
 5. Serve that directory over HTTPS. The adjacent nginx file is an example for a server
    behind an HTTPS proxy; replace its generic domain and public-directory placeholders.
-   Configure TLS separately when nginx is exposed directly.
-6. Check the deployed page, asset responses and framing protections. Requests for
+   Configure TLS separately when nginx is exposed directly. HSTS belongs on the
+   TLS-terminating listener or at Cloudflare, not on the port-80 origin block: enable
+   `Strict-Transport-Security` there after HTTPS is verified. The sample repeats
+   `Permissions-Policy` in every location block because nginx `add_header` is not
+   inherited once a location declares one.
+6. For the hosted domain, build with `--hosted` so the CSP allows only Cloudflare Web
+   Analytics origins (`static.cloudflareinsights.com` script; `cloudflareinsights.com`
+   and same-origin `/cdn-cgi/rum` connections). No tracker tag is injected. Verify the
+   deployed page has no CSP violations and that any Cloudflare beacon request succeeds;
+   Cloudflare must proxy the domain and enable Web Analytics for the beacon to appear.
+7. Check the deployed page, asset responses and framing protections. Requests for
    `/.git/HEAD`, `/.env`, `/AGENTS.md` and private notes must return 403 or 404.
-7. Keep the previous release directory so rollback can switch to it without rewriting
+8. Keep the previous release directory so rollback can switch to it without rewriting
    or deleting the development checkout.
 
 Do not put actual hostnames, server paths, access tokens or operational notes into public docs.
@@ -48,9 +57,12 @@ Two changes fix it, and they are deliberately belt and braces:
 2. **nginx sends a policy rather than nothing** (example: `nginx-keysense.conf`
    beside this file):
 
-   - `/index.html` and the app's own `/src/*.js` and `/src/*.css`: `no-cache`,
-     which means revalidate, not "do not store". A 304 is cheap and a deploy is
-     visible immediately.
+   - `/index.html`: `no-cache`, which means revalidate, not "do not store". A 304
+     is cheap and a deploy is visible immediately.
+   - `/src/*.js` and `/src/*.css`: `public, max-age=31536000, immutable`. The
+     `?v=<content hash>` stamp changes whenever the file changes, so the new page
+     never asks for an old cached URL. `stamp-assets.js --check` in `npm test`
+     fails if a change was not stamped.
    - `/src/vendor/*`: `public, max-age=31536000, immutable`, because those
      filenames carry their version (ethers-5.8.0, qrcode-1.5.1, tweetnacl-1.0.3).
      The stamp is still applied, which covers the one vendored file whose name

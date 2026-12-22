@@ -1,8 +1,10 @@
 # Misconception inventory: seed phrases and wallet keys (RQ2)
 
-Status: research brief. Nothing here is built. No repo file was changed.
+Status: research brief used to design the rebuilt Learn tab. The comparisons to the
+"current Learn panel" below describe the pre-redesign page on 2026-09-26, before the
+new lessons were written.
 Date: 2026-09-26. Repo: KeySense.
-Feeds: `LEARNING-RESEARCH-PLAN.md` RQ2 and deliverable D3.
+Feeds: RQ2 of the Learn research (see `README.md`).
 Audience for the lesson this brief serves: a reader with no crypto background, reading in
 English, target US grade 8.
 

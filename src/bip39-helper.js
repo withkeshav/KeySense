@@ -2,10 +2,80 @@ if (typeof ethers === "undefined") {
   console.error("bip39-helper requires ethers.js");
 }
 
+var MNEMONIC_LANG_CODES = ["en", "cz", "es", "fr", "it", "ja", "ko", "zh", "zh_tw"];
+
 function getWordlist(lang) {
   if (typeof ethers === "undefined" || !ethers.wordlists) return null;
   var wl = ethers.wordlists[lang] || ethers.wordlists.en;
   return wl || null;
+}
+
+function normalizeMnemonicWord(w) {
+  var s = String(w == null ? "" : w);
+  if (typeof s.normalize === "function") s = s.normalize("NFKD");
+  return s.toLowerCase();
+}
+
+/* Find the wordlist under which this complete phrase is valid. The selected
+ * language is tried first; if it fails, the remaining offered languages are
+ * checked so a pasted phrase can switch the selector to its own language. */
+function findValidMnemonicWordlist(mnemonic, preferredLang) {
+  if (typeof ethers === "undefined" || !ethers.utils ||
+      typeof ethers.utils.isValidMnemonic !== "function") return null;
+  var trimmed = mnemonic == null ? "" : String(mnemonic).trim();
+  if (!trimmed) return null;
+  var order = [];
+  if (preferredLang) order.push(preferredLang);
+  for (var i = 0; i < MNEMONIC_LANG_CODES.length; i++) {
+    if (order.indexOf(MNEMONIC_LANG_CODES[i]) === -1) order.push(MNEMONIC_LANG_CODES[i]);
+  }
+  for (var j = 0; j < order.length; j++) {
+    var code = order[j];
+    if (!ethers.wordlists || !ethers.wordlists[code]) continue;
+    var wl = ethers.wordlists[code];
+    try {
+      if (ethers.utils.isValidMnemonic(trimmed, wl)) return { lang: code, wordlist: wl };
+    } catch (e) {}
+  }
+  return null;
+}
+
+/* Word-membership fallback for a partial phrase (for example 11 words before
+ * finding the 12th). The selected language wins if every word belongs there,
+ * so shared words do not cause the selector to flip around. */
+function findMatchingWordlistForWords(mnemonic, preferredLang) {
+  if (typeof ethers === "undefined" || !ethers.wordlists) return null;
+  var words = String(mnemonic == null ? "" : mnemonic).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+  var order = [];
+  if (preferredLang) order.push(preferredLang);
+  for (var i = 0; i < MNEMONIC_LANG_CODES.length; i++) {
+    if (order.indexOf(MNEMONIC_LANG_CODES[i]) === -1) order.push(MNEMONIC_LANG_CODES[i]);
+  }
+  var fallback = null;
+  for (var j = 0; j < order.length; j++) {
+    var code = order[j];
+    if (!ethers.wordlists[code]) continue;
+    var wl = ethers.wordlists[code];
+    var all = true;
+    for (var k = 0; k < words.length; k++) {
+      if (wordIndexInWordlist(words[k], wl) < 0) { all = false; break; }
+    }
+    if (all) return { lang: code, wordlist: wl };
+  }
+  return fallback;
+}
+
+function detectMnemonicLanguage(mnemonic, preferredLang) {
+  var info = findValidMnemonicWordlist(mnemonic, preferredLang) ||
+    findMatchingWordlistForWords(mnemonic, preferredLang);
+  return info ? info.lang : null;
+}
+
+function wordlistForMnemonic(mnemonic, preferredLang) {
+  var info = findValidMnemonicWordlist(mnemonic, preferredLang) ||
+    findMatchingWordlistForWords(mnemonic, preferredLang);
+  return info ? info.wordlist : null;
 }
 
 function getWordlistArray(lang) {
@@ -26,17 +96,20 @@ function getWordlistArray(lang) {
 function wordIndexInWordlist(word, wl) {
   if (!wl) return -1;
   var cmp = String(word).toLowerCase();
+  var norm = normalizeMnemonicWord(word);
   if (typeof wl.getWordIndex === "function") {
-    var idx = wl.getWordIndex(cmp);
+    var idx = wl.getWordIndex(word);
     if (idx >= 0) return idx;
-    idx = wl.getWordIndex(word);
+    idx = wl.getWordIndex(cmp);
+    if (idx >= 0) return idx;
+    idx = wl.getWordIndex(norm);
     if (idx >= 0) return idx;
     return -1;
   }
   var arr = getWordlistArray(wl.locale);
   if (!arr) return -1;
   for (var i = 0; i < arr.length; i++) {
-    if (arr[i] && arr[i].toLowerCase() === cmp) return i;
+    if (arr[i] && (arr[i].toLowerCase() === cmp || normalizeMnemonicWord(arr[i]) === norm)) return i;
   }
   return -1;
 }
