@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 - 2026-12-24
 
 - Phase 4 offline signing slice: add EVM legacy and EIP-1559 signing with vendored
   ethers 5.8.0, strict request validation before ethers, EIP-7702 type 4 and

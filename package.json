@@ -1,6 +1,6 @@
 {
   "name": "keysense",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Crypto key math is confusing, but we make it simple and understandable.",
   "scripts": {
