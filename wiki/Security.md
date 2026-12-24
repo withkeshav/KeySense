@@ -4,11 +4,11 @@ Summary of `SECURITY.md`. Read the full file for hashes and commands.
 
 ## No network
 
-The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The default page contains no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The in-app **Offline use and trust checks** card repeats the offline, verification and randomness limits. See `SECURITY.md`.
+The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The main page, Wallet Lab and Protocol Lab contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The shared menu is local and makes no network requests. The in-app **Offline use and trust checks** card repeats the offline, verification and randomness limits. The separate Transaction Lab contacts allowlisted public RPC and explorer hosts only after a button click, accepts no private key or seed phrase, and requires confirmation before broadcast. See `SECURITY.md`.
 
 ## CSP connect-src none
 
-The default page ships a Content-Security-Policy that includes `connect-src 'none'`. This restricts interfaces such as fetch and WebSocket. It does not block every navigation or protect against a compromised browser, extension or device. The full policy is in `index.html`. See `SECURITY.md`.
+The offline pages ship a Content-Security-Policy that includes `connect-src 'none'`. This restricts interfaces such as fetch and WebSocket. It does not block every navigation or protect against a compromised browser, extension or device. Transaction Lab has its own allowlisted `connect-src` policy. See `SECURITY.md` and the page headers.
 
 ## Vendored libs with versions
 

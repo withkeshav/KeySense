@@ -8,9 +8,11 @@ are the ones you intend, then push a tag.
 ## Pre-release
 
 1. **Run the full test suite.**
-   `npm test` must end with `0 failed`. It covers every address vector, the
-   entropy lab, the brain wallet, the Key paths live values, and the RNG
-   fail-closed suite added in the security pass.
+   `npm test` must end with `0 failed`. It runs the address vectors, the
+   entropy lab, the brain wallet, the Key paths live values, the RNG
+   fail-closed suite, the atomic swap and DEX labs, the Bitcoin transaction and
+   mock-chain checks, the shared menu definition checks, and the asset drift
+   guard.
 2. **Verify vendored supply chain.**
    - `bash tools/verify-vendor.sh` re-checks the three copied vendors
      (ethers, qrcode, tweetnacl) against their pinned upstream SHA-384 hashes.
@@ -28,6 +30,11 @@ are the ones you intend, then push a tag.
      preset and Bitcoin native) and confirm the result matches a wallet you
      trust.
    - The seed bar and results render correctly in both light and dark themes.
+   - The Tools, Learning and Labs menu has the same groups, labels and active
+     highlight on the main page, Wallet Lab, Transaction Lab and Protocol Lab,
+     and its mobile collapse works on a narrow screen.
+   - Vanity Lab and Brain Wallet Lab open from the Labs group, and a lab page can
+     deep-link to an in-page tab on the main page.
 4. **Check the drift guard.** `npm test` prints `self-test.html loads the same
    scripts as index.html`; if it reports drift, add the missing script tags to
    `test/self-test.html` before releasing.
@@ -47,6 +54,10 @@ are the ones you intend, then push a tag.
   folder. Never deploy the checkout or ignored local files.
 - Review `git status --short`, `git diff` and `git ls-files --cached --others --exclude-standard`, including new documents, for credentials,
   workstation paths and operational notes. Ignore rules do not remove tracked history.
+- Never add ignored local material to a commit or tag. That includes `AGENTS.md`,
+  `.progress/`, `.claude/`, `.code-review-graph/`, scratch reports and other local
+  notes. Check the staged file list before every commit and push only tracked public
+  files.
 - Check upstream dependency advisories separately from byte verification.
 - Review Git history separately from the current files. Removing text in a new commit
   does not remove it from older commits, tags or existing copies of the repository.

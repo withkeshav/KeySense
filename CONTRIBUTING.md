@@ -39,9 +39,11 @@ Do not change derivation logic, address formats, vanity mining, brain wallet flo
 ## Before publishing files
 
 Keep credentials, local machine paths, deployment notes, raw reader-session records and
-private review reports outside the public file set. `.gitignore` does not remove tracked
-files or erase history. Review `git status --short` and `git diff` before committing.
-Use public, labelled test phrases only; never publish a real seed or private wallet backup.
+private review reports outside the public file set. Local agent files and working notes
+such as `AGENTS.md` and `.progress/` stay ignored and untracked; never add them to a commit
+or tag. `.gitignore` does not remove tracked files or erase history. Review
+`git status --short` and the staged file list before committing. Use public, labelled test
+phrases only; never publish a real seed or private wallet backup.
 
 Run `npm run test:release` to check the public package boundary and ignored paths. Deploy
 only a fresh `npm run package:site` output, never the repository checkout. Review a secret

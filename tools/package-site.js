@@ -5,17 +5,21 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const files = require('./site-files.json');
 // A new page asset must be deliberately added to the public manifest.
+const htmlPages = files.filter(name => /^[a-zA-Z0-9_-]+\.html$/.test(name));
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const match of html.matchAll(/(?:src|href)="\.\/([^"?#]+)(?:[^"]*)"/g)) {
-  if (!files.includes(match[1])) throw new Error('Page references an unlisted release file: ' + match[1]);
-}
-// Every executable script must be local. Catch quoted, unquoted and spaced forms;
-// remote scripts are never injected by this packager.
-const scriptSrcRe = /<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-for (const match of html.matchAll(scriptSrcRe)) {
-  const src = match[1] || match[2] || match[3] || '';
-  if (!src.startsWith('./')) {
-    throw new Error('Page references a non-local script source: ' + src);
+for (const pageName of htmlPages) {
+  const pageHtml = fs.readFileSync(path.join(root, pageName), 'utf8');
+  for (const match of pageHtml.matchAll(/(?:src|href)="\.\/([^"?#]+)(?:[^"]*)"/g)) {
+    if (!files.includes(match[1])) throw new Error(pageName + ' references an unlisted release file: ' + match[1]);
+  }
+  // Every executable script must be local. Catch quoted, unquoted and spaced forms;
+  // remote scripts are never injected by this packager.
+  const scriptSrcRe = /<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  for (const match of pageHtml.matchAll(scriptSrcRe)) {
+    const src = match[1] || match[2] || match[3] || '';
+    if (!src.startsWith('./')) {
+      throw new Error(pageName + ' references a non-local script source: ' + src);
+    }
   }
 }
 const args = process.argv.slice(2);

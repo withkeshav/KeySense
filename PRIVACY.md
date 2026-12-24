@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-12-22
+Last updated: 2026-12-24
 
 This policy describes the KeySense app and its hosted site, maintained by Keshav
 Maheshwari. It does not promise privacy on a compromised browser or device.
@@ -11,10 +11,22 @@ The app processes seed words, passphrases, keys and addresses locally. Its own c
 does not upload those values or create user accounts. The hosted site may load
 Cloudflare Web Analytics if Cloudflare injects its beacon, as described below; that
 remote script runs with access to the page, including its inputs. The wallet course,
-Recovery Detective, restore practice and address decoder keep their state in memory
-and do not save scores or inputs. Only the light/dark theme is stored in browser
-localStorage, under `hd-tool-theme`, until you clear site data. The app does not set
-cookies.
+Recovery Detective, restore practice, address decoder, Path Puzzle, Wallet Lab and
+Protocol Lab keep their state in memory and do not save scores or inputs. Wallet Lab
+accepts a private key only on its offline page and uses it locally to derive addresses
+or sign a transaction; it is never sent. The shared navigation is local code, makes no
+network requests and uses only the existing theme preference. Only the light/dark theme
+is stored in browser localStorage, under `hd-tool-theme`, until you clear site data. The
+app does not set cookies.
+
+The separate Transaction Lab does not accept private keys or seed phrases. Its page
+contacts a provider only after you click a button: mempool.space for Bitcoin UTXOs,
+fee estimates and raw transaction broadcast; a public EVM RPC for signed EVM
+transaction broadcast; a public Solana RPC for signed Solana transaction broadcast; or
+external explorer pages you open. An address you fetch, your IP address and browser
+connection metadata are visible to mempool.space. A signed transaction you broadcast
+is public chain data and is visible to the selected RPC, explorer or network. Signed
+transactions are never broadcast automatically.
 
 The page restricts network connections with its content security policy. That is a
 layer of protection, not a guarantee: navigation, extensions, compromised software,
@@ -24,8 +36,11 @@ backup in this educational tool. See [SECURITY.md](SECURITY.md).
 ## Hosted-release Cloudflare Web Analytics
 
 The default package, repository copies and release downloads contain no tracker
-tag and keep `script-src 'self'` and `connect-src 'none'`. They remain tracker-free
-and block an injected beacon if the download is ever served behind Cloudflare.
+tag. The offline pages keep `script-src 'self'` and `connect-src 'none'`, and the
+hosted package adds Cloudflare Web Analytics CSP allowances only to the main
+`index.html`; the separate lab pages keep their own strict CSP. The offline pages
+remain tracker-free and block an injected beacon if the download is ever served
+behind Cloudflare.
 
 The hosted package for keysense.withkeshav.com adds only the Content-Security-Policy
 allowances needed for Cloudflare Web Analytics: scripts from
@@ -56,7 +71,12 @@ Opening the hosted site sends requests to the hosting provider and Cloudflare,
 which delivers and protects the site. Requests may reveal IP address, time,
 requested file, browser details and other connection metadata. These systems may
 process logs or security reports to operate the service and detect abuse. They do
-not receive wallet inputs through the app's intended operation.
+not receive wallet inputs from the offline pages through the app's intended
+operation. The Transaction Lab additionally contacts mempool.space, publicnode RPC,
+Solana public RPC and explorer sites only when you use its buttons. Their privacy
+policies, retention periods and availability are outside this repository and have
+not been independently verified. Use testnet or public examples and never put a
+secret in a transaction or address field.
 
 The origin web logs are configured for daily rotation with 14 rotated files.
 This is a rotation setting, not a guarantee that every copy is deleted within
@@ -78,8 +98,11 @@ copies. The printed QR code contains the address, not the seed or private key.
 The written seed and private key on the sheet remain secret material.
 
 Clear removes the app's displayed results and print data. Closing the tab ends the
-normal app session. Neither action securely erases device memory, screenshots,
-clipboard history, print jobs, saved files or backups.
+normal app session. A private key or signing request entered in Wallet Lab remains
+in page memory until you clear it or leave the page. Neither Clear nor closing the
+tab securely erases device memory, screenshots, clipboard history, print jobs, saved
+files or backups. If you copy a signed transaction or a request, clipboard history
+and other apps may retain it.
 
 ## Learning research
 

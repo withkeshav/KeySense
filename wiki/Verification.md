@@ -6,7 +6,9 @@
 npm test
 ```
 
-This runs `node test/node-harness.js` (see `package.json`). It loads the shipped `src/*.js` files in Node and checks them against `test/vectors.js`. The current check count is printed by `npm test`. `test/self-test.html` runs the identical suite in the browser under the same CSP the app uses, with a drift guard that fails if the test page stops loading the same scripts as `index.html`.
+This runs four Node checks from `package.json`: `test/node-harness.js` (vectors, hygiene and the asset drift guard), `test/lab-sim.test.cjs` (atomic swap and DEX lab logic), `test/tx-labs.test.cjs` (Bitcoin transaction and mock-chain labs) and `test/nav.test.cjs` (shared menu groups, labels and deep-link mapping). It loads the shipped `src/*.js` files in Node and checks them against `test/vectors.js`. The current check count is printed by `npm test`. `test/self-test.html` runs the same harness in the browser under the same CSP the app uses, with a drift guard that fails if the test page stops loading the same scripts or stylesheets as `index.html`.
+
+`npm run test:browser` runs the headless Chrome suite, including the unified menu across the main page and the three separate lab pages, active states, tab deep links, mobile navigation, lab interactions and CSP checks.
 
 ## build-crypto check
 

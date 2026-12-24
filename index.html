@@ -44,7 +44,13 @@
 
   <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="./src/styles.css?v=abc4e44e">
-  <link rel="stylesheet" href="./src/layout.css?v=fb1604fd">
+  <link rel="stylesheet" href="./src/layout.css?v=8c5ee44f">
+
+  <!-- The site menu is defined once in src/site-nav.js and rendered on this page
+       and on every lab page, so all of them show the same groups and items.
+       It is loaded first so the menu and the saved theme are in place before
+       the heavier libraries below have arrived. -->
+  <script defer src="./src/site-nav.js?v=481a7728"></script>
 
   <!-- Libraries are served from this site, not a CDN. That keeps the number of
        parties who can alter key generation down to one, makes the page work with
@@ -76,11 +82,12 @@
   <script defer src="./src/course.js?v=3930547f"></script>
   <script defer src="./src/learn-recovery.js?v=ba31dcb1"></script>
   <script defer src="./src/restore-lab.js?v=79f3a52d"></script>
+  <script defer src="./src/path-puzzle.js?v=38fec740"></script>
   <script defer src="./src/learn-live.js?v=1b20374a"></script>
   <script defer src="./src/path-recovery.js?v=1a39e00a"></script>
   <script defer src="./src/tree-inspector.js?v=c21741ca"></script>
   <script defer src="./src/paper-wallet.js?v=8707864a"></script>
-  <script defer src="./src/ui.js?v=b92ce6e5"></script>
+  <script defer src="./src/ui.js?v=878bfd5e"></script>
   <script defer src="./src/main.js?v=5849cff5"></script>
 </head>
 <body>
@@ -102,21 +109,16 @@
       </div>
     </header>
 
-    <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-controls="sectionNavigation" aria-expanded="false" aria-label="Open navigation">
-      <span><span class="mobile-nav-category" id="mobileNavCategory">Tools</span><strong id="mobileNavCurrent">Home</strong></span>
-      <span class="mobile-nav-action"><span id="mobileNavAction">Menu</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span></span>
-    </button>
-    <div class="tabs" id="sectionNavigation" role="tablist" aria-label="KeySense sections" aria-orientation="vertical">
-      <span class="nav-section-label" id="navTools" role="presentation">Tools</span>
-      <button type="button" class="tab active" data-tab="derive" role="tab" aria-describedby="navTools">Home</button>
-      <button type="button" class="tab" data-tab="learn" role="tab" aria-describedby="navTools">Key paths</button>
-      <button type="button" class="tab" data-tab="experiments" role="tab" aria-describedby="navTools">Advanced practice</button>
-      <button type="button" class="tab" data-tab="vanity" role="tab" aria-describedby="navTools">Vanity lab</button>
-      <button type="button" class="tab" data-tab="brain" role="tab" aria-describedby="navTools">Brain wallet lab</button>
-      <span class="nav-section-label nav-section-divider" id="navLearning" role="presentation">Learning</span>
-      <button type="button" class="tab" data-tab="course" role="tab" aria-describedby="navLearning">Wallet course</button>
-      <button type="button" class="tab" data-tab="guide" role="tab" aria-describedby="navLearning">Blockchain guide</button>
-    </div>
+    <!-- The menu itself is rendered here by src/site-nav.js. The list below is
+         the fallback for a browser that does not run scripts: it keeps the lab
+         pages reachable, because those pages can be read without scripts. -->
+    <nav class="app-nav" aria-label="KeySense">
+      <ul class="nav-fallback">
+        <li><a href="./wallet-lab.html">Wallet Lab</a></li>
+        <li><a href="./transactions.html">Transaction Lab</a></li>
+        <li><a href="./simulators.html">Protocol Lab</a></li>
+      </ul>
+    </nav>
     <div class="sidebar-note"><p class="eyebrow">Learn · inspect · explain</p><p>Understand the rules.<br>Question the result.</p><p class="hint">Public examples only.<br>Never enter a real wallet backup.</p></div>
     </aside>
     <div class="app-workspace">
@@ -496,7 +498,7 @@
 
       <!-- VANITY -->
       <div class="tab-content" data-content="vanity" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Vanity lab</p><h2>A pattern is not protection.</h2><p>Explore the work needed to find an address prefix. Use only disposable examples.</p></div>
+        <div class="panel-heading"><p class="eyebrow">Vanity Lab</p><h2>A pattern is not protection.</h2><p>Explore the work needed to find an address prefix. Use only disposable examples.</p></div>
         <div class="card">
           <div class="card-title">
             <span>Vanity address miner</span>
@@ -552,7 +554,7 @@
 
       <!-- BRAIN -->
       <div class="tab-content" data-content="brain" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Brain wallet lab</p><h2>See why chosen words fail.</h2><p>Study predictable inputs. This is an explanation of risk, not a wallet creation recommendation.</p></div>
+        <div class="panel-heading"><p class="eyebrow">Brain Wallet Lab</p><h2>See why chosen words fail.</h2><p>Study predictable inputs. This is an explanation of risk, not a wallet creation recommendation.</p></div>
         <div class="danger-zone">
           <h2>Critical security warning - read this</h2>
           <p><strong>Brain wallets are always unsafe for real money.</strong> Attackers precompute hashes of billions of phrases: quotes, lyrics, passwords, Bible verses, Wikipedia sentences. Funds on brain wallets are routinely stolen within hours. Even a "strong" passphrase has far less entropy than 12 random BIP39 words.</p>
@@ -663,12 +665,12 @@
         <div class="panel-heading"><p class="eyebrow">Reference</p><h2>Different chains. Different rules.</h2><p>Compare formats and supported paths before drawing conclusions from an address.</p></div>
         <div class="card">
           <div class="card-title">What this toolkit does</div>
-          <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Home holds seed and path controls, example printing and the Physical entropy lab. Key paths shows the derivation steps and tree inspector. Advanced practice offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only.</p>
+          <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Home holds seed and path controls, example printing and the Physical entropy lab. Key paths shows the derivation steps and tree inspector. Advanced practice offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only. Wallet Lab, Transaction Lab and Protocol Lab are linked in the sidebar for transaction and security lessons.</p>
           <p class="hint" style="margin-bottom: 0;"><strong>Stack:</strong> <code style="font-family:var(--mono);font-size:0.92em;">ethers v5</code> (BIP32 + UTXO crypto); <code style="font-family:var(--mono);font-size:0.92em;">tweetnacl</code> + inline SLIP-0010 (Solana, Sui, Aptos); <code style="font-family:var(--mono);font-size:0.92em;">qrcode</code>; <code style="font-family:var(--mono);font-size:0.92em;">@noble/hashes</code> (BLAKE2b for Sui, SHA3-256 for Aptos). UTXO chains use zero extra libraries - pure inline Bech32 + ethers primitives. Theme stored in <code style="font-family:var(--mono);font-size:0.92em;">localStorage</code>. All libraries live in <code style="font-family:var(--mono);font-size:0.92em;">src/vendor/</code> and are served from this site. The hosted release may load Cloudflare Web Analytics; downloaded copies do not. To run it air-gapped, clone the repository and open the page with any local server.</p>
         </div>
         <div class="card">
-          <div class="card-title">What this toolkit does not do</div>
-          <p class="hint" style="margin-bottom:0;">It computes. It does not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point. There is nothing here to check a balance against or log into. A seed phrase and the addresses it derives are pure mathematics. Receiving, sending or checking funds needs a wallet application or a block explorer, not this page. Generate, back up and understand a seed here if that helps, then use it in the software you intend to run.</p>
+          <div class="card-title">What the main toolkit does not do</div>
+          <p class="hint" style="margin-bottom:0;">The Home and Learn pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./wallet-lab.html" style="color:var(--accent);font-weight:600;">Wallet Lab</a> works offline for address formats and local signing; <a href="./transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./simulators.html" style="color:var(--accent);font-weight:600;">Protocol Lab</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
         </div>
         <div class="card" id="trustOffline">
           <div class="card-title">Offline use and trust checks</div>
@@ -1497,8 +1499,13 @@ Child keys: CKD(parent, index) - child private key + child chain code
             <button type="button" id="testRestoreRun" class="btn-secondary">Restore and compare</button>
           </div>
           <div id="testRestoreOut" style="margin-top:12px;"></div>
-          <p class="hint" style="margin-top:12px;">An address match is an identity check. It shows the same public keys were rebuilt. Spend control is separate: it depends on who holds the signing key and which rules apply. KeySense never signs or checks funds.</p>
+          <p class="hint" style="margin-top:12px;">An address match is an identity check. It shows the same public keys were rebuilt. Spend control is separate: it depends on who holds the signing key and which rules apply. The separate Wallet Lab can sign locally on an offline page, and the Transaction Lab can broadcast an already signed transaction only when you choose. KeySense does not check balances or create wallets.</p>
           <p class="warning-box">Never test a live seed in a website. Use the wallet's own restore flow on a trusted device, and use public examples here.</p>
+        </div>
+
+        <div class="card" id="pathPuzzleCard">
+          <div class="card-title">Path Puzzle</div>
+          <div id="pathPuzzleHost"></div>
         </div>
 
       </div>

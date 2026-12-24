@@ -1,6 +1,6 @@
 # Educational-use disclaimer
 
-Last updated: 2026-12-22
+Last updated: 2026-12-24
 
 KeySense is an educational and testing tool maintained by Keshav Maheshwari. It is
 not a custodian, wallet recovery service, investment adviser or a guarantee of
@@ -10,11 +10,26 @@ Use public test inputs or disposable examples. Never enter a real wallet backup.
 ## Limits of results
 
 A valid phrase, matching address or passing test does not prove secrecy, ownership,
-a balance, safety or compatibility with every wallet. KeySense does not check live
-balances or send transactions. Recovery helpers search only their stated candidates.
-They cannot promise recovery, and no match does not prove that funds are absent.
-Brain-wallet and vanity exercises do not establish a safe way to hold funds.
-Course completion is not a professional qualification or proof of expertise.
+a balance, safety or compatibility with every wallet. The prediction and learning
+tools do not check live balances or send transactions. Recovery helpers search only
+their stated candidates. They cannot promise recovery, and no match does not prove
+that funds are absent. Brain-wallet and vanity exercises do not establish a safe way
+to hold funds. Course completion is not a professional qualification or proof of
+expertise.
+
+## Transaction, signing and protocol labs
+
+Wallet Lab derives addresses and signs locally on an offline page. A private key
+entered there stays in page memory and can still be exposed by a compromised device,
+browser extension, copying, screenshot or printer. Use public test keys or disposable
+keys. Transaction Lab accepts only already signed transactions, can broadcast them
+on request to a public RPC or explorer, and cannot undo or recall a broadcast. A
+txid, signature or accepted RPC response is not confirmation, ownership, safety or
+success. Public RPCs and explorers have their own terms, privacy practices and
+failures. Protocol Lab uses dummy data for sweep, send, replace-by-fee, atomic swap
+and DEX simulations; it does not execute a real swap, operate a DEX, run an atomic
+swap service or model every edge case. KeySense does not create or manage wallets,
+custody funds or check balances.
 
 ## Printing and backups
 

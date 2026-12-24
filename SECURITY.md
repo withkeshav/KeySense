@@ -4,15 +4,21 @@ The app processes wallet inputs locally and does not upload them. Copying, print
 
 ## Network activity
 
-The app loads its own files and does not make background wallet-data requests. External source links open other sites. Hosting may produce its own security reports.
+The app loads its own files. The main `index.html`, `wallet-lab.html` and `simulators.html` pages make no network requests and do not make background wallet-data requests. External source links open other sites. Hosting may produce its own security reports.
 
-In the default tracker-free package, every library is vendored into `src/vendor/` and served from the same origin as the page, so nothing is fetched from a CDN or any other third party. That page contains no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry of any kind. Once the page has loaded you can disconnect the network entirely and everything still works, on every tab and every chain.
+In the default tracker-free package, every library is vendored into `src/vendor/` and served from the same origin as the page, so nothing is fetched from a CDN or any other third party. The shared navigation in `src/site-nav.js` and the offline pages contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry of any kind. Once the page has loaded you can disconnect the network entirely and everything still works, on every tab and every chain.
 
-The default page also ships a Content-Security-Policy that includes `connect-src 'none'`. This blocks connections through interfaces such as fetch and WebSocket, but does not block every form of navigation. It is not a guarantee against malicious scripts, browser extensions, a compromised host or a compromised device. See [MDN's connect-src reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src). Disconnecting the network prevents network transmission while disconnected; it does not make a compromised device safe.
+The offline pages ship a Content-Security-Policy that includes `connect-src 'none'`. This blocks connections through interfaces such as fetch and WebSocket, but does not block every form of navigation. It is not a guarantee against malicious scripts, browser extensions, a compromised host or a compromised device. See [MDN's connect-src reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src). Disconnecting the network prevents network transmission while disconnected; it does not make a compromised device safe.
+
+### Transaction Lab
+
+`transactions.html` is the one network-capable page. Its Content-Security-Policy allows connections only to `mempool.space`, `blockstream.info`, `ethereum-rpc.publicnode.com`, `ethereum-sepolia-rpc.publicnode.com`, `api.mainnet-beta.solana.com` and `api.devnet.solana.com`. It accepts no private key or seed phrase field. Signing happens only on the separate offline `wallet-lab.html` page; a user can copy a signing request there and copy the signed raw transaction back. Requests to fetch UTXOs, fees or broadcast a transaction happen only after a button click and confirmation for broadcast.
+
+The signed raw transaction sent to a public RPC or explorer is public chain data. A public RPC can be slow, rate-limited, unavailable or untruthful about acceptance. Treat a timeout as unknown and check an explorer. Testnet first. Contract calldata is not decoded for EVM transactions and Solana instructions are not decoded in this version; review in your wallet as well. Wallet Lab derives addresses and signs with local code in `src/btc-tx.js`. Those helpers are covered by public test-key and signature-verification vectors, and have not yet had an independent external security audit.
 
 The optional Brain Wallet custom path selects a locally derived address and is not sent by the app.
 
-The local address decoder and restore practice cards also make no network requests and use only public test values. Opening the page as a `file://` URL works for everything, including Solana, Sui and Aptos. There is no dynamic `import()` and nothing requires a secure context, so the whole tool runs from a USB stick on a machine with no network stack. `npm test` checks the vectors; `npm run test:browser` checks the page in headless Chrome from both `file://` and a locally served release.
+The shared navigation and the local address decoder, restore practice cards, Path Puzzle, Wallet Lab and Protocol Lab also make no network requests; Wallet Lab uses a key only locally, and Protocol Lab uses dummy data. Opening a page as a `file://` URL works for the offline pages, including Solana, Sui and Aptos. Transaction Lab can still load from `file://`, but public RPC CORS rules may block its broadcast requests; run it from the hosted origin or an HTTPS server if the browser refuses a request. There is no dynamic `import()` and nothing requires a secure context, so the whole tool runs from a USB stick on a machine with no network stack. `npm test` checks the vectors; `npm run test:browser` checks the page in headless Chrome from both `file://` and a locally served release.
 
 ## Verifying the vendored libraries
 
@@ -121,15 +127,17 @@ its changes, update the hash, and rerun known-answer and browser checks first.
 
 ## Optional hosted CSP for Cloudflare Web Analytics
 
-The `--hosted` package changes only the page Content-Security-Policy: it permits
-scripts from static.cloudflareinsights.com and connections to cloudflareinsights.com
-and the same-origin /cdn-cgi/rum endpoint. It does not inject a tracker tag and
-uses no local analytics settings file. This mode exists so Cloudflare Web Analytics
-can collect page-view measurements if Cloudflare proxies the domain and injects its
-beacon. Default packages and test pages retain `script-src 'self'`,
-`connect-src 'none'` and no tracker, and block an injected beacon.
+The `--hosted` package changes only the `index.html` Content-Security-Policy: it
+permits scripts from static.cloudflareinsights.com and connections to
+cloudflareinsights.com and the same-origin /cdn-cgi/rum endpoint. It does not inject
+a tracker tag and uses no local analytics settings file. This mode exists so
+Cloudflare Web Analytics can collect page-view measurements if Cloudflare proxies
+the domain and injects its beacon. The separate lab pages keep their own strict CSP.
+Default packages and test pages retain `script-src 'self'`, `connect-src 'none'`
+and no tracker, and block an injected beacon.
 
 If Cloudflare injects the beacon, remote JavaScript runs in the same document as
-wallet inputs and can send measurements to Cloudflare. That is an additional trust
-dependency, not a sandboxed widget. Use a default download offline when network
-isolation matters. See [PRIVACY.md](PRIVACY.md).
+wallet inputs on the hosted index and can send measurements to Cloudflare. That is an
+additional trust dependency, not a sandboxed widget. The separate lab pages keep
+their own strict CSP; the hosted packager changes only `index.html`. Use a default
+download offline when network isolation matters. See [PRIVACY.md](PRIVACY.md).

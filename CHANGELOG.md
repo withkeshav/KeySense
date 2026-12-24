@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.2.0 - 2026-12-24
+
+- Add the offline **Wallet Lab** (`wallet-lab.html`): address format lab from WIF or
+  hex key to Legacy, Nested SegWit, Native SegWit and Taproot on mainnet or testnet,
+  plus a local Bitcoin signer that reviews a signing request and produces a signed raw
+  transaction without network access. Add `src/btc-tx.js` with Bitcoin address, WIF,
+  serialization, parsing and local signing helpers covered by public test-key and
+  signature-recovery tests.
+
+- Add the separate **Transaction Lab** (`transactions.html`): compose a Bitcoin
+  signing request from public UTXO data, review and broadcast a signed Bitcoin raw
+  transaction, review and broadcast a signed EVM raw transaction with chain ID match,
+  and validate and broadcast a signed Solana transaction. It never accepts private
+  keys or seed phrases, uses a strict allowlisted CSP, and requires explicit
+  confirmation before broadcast.
+
+- Add the offline **Protocol Lab** (`simulators.html`): live mock-chain sweep, send
+  and replace-by-fee simulator with dummy UTXOs; live atomic swap simulator with
+  hashlock and timelock rules; live DEX AMM simulator with approvals, slippage,
+  deadlines, MEV/sandwich and fake-token scenarios. All use simulated data, no
+  network and no real funds.
+
+- Add the offline **Path Puzzle** card in Advanced practice with bounded range
+  validation, vendored SHA-256 commitment, salt, corrected path format labelling and
+  no reliance on `crypto.subtle`.
+
+- Replace the separate page menus with one shared site shell and menu defined in
+  `src/site-nav.js`. The main page and the Wallet Lab, Transaction Lab and Protocol
+  Lab pages now show the same **Tools**, **Learning** and **Labs** groups, current
+  item highlight, theme setting, mobile menu and skip link. Move **Vanity Lab** and
+  **Brain Wallet Lab** into Labs with consistent Title Case names. Add hash deep
+  links for in-page views (`index.html#vanity`, `index.html#brain` and others) so a
+  lab page can open the matching tab on the main page. Add `test/nav.test.cjs` and
+  browser checks for the shared menu, active states, deep links and mobile behavior.
+
+- Update README, PRIVACY, SECURITY, DISCLAIMER, CONTRIBUTING, RELEASE and wiki
+  sources, including a reorganized README and a new Labs wiki page, for the new
+  offline and network-capable lab pages and shared navigation. Bump version to
+  1.2.0.
+
 ## 1.1.0 - 2026-12-22
 
 - Update social-card metadata to the hosted domain, refresh policy review dates, and

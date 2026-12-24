@@ -9,9 +9,14 @@ Course answers are not saved and opening a page does not mark it mastered.
 Use **Key paths** for the existing live derivation walkthrough below. **Home**
 contains the key tools and the nine BIP39 wordlists. **Advanced practice** contains
 the existing typo, missing-word and limited path-comparison helpers, formerly
-labelled Experiments (alpha), plus the restore-mismatch guide and test-restore
-comparison. These tools accept disposable examples only; they are not a full
-recovery service.
+labelled Experiments (alpha), plus the restore-mismatch guide, test-restore
+comparison and Path Puzzle. These tools accept disposable examples only; they
+are not a full recovery service.
+
+In the menu, **Wallet course** and **Blockchain guide** are under Learning.
+**Home**, **Key paths** and **Advanced practice** are under Tools. **Labs** holds
+Vanity Lab, Brain Wallet Lab, Wallet Lab, Transaction Lab and Protocol Lab; see
+[Labs](Labs.md).
 
 See the [curriculum map](../docs/learn-research/CURRICULUM.md) for coverage,
 tool connections and the advanced topics that still require specialist study.
@@ -87,3 +92,7 @@ The test-restore comparison records the master fingerprint and first address for
 the public example, changes one setting, then compares the restored result. It
 teaches the difference between an identity check and spend control. Both use only
 public fixtures, check no balances and save no progress.
+
+The same Advanced practice tab holds the Path Puzzle card, which picks a bounded
+path plus salt and displays a SHA-256 commitment. It is practice only and does not
+turn a path into a wallet password.

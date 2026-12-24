@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="author" content="Keshav Maheshwari - https://www.withkeshav.com">
+  <meta name="description" content="KeySense Wallet Lab: offline address format explanations and local Bitcoin signing practice.">
+  <title>KeySense - Wallet Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
+  <link rel="stylesheet" href="./src/styles.css?v=abc4e44e">
+  <link rel="stylesheet" href="./src/layout.css?v=8c5ee44f">
+  <link rel="stylesheet" href="./src/labs.css?v=04b03ea1">
+  <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
+  <script defer src="./src/site-nav.js?v=481a7728"></script>
+  <script defer src="./src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
+  <script defer src="./src/constants.js?v=7c6d1ce9"></script>
+  <script defer src="./src/html-escape.js?v=bf756224"></script>
+  <script defer src="./src/secure-random.js?v=7eb43414"></script>
+  <script defer src="./src/crypto-utils.js?v=f2ab2601"></script>
+  <script defer src="./src/address-decoder.js?v=f4321f20"></script>
+  <script defer src="./src/btc-tx.js?v=3302d1b2"></script>
+  <script defer src="./src/labs-shell.js?v=66bfa3fa"></script>
+  <script defer src="./src/wallet-lab.js?v=7ed8914c"></script>
+</head>
+<body class="lab-page" data-lab-page="wallet">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+  <div class="container">
+    <!-- Same sidebar as index.html. src/site-nav.js fills in the brand, the
+         theme switch and the shared menu. The list below is only the fallback
+         for a browser that does not run scripts. -->
+    <aside class="app-sidebar">
+      <nav class="app-nav" aria-label="KeySense">
+        <ul class="nav-fallback">
+          <li><a href="./index.html">KeySense home</a></li>
+          <li><a href="./wallet-lab.html">Wallet Lab</a></li>
+          <li><a href="./transactions.html">Transaction Lab</a></li>
+          <li><a href="./simulators.html">Protocol Lab</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="app-workspace">
+  <main class="tab-panels lab-shell" id="mainContent" tabindex="-1">
+    <div class="panel-heading lab-heading">
+      <div class="lab-heading-copy">
+        <p class="eyebrow">Labs</p>
+        <h1>Wallet Format and Signing Lab</h1>
+        <p>Learn how one Bitcoin key becomes several address formats, and how an offline signer checks a transaction before signing. Everything on this page is local and works with the network off.</p>
+      </div>
+      <p class="lab-heading-tools"><span class="lab-badge offline">Offline page</span></p>
+    </div>
+
+    <div class="card" id="addressFormatLab">
+      <div class="card-title">Address Format Lab</div>
+      <p class="hint">A single Bitcoin private key can be shown in several address formats. Learn how WIF, compressed keys, legacy, SegWit and Taproot encodings differ. This is a lesson, not a wallet manager: nothing is saved and no account is created.</p>
+      <div class="warning-box" style="margin-top:12px;"><p><strong>Public examples only.</strong> Never paste a real wallet private key into a webpage. Use the public test key button or a disposable key. The input stays in this page's memory until you clear the page.</p></div>
+      <label for="walletNetwork">Network</label>
+      <select id="walletNetwork">
+        <option value="mainnet">Bitcoin mainnet</option>
+        <option value="testnet">Bitcoin testnet</option>
+      </select>
+      <label for="walletKeyInput">Private key (WIF or 64-character hex)</label>
+      <input id="walletKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="WIF or 64 hex characters">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="walletShowKey" type="checkbox"> Show the key while editing</label>
+      <div class="actions">
+        <button type="button" id="walletFormatBtn" class="btn-primary">Show address formats</button>
+        <button type="button" id="walletSampleBtn" class="btn-secondary">Load public test key</button>
+        <button type="button" id="walletClearBtn" class="btn-secondary">Clear</button>
+      </div>
+      <p id="walletFormatStatus" class="status" role="status"></p>
+      <div id="walletFormatOut"></div>
+      <p class="hint" style="margin-top:12px;">A single key has no derivation path. The same scalar becomes the legacy address directly, or a SegWit or Taproot address through the encoding rules. The address format does not change who controls the key.</p>
+    </div>
+
+    <div class="card" id="offlineSigner">
+      <div class="card-title">Offline Signer</div>
+      <p class="hint">Paste a signing request from the Transaction Lab, review its inputs, outputs and fee, then sign locally. The signed raw transaction is produced in this page and is never sent anywhere. You can copy it back to the Transaction Lab when you choose to broadcast.</p>
+      <div class="split">
+        <div class="panel">
+          <h3>1. Signing request</h3>
+          <label for="signRequestInput">Request JSON (from Transaction Lab)</label>
+          <textarea id="signRequestInput" rows="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the signing request JSON here."></textarea>
+          <div class="actions">
+            <button type="button" id="signReviewBtn" class="btn-secondary">Review request</button>
+            <button type="button" id="signSampleBtn" class="btn-secondary">Load sample</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>2. Key and review</h3>
+          <label for="signKeyInput">Private key (WIF or 64-character hex)</label>
+          <input id="signKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="WIF or 64 hex characters">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="signShowKey" type="checkbox"> Show the key while editing</label>
+          <div class="actions">
+            <button type="button" id="signSignBtn" class="btn-primary" disabled>Sign locally</button>
+            <button type="button" id="signClearBtn" class="btn-secondary">Clear all</button>
+          </div>
+          <p id="signStatus" class="status" role="status"></p>
+          <div id="signReviewOut"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <h3>3. Signed transaction</h3>
+        <div id="signCopyHost"></div>
+        <textarea id="signSignOut" rows="6" readonly autocomplete="off" spellcheck="false" placeholder="The signed raw transaction appears here after you sign."></textarea>
+        <p class="hint">Signing proves the key authorized these exact inputs and outputs. It does not broadcast, confirm or check balances. Broadcasting is a separate, explicit step.</p>
+      </div>
+    </div>
+
+    <div class="lab-footer">
+      <p>For learning with public or disposable examples only. KeySense does not hold funds, check balances or create wallets. See <a href="./PRIVACY.md">Privacy</a>, <a href="./SECURITY.md">Security</a> and <a href="./DISCLAIMER.md">Disclaimer</a>.</p>
+    </div>
+  </main>
+    </div>
+  </div>
+</body>
+</html>

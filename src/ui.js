@@ -1,48 +1,35 @@
 
 
+/* The theme switch is shared with the lab pages and lives in src/site-nav.js.
+ * The menu, its small screen toggle and the current item state live there too. */
 function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  const label = document.getElementById("themeLabel");
-  if (label) label.textContent = theme === "light" ? "Light" : "Dark";
-  try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  if (window.KeySenseNav) window.KeySenseNav.applyTheme(theme);
 }
 
 function initTheme() {
-  let t = "light";
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark") t = saved;
-    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
-  } catch (_) {}
-  applyTheme(t);
-  const btn = document.getElementById("themeToggle");
-  if (btn) {
-    btn.addEventListener("click", function () {
-      const cur = document.documentElement.getAttribute("data-theme") || "dark";
-      applyTheme(cur === "dark" ? "light" : "dark");
-    });
-  }
+  if (window.KeySenseNav) window.KeySenseNav.initTheme();
 }
 
 function initTabs() {
-  const menuToggle = document.getElementById("mobileNavToggle");
-  const navigation = document.getElementById("sectionNavigation");
-  function setMenuOpen(open) {
-    if (!menuToggle || !navigation) return;
-    navigation.dataset.open = String(open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-    document.getElementById("mobileNavAction").textContent = open ? "Close" : "Menu";
-  }
-  if (menuToggle) menuToggle.addEventListener("click", function () {
-    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
-  });
-  if (navigation) navigation.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && window.matchMedia("(max-width: 760px)").matches) {
-      setMenuOpen(false); menuToggle.focus();
-    }
-  });
+  const nav = window.KeySenseNav || null;
   const tabs = Array.from(document.querySelectorAll(".tab"));
+  /* The address bar names the current view, such as index.html#vanity, so a
+   * link can open a view directly and Back and Forward move between views.
+   * Some browsers refuse history changes on file:// pages, so the write is
+   * wrapped and falls back to setting the fragment, which works everywhere. */
+  function rememberView(name) {
+    const wanted = nav ? nav.hashForTab(name) : "";
+    if (!wanted || location.hash === wanted) return;
+    try { history.pushState(null, "", wanted); }
+    catch (_) { try { location.hash = wanted.slice(1); } catch (_) {} }
+  }
+  /* Back, Forward and a typed or pasted fragment all arrive here. A fragment
+   * that is not a view leaves the current view alone. */
+  function followAddress() {
+    const name = nav ? nav.tabForHash(location.hash) : "";
+    const tab = name ? tabs.find(item => item.getAttribute("data-tab") === name) : null;
+    if (tab && !tab.classList.contains("active")) activate(tab);
+  }
   function activate(tab) {
     const target = tab.getAttribute("data-tab");
     tabs.forEach(function (item) {
@@ -56,10 +43,13 @@ function initTabs() {
     });
     document.body.dataset.view = target;
     document.dispatchEvent(new CustomEvent("keysense:tabchange", { detail: { name: target } }));
-    if (menuToggle) {
-      document.getElementById("mobileNavCurrent").textContent = tab.textContent;
-      document.getElementById("mobileNavCategory").textContent = target === "course" || target === "guide" ? "Learning" : "Tools";
-    }
+  }
+  /* A choice made in the menu switches the view and names it in the address
+   * bar. The first view at load, and a view reached with Back or Forward,
+   * only follows the address bar and never rewrites it. */
+  function choose(tab) {
+    activate(tab);
+    rememberView(tab.getAttribute("data-tab"));
   }
   tabs.forEach(function (tab, index) {
     const name = tab.getAttribute("data-tab");
@@ -67,22 +57,22 @@ function initTabs() {
     tab.setAttribute("aria-controls", "panel-" + name);
     const panel = document.querySelector('[data-content="' + name + '"]');
     if (panel) { panel.id = "panel-" + name; panel.setAttribute("aria-labelledby", tab.id); }
-    tab.addEventListener("click", function () {
-      activate(tab);
-      if (menuToggle && window.matchMedia("(max-width: 760px)").matches) {
-        setMenuOpen(false); menuToggle.focus();
-      }
-    });
+    tab.addEventListener("click", function () { choose(tab); });
     tab.addEventListener("keydown", function (event) {
       let next;
       if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % tabs.length;
       if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
       if (event.key === "Home") next = 0;
       if (event.key === "End") next = tabs.length - 1;
-      if (next !== undefined) { event.preventDefault(); activate(tabs[next]); tabs[next].focus(); }
+      if (next !== undefined) { event.preventDefault(); choose(tabs[next]); tabs[next].focus(); }
     });
   });
-  const initial = tabs.find(tab => tab.classList.contains("active")) || tabs[0];
+  window.addEventListener("hashchange", followAddress);
+  window.addEventListener("popstate", followAddress);
+  /* A link with a fragment opens its view at once. Without one the page opens
+   * its default view and the address bar is left as it is. */
+  const linked = nav ? nav.tabForHash(location.hash) : "";
+  const initial = tabs.find(tab => tab.getAttribute("data-tab") === linked) || tabs[0];
   if (initial) activate(initial);
 }
 

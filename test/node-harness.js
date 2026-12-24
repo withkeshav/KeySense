@@ -16,6 +16,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 /* Files the page loads, minus main.js and ui.js, which are the only two that
  * touch the DOM. Keep this in the same order as index.html. */
 const APP_FILES = [
+  "src/site-nav.js",
   "src/vendor/keysense-hashes.js",
   "src/bip39-wordlists.js",
   "src/constants.js",
@@ -36,6 +37,7 @@ const APP_FILES = [
   "src/course.js",
   "src/learn-recovery.js",
   "src/restore-lab.js",
+  "src/path-puzzle.js",
   "src/learn-live.js",
   "src/path-recovery.js",
   "src/tree-inspector.js"

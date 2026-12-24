@@ -2,7 +2,7 @@
 
 ## Warning: always unsafe for real money
 
-Brain wallets are always unsafe for real money. Attackers precompute hashes of billions of phrases: quotes, lyrics, passwords, Bible verses, Wikipedia sentences. Funds on brain wallets are routinely stolen within hours. Even a strong passphrase has far less entropy than 12 random BIP39 words. Use the Home tab for real wallets. This tab exists only to demonstrate cryptographic concepts. See `index.html`.
+Brain wallets are always unsafe for real money. Attackers precompute hashes of billions of phrases: quotes, lyrics, passwords, Bible verses, Wikipedia sentences. Funds on brain wallets are routinely stolen within hours. Even a strong passphrase has far less entropy than 12 random BIP39 words. Use the Wallet course and public examples to learn wallet practice. This Brain Wallet Lab exists only to demonstrate why chosen phrases fail. See `index.html`.
 
 ## Flow: SHA-256 to 24 words
 

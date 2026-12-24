@@ -28,7 +28,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
-const PAGES = ["index.html", "test/self-test.html"];
+const PAGES = ["index.html", "test/self-test.html", "wallet-lab.html", "transactions.html", "simulators.html"];
 /* Local references only: an optional ./ or ../ prefix, then src/, then a js or
  * css file, with an optional existing stamp. Remote URLs are not matched. */
 const REF = /(src|href)="((?:\.\.?\/)?src\/[^"?]+\.(?:js|css))(\?v=[0-9a-f]{1,16})?"/g;

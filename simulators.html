@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="author" content="Keshav Maheshwari - https://www.withkeshav.com">
+  <meta name="description" content="KeySense Protocol Lab: live local simulations of sweeps, replace-by-fee, atomic swaps and DEX swaps using dummy data.">
+  <title>KeySense - Protocol Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
+  <link rel="stylesheet" href="./src/styles.css?v=abc4e44e">
+  <link rel="stylesheet" href="./src/layout.css?v=8c5ee44f">
+  <link rel="stylesheet" href="./src/labs.css?v=04b03ea1">
+  <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
+  <script defer src="./src/site-nav.js?v=481a7728"></script>
+  <script defer src="./src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
+  <script defer src="./src/constants.js?v=7c6d1ce9"></script>
+  <script defer src="./src/html-escape.js?v=bf756224"></script>
+  <script defer src="./src/secure-random.js?v=7eb43414"></script>
+  <script defer src="./src/crypto-utils.js?v=f2ab2601"></script>
+  <script defer src="./src/labs-shell.js?v=66bfa3fa"></script>
+  <script defer src="./src/mock-chain-sim.js?v=545332d6"></script>
+  <script defer src="./src/atomic-swap-lab.js?v=2babdff4"></script>
+  <script defer src="./src/dex-swap-lab.js?v=fba43706"></script>
+  <script defer src="./src/tx-sim-lab.js?v=cf8fd817"></script>
+  <script defer src="./src/simulators-init.js?v=e7ca5ccf"></script>
+</head>
+<body class="lab-page" data-lab-page="simulators">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+  <div class="container">
+    <!-- Same sidebar as index.html. src/site-nav.js fills in the brand, the
+         theme switch and the shared menu. The list below is only the fallback
+         for a browser that does not run scripts. -->
+    <aside class="app-sidebar">
+      <nav class="app-nav" aria-label="KeySense">
+        <ul class="nav-fallback">
+          <li><a href="./index.html">KeySense home</a></li>
+          <li><a href="./wallet-lab.html">Wallet Lab</a></li>
+          <li><a href="./transactions.html">Transaction Lab</a></li>
+          <li><a href="./simulators.html">Protocol Lab</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="app-workspace">
+  <main class="tab-panels lab-shell" id="mainContent" tabindex="-1">
+    <div class="panel-heading lab-heading">
+      <div class="lab-heading-copy">
+        <p class="eyebrow">Labs</p>
+        <h1>Protocol Lab</h1>
+        <p>Live local simulations for transaction and security concepts. Every balance, address, pool and block here is dummy data. The rules are real enough to experiment with, and nothing touches a network or a real wallet.</p>
+      </div>
+      <p class="lab-heading-tools"><span class="lab-badge offline">Offline page</span></p>
+    </div>
+
+    <div class="warning-box" style="margin-bottom:20px;">
+      <p><strong>Simulation only.</strong> These are local teaching models with invented data. They do not create a wallet, sign a transaction, broadcast, trade, run a real atomic swap or execute a DEX swap. The rules are simplified for learning; real protocols have more edge cases.</p>
+    </div>
+
+    <div class="card" id="txSimCard">
+      <div class="card-title">Live simulator: sweep, send and replace-by-fee</div>
+      <div id="txSimHost"></div>
+    </div>
+
+    <div class="card" id="atomicSwapCard">
+      <div class="card-title">Live simulator: atomic swap with hashlock and timelock</div>
+      <div id="atomicSwapHost"></div>
+    </div>
+
+    <div class="card" id="dexSwapCard">
+      <div class="card-title">Live simulator: DEX swap, approvals and sandwich risk</div>
+      <div id="dexSwapHost"></div>
+    </div>
+
+    <div class="lab-footer">
+      <p>For learning with public or dummy examples only. KeySense does not hold funds, create wallets, check balances or operate a DEX or swap service. See <a href="./PRIVACY.md">Privacy</a>, <a href="./SECURITY.md">Security</a> and <a href="./DISCLAIMER.md">Disclaimer</a>.</p>
+    </div>
+  </main>
+    </div>
+  </div>
+</body>
+</html>

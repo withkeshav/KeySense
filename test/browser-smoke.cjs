@@ -516,6 +516,175 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
       fs.writeFileSync(path.join(process.env.SCREENSHOT_DIR,'learn-'+theme+'.png'),Buffer.from(shot.data,'base64'));
      }
     }
+    // Path Puzzle in Advanced practice.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href});
+    for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'`))break;await pause(50);}
+    await evaluate(`document.querySelector('[data-tab="experiments"]').click()`);
+    await pause(150);
+    const puzzle=await evaluate(`(()=>{const host=document.getElementById('pathPuzzleHost');const btn=[...host.querySelectorAll('button')].find(b=>b.textContent.includes('Generate'));btn.click();const rows=[...host.querySelectorAll('.kv-row')].map(r=>r.textContent);return {rows:rows,status:host.querySelector('.status').textContent};})()`);
+    assert(puzzle.rows.some(r=>r.includes("m/") && r.includes("'/" )),"Path Puzzle generates a derivation path");
+    assert(puzzle.rows.some(r=>r.includes('Salt') && /[0-9a-f]{64}/.test(r)),"Path Puzzle shows 64-hex salt");
+    assert(puzzle.rows.some(r=>r.includes('Commitment') && /[0-9a-f]{64}/.test(r)),"Path Puzzle shows 64-hex commitment");
+    assert.equal(await evaluate(`window.__cspViolations.length`),0,'Path Puzzle CSP clean');
+    console.log('PASS Path Puzzle offline card');
+
+    // Wallet Lab: offline address formats and local signing.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
+    for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'`))break;await pause(50);}
+    const wallet=await evaluate(`(()=>{document.getElementById('walletSampleBtn').click();document.getElementById('walletFormatBtn').click();const fmt=document.getElementById('walletFormatOut').textContent;document.getElementById('signSampleBtn').click();document.getElementById('signReviewBtn').click();const rev=document.getElementById('signReviewOut').textContent;const before=document.getElementById('signSignOut').value;document.getElementById('signSignBtn').click();return {fmt:fmt,rev:rev,before:before,raw:document.getElementById('signSignOut').value,status:document.getElementById('signStatus').textContent,csp:window.__cspViolations.slice()};})()`);
+    assert(wallet.fmt.includes('1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH') && wallet.fmt.includes('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'),'Wallet Lab derives key 1 formats');
+    assert(wallet.rev.includes('Fee5000 sats') && wallet.before==='','Wallet Lab review shows fee and waits for sign');
+    assert(wallet.raw.startsWith('010000000001') && wallet.raw.length>200,'Wallet Lab signs sample offline');
+    assert(wallet.status.includes('Nothing was sent'),'Wallet Lab states no network send');
+    assert.deepEqual(wallet.csp,[],'Wallet Lab CSP clean');
+    console.log('PASS Wallet Lab formats and offline signing');
+
+    // Protocol Lab: three live simulations render and interact locally.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'simulators.html')).href});
+    for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete' && document.getElementById('txSimHost').children.length>0 && document.getElementById('atomicSwapHost').children.length>0 && document.getElementById('dexSwapHost').children.length>0`))break;await pause(50);}
+    const sim=await evaluate(`(()=>{const tx=document.getElementById('txSimHost');const btns=[...tx.querySelectorAll('button')];const broadcast=btns.find(b=>b.textContent.includes('Broadcast'));broadcast.click();const mine=btns.find(b=>b.textContent.includes('Mine mock block'));mine.click();const atomic=document.getElementById('atomicSwapHost');const dex=document.getElementById('dexSwapHost');return {tx:tx.textContent,atomic:atomic.textContent,dex:dex.textContent,csp:window.__cspViolations.slice(),errors:window.__errs||[]};})()`);
+    assert(sim.tx.includes('SIMTX') && /Mempool|mempool/.test(sim.tx),'Sweep/RBF simulator runs');
+    assert(sim.atomic.includes('SIM-BTC') && sim.atomic.includes('SIM-ALT'),'Atomic swap simulator renders');
+    assert(sim.dex.includes('SIM-A') && sim.dex.includes('SIM-B'),'DEX simulator renders');
+    assert.deepEqual(sim.csp,[],'Protocol Lab CSP clean');
+    console.log('PASS Protocol Lab local simulators');
+
+    // Transaction Lab: Bitcoin request flow with mocked fetch, raw decoders and chain check.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'transactions.html')).href});
+    for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'`))break;await pause(50);}
+    const txLab=await evaluate(`(async()=>{
+      const out={};
+      const calls=[];const realFetch=window.fetch;
+      window.fetch=async function(url,opts){
+        calls.push(String(url));
+        if(String(url).includes('/address/') && String(url).includes('/utxo')) return new Response(JSON.stringify([{txid:'aa'.repeat(32),vout:0,value:100000,status:{confirmed:true}}]),{status:200,headers:{'Content-Type':'application/json'}});
+        if(String(url).includes('/fees/recommended')) return new Response(JSON.stringify({fastestFee:8,halfHourFee:6}),{status:200,headers:{'Content-Type':'application/json'}});
+        return realFetch(url,opts);
+      };
+      document.getElementById('txBtcNetwork').value='testnet';
+      document.getElementById('txBtcNetwork').dispatchEvent(new Event('change',{bubbles:true}));
+      document.getElementById('txBtcFrom').value='tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx';
+      document.getElementById('txBtcFetchBtn').click();
+      for(let i=0;i<60;i++){if(document.getElementById('txBtcUtxoList').textContent.includes('100000'))break;await new Promise(r=>setTimeout(r,20));}
+      out.fetchStatus=document.getElementById('txBtcFetchStatus').textContent;
+      out.utxo=document.getElementById('txBtcUtxoList').textContent;
+      out.calls=calls.length;
+      document.getElementById('txBtcMode').value='sweep';
+      document.getElementById('txBtcDest').value='tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx';
+      document.getElementById('txBtcBuildBtn').click();
+      out.request=document.getElementById('txBtcRequestOut').value;
+      out.composeStatus=document.getElementById('txBtcComposeStatus').textContent;
+      // EVM decode and chain match.
+      const w=new ethers.Wallet('0x'+'11'.repeat(32));
+      const raw=await w.signTransaction({type:2,chainId:11155111,nonce:1,to:'0x9858EfFD232B4033E47d90003D41EC34EcaEda94',value:ethers.utils.parseEther('0.001'),gasLimit:21000,maxFeePerGas:ethers.utils.parseUnits('20','gwei'),maxPriorityFeePerGas:ethers.utils.parseUnits('1','gwei')});
+      document.getElementById('txEvmNetwork').value='sepolia';
+      document.getElementById('txEvmRawInput').value=raw;
+      document.getElementById('txEvmReviewBtn').click();
+      out.evmStatus=document.getElementById('txEvmReviewStatus').textContent;
+      out.evmOut=document.getElementById('txEvmReviewOut').textContent;
+      out.evmDisabledBefore=document.getElementById('txEvmBroadcastBtn').disabled;
+      document.getElementById('txEvmConfirm').click();
+      out.evmDisabledAfter=document.getElementById('txEvmBroadcastBtn').disabled;
+      // Bitcoin raw decode with a locally signed test transaction.
+      const req={network:'mainnet',inputs:[{txid:'11'.repeat(32),vout:0,value:100000,address:'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',type:'p2wpkh'}],outputs:[{address:'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu',value:90000}]};
+      const signed=btcSignTransaction(req,'0x'+'00'.repeat(31)+'01',{compressed:true});
+      out.btcTxid=signed.txid;
+      document.getElementById('txBtcBroadcastNetwork').value='mainnet';
+      document.getElementById('txBtcRawInput').value=signed.rawTx;
+      document.getElementById('txBtcReviewBtn').click();
+      out.btcStatus=document.getElementById('txBtcReviewStatus').textContent;out.btcOut=document.getElementById('txBtcReviewOut').textContent;
+      return out;
+    })()`);
+    assert(txLab.calls===2 && /Loaded 1 UTXO/.test(txLab.fetchStatus),'Transaction Lab mocked UTXO and fee fetch');
+    assert(txLab.request.includes('"network": "testnet"') && txLab.request.includes('tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx'),'Transaction Lab builds testnet sweep request');
+    assert(txLab.composeStatus.includes('Signing request built'),'Transaction Lab compose status');
+    assert(txLab.evmStatus.includes('chain ID matched') && txLab.evmOut.includes('Ethereum Sepolia') && txLab.evmOut.includes('chain 11155111'),'EVM decode and chain ID check');
+    assert.equal(txLab.evmDisabledBefore,true,'EVM broadcast disabled before confirmation');
+    assert.equal(txLab.evmDisabledAfter,false,'EVM broadcast enabled after confirmation');
+    assert(txLab.btcStatus.includes('Decoded locally') && txLab.btcOut.includes(txLab.btcTxid),'Bitcoin raw decode');
+    assert.equal(await evaluate(`window.__cspViolations.length`),0,'Transaction Lab CSP clean');
+    console.log('PASS Transaction Lab compose, EVM review and Bitcoin broadcast review');
+
+    // Unified menu across the main page and all three lab pages.
+    const expectedGroups=['Tools','Learning','Labs'];
+    const expectedItems=['Home','Key paths','Advanced practice','Wallet course','Blockchain guide','Vanity Lab','Brain Wallet Lab','Wallet Lab','Transaction Lab','Protocol Lab'];
+    async function navSnapshot(url){
+      await send('Page.navigate',{url});
+      for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
+      return await evaluate(`(()=>{const nav=document.querySelector('nav.app-nav');const items=[...nav.querySelectorAll('.nav-item')];return {groups:[...nav.querySelectorAll('.nav-section-label')].map(x=>x.textContent.trim()),items:items.map(x=>x.textContent.trim()),active:items.filter(x=>x.getAttribute('aria-current')==='page'||x.classList.contains('active')).map(x=>x.textContent.trim()),csp:window.__cspViolations.slice()};})()`);
+    }
+    for(const [name,active,url] of [
+      ['index.html','Home',pathToFileURL(path.join(root,'index.html')).href],
+      ['wallet-lab.html','Wallet Lab',pathToFileURL(path.join(root,'wallet-lab.html')).href],
+      ['transactions.html','Transaction Lab',pathToFileURL(path.join(root,'transactions.html')).href],
+      ['simulators.html','Protocol Lab',pathToFileURL(path.join(root,'simulators.html')).href]
+    ]){
+      const snap=await navSnapshot(url);
+      assert.deepEqual(snap.groups,expectedGroups,name+' unified menu groups');
+      assert.deepEqual(snap.items,expectedItems,name+' unified menu items');
+      assert.deepEqual(snap.active,[active],name+' active menu item');
+      assert.deepEqual(snap.csp,[],name+' menu CSP clean');
+    }
+    console.log('PASS unified menu on main page and all three lab pages');
+
+    // A lab page link opens an in-page tab, and tab clicks keep the hash in step.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('a.nav-item[data-nav="vanity"]')`))break;await pause(50);}
+    await evaluate(`document.querySelector('a.nav-item[data-nav="vanity"]').click()`);
+    for(let i=0;i<120;i++){if(await evaluate(`location.hash==='#vanity' && document.body.dataset.view==='vanity' && document.querySelector('.tab[data-tab="vanity"]').classList.contains('active')`))break;await pause(50);}
+    const deepLink=await evaluate(`(()=>{const nav=document.querySelector('nav.app-nav');return {hash:location.hash,view:document.body.dataset.view,panel:document.getElementById('panel-vanity').classList.contains('active'),active:[...nav.querySelectorAll('.nav-item')].filter(x=>x.getAttribute('aria-current')==='page'||x.classList.contains('active')).map(x=>x.textContent.trim()),csp:window.__cspViolations.slice()};})()`);
+    assert.equal(deepLink.hash,'#vanity','lab page link opens Vanity Lab hash');
+    assert.equal(deepLink.view,'vanity','lab page link opens Vanity Lab view');
+    assert.equal(deepLink.panel,true,'Vanity Lab panel visible');
+    assert.deepEqual(deepLink.active,['Vanity Lab'],'Vanity Lab menu item current after deep link');
+    assert.deepEqual(deepLink.csp,[],'deep link CSP clean');
+    await evaluate(`document.querySelector('.tab[data-nav="brain"]').click()`);
+    await pause(100);
+    const brainHash=await evaluate(`({hash:location.hash,view:document.body.dataset.view,active:[...document.querySelectorAll('nav.app-nav .nav-item')].filter(x=>x.getAttribute('aria-current')==='page'||x.classList.contains('active')).map(x=>x.textContent.trim())})`);
+    assert.equal(brainHash.hash,'#brain','Brain Wallet Lab updates hash');
+    assert.equal(brainHash.view,'brain','Brain Wallet Lab view opens');
+    assert.deepEqual(brainHash.active,['Brain Wallet Lab'],'Brain Wallet Lab menu item current');
+    console.log('PASS unified menu deep links and active states');
+
+    // Mobile menu and shared theme on a lab page.
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.getElementById('mobileNavToggle')`))break;await pause(50);}
+    const mobile=await evaluate(`(()=>{
+      const toggle=document.getElementById('mobileNavToggle');
+      const menu=document.getElementById('sectionNavigation');
+      const nav=document.querySelector('nav.app-nav');
+      const before=getComputedStyle(menu).display;
+      toggle.click();
+      const opened={expanded:toggle.getAttribute('aria-expanded'),display:getComputedStyle(menu).display,open:menu.getAttribute('data-open')};
+      nav.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+      const closed={expanded:toggle.getAttribute('aria-expanded'),display:getComputedStyle(menu).display};
+      const current=document.getElementById('mobileNavCurrent').textContent;
+      const category=document.getElementById('mobileNavCategory').textContent;
+      const themeBefore=document.documentElement.getAttribute('data-theme');
+      document.getElementById('themeToggle').click();
+      const themeAfter=document.documentElement.getAttribute('data-theme');
+      const stored=localStorage.getItem('hd-tool-theme');
+      document.getElementById('themeToggle').click();
+      return {before,opened,closed,current,category,toggleDisplay:getComputedStyle(toggle).display,themeBefore,themeAfter,stored,restored:document.documentElement.getAttribute('data-theme')===themeBefore,fit:document.documentElement.scrollWidth<=innerWidth+1,csp:window.__cspViolations.slice()};
+    })()`);
+    assert.equal(mobile.before,'none','lab mobile menu starts closed');
+    assert.equal(mobile.opened.expanded,'true','lab mobile menu opens');
+    assert.notEqual(mobile.opened.display,'none','lab mobile menu visible when open');
+    assert.equal(mobile.opened.open,'true','lab mobile menu data-open');
+    assert.equal(mobile.closed.expanded,'false','lab mobile Escape closes menu');
+    assert.equal(mobile.closed.display,'none','lab mobile menu hidden after Escape');
+    assert.equal(mobile.toggleDisplay,'flex','lab mobile menu toggle visible');
+    assert.equal(mobile.current,'Wallet Lab','lab mobile current label');
+    assert.equal(mobile.category,'Labs','lab mobile current group');
+    assert.notEqual(mobile.themeAfter,mobile.themeBefore,'lab theme toggle changes theme');
+    assert.equal(mobile.stored,mobile.themeAfter,'lab theme toggle stores preference');
+    assert.equal(mobile.restored,true,'lab theme toggle restores');
+    assert.equal(mobile.fit,true,'lab page fits mobile width');
+    assert.deepEqual(mobile.csp,[],'lab mobile menu CSP clean');
+    await send('Emulation.clearDeviceMetricsOverride');
+    console.log('PASS lab mobile menu, current label and shared theme');
+
     const selfTest=pathToFileURL(path.join(root,'test/self-test.html')).href;
     await send('Page.navigate',{url:selfTest});
     let summary='';

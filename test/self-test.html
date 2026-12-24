@@ -10,10 +10,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="../src/styles.css?v=abc4e44e">
-  <link rel="stylesheet" href="../src/layout.css?v=fb1604fd">
+  <link rel="stylesheet" href="../src/layout.css?v=8c5ee44f">
   <!-- Same load order as index.html. main.js, ui.js and paper-wallet.js are the
-       only files that touch the DOM at load, so they are the only ones left out.
+       only files left out. site-nav.js is included; it only renders when a page
+       has a navigation element and does nothing on this test page.
        node-harness.js enforces that this list does not drift. -->
+  <script defer src="../src/site-nav.js?v=481a7728"></script>
   <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
   <script defer src="../src/vendor/qrcode-1.5.1.min.js?v=95a7172c"></script>
   <script defer src="../src/vendor/tweetnacl-1.0.3-nacl-fast.min.js?v=3ec535c0"></script>
@@ -38,6 +40,7 @@
   <script defer src="../src/course.js?v=3930547f"></script>
   <script defer src="../src/learn-recovery.js?v=ba31dcb1"></script>
   <script defer src="../src/restore-lab.js?v=79f3a52d"></script>
+  <script defer src="../src/path-puzzle.js?v=38fec740"></script>
   <script defer src="../src/learn-live.js?v=1b20374a"></script>
   <script defer src="../src/path-recovery.js?v=1a39e00a"></script>
   <script defer src="../src/tree-inspector.js?v=c21741ca"></script>

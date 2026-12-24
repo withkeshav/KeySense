@@ -1,12 +1,12 @@
 {
   "name": "keysense",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Crypto key math is confusing, but we make it simple and understandable.",
   "scripts": {
     "dev": "python3 tools/devserver.py",
     "start": "python3 tools/devserver.py",
-    "test": "node test/node-harness.js",
+    "test": "node test/node-harness.js && node test/lab-sim.test.cjs && node test/tx-labs.test.cjs && node test/nav.test.cjs",
     "test:readability": "node tools/learn-readability.js",
     "test:viz": "node tools/viz-contrast.js",
     "stamp": "node tools/stamp-assets.js",

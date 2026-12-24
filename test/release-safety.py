@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -46,19 +47,39 @@ with tempfile.TemporaryDirectory(prefix='keysense-release-') as temp:
     assert 'cloudflareinsights' not in default_html
     assert 'stats.withkeshav.com' not in default_html
     assert 'InsightFlare' not in default_html
+    # New lab pages: offline pages stay connect-src none; the network page
+    # allows only the explicit RPC and fee hosts, with no remote scripts.
+    for name in ['wallet-lab.html', 'simulators.html']:
+        lab_html = (output / name).read_text()
+        assert "default-src 'none';" in lab_html, name
+        assert "script-src 'self';" in lab_html, name
+        assert "connect-src 'none';" in lab_html, name
+    tx_html = (output / 'transactions.html').read_text()
+    assert "default-src 'none';" in tx_html
+    assert "script-src 'self';" in tx_html
+    assert 'connect-src https://mempool.space https://blockstream.info' in tx_html
+    for forbidden in ['stats.withkeshav.com', 'InsightFlare', 'unsafe-eval']:
+        assert forbidden not in tx_html, forbidden
+    for name in ['wallet-lab.html', 'transactions.html', 'simulators.html']:
+        page_html = (output / name).read_text()
+        for groups in re.findall(r'<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))', page_html, re.I):
+            src = next(g for g in groups if g)
+            assert src.startswith('./src/'), (name, src)
+        assert not re.search(r'(?:src|href)="https?://', page_html), name
     # Hosted mode adds only the Cloudflare Web Analytics CSP origins. No local
     # analytics settings file and no injected script or notice exist any more.
     hosted = temp / 'hosted'
     result = run('node', str(source / 'tools/package-site.js'), str(hosted), '--hosted')
     assert result.returncode == 0, result.stderr
     assert sorted(str(p.relative_to(hosted)) for p in hosted.rglob('*') if p.is_file()) == sorted(FILES)
+    for name in ['wallet-lab.html', 'transactions.html', 'simulators.html']:
+        assert (hosted / name).read_text() == (output / name).read_text(), name + ' must not get hosted analytics CSP'
     hosted_html = (hosted / 'index.html').read_text()
     assert "script-src 'self' https://static.cloudflareinsights.com;" in hosted_html
     assert "connect-src 'self' https://cloudflareinsights.com;" in hosted_html
     assert 'id="analyticsNotice"' not in hosted_html
     for forbidden in ['stats.withkeshav.com', 'InsightFlare', 'insightflare']:
         assert forbidden not in hosted_html
-    import re
     remote_scripts = re.findall(r'<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))', hosted_html, re.I)
     for groups in remote_scripts:
         src = next(g for g in groups if g)

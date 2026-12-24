@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://mempool.space https://blockstream.info https://ethereum-rpc.publicnode.com https://ethereum-sepolia-rpc.publicnode.com https://api.mainnet-beta.solana.com https://api.devnet.solana.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="author" content="Keshav Maheshwari - https://www.withkeshav.com">
+  <meta name="description" content="KeySense Transaction Lab: compose Bitcoin signing requests, review signed transactions and broadcast only when you choose.">
+  <title>KeySense - Transaction Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
+  <link rel="stylesheet" href="./src/styles.css?v=abc4e44e">
+  <link rel="stylesheet" href="./src/layout.css?v=8c5ee44f">
+  <link rel="stylesheet" href="./src/labs.css?v=04b03ea1">
+  <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
+  <script defer src="./src/site-nav.js?v=481a7728"></script>
+  <script defer src="./src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
+  <script defer src="./src/constants.js?v=7c6d1ce9"></script>
+  <script defer src="./src/html-escape.js?v=bf756224"></script>
+  <script defer src="./src/secure-random.js?v=7eb43414"></script>
+  <script defer src="./src/crypto-utils.js?v=f2ab2601"></script>
+  <script defer src="./src/address-decoder.js?v=f4321f20"></script>
+  <script defer src="./src/btc-tx.js?v=3302d1b2"></script>
+  <script defer src="./src/labs-shell.js?v=66bfa3fa"></script>
+  <script defer src="./src/tx-lab.js?v=7f24416c"></script>
+</head>
+<body class="lab-page" data-lab-page="transactions">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+  <div class="container">
+    <!-- Same sidebar as index.html. src/site-nav.js fills in the brand, the
+         theme switch and the shared menu. The list below is only the fallback
+         for a browser that does not run scripts. -->
+    <aside class="app-sidebar">
+      <nav class="app-nav" aria-label="KeySense">
+        <ul class="nav-fallback">
+          <li><a href="./index.html">KeySense home</a></li>
+          <li><a href="./wallet-lab.html">Wallet Lab</a></li>
+          <li><a href="./transactions.html">Transaction Lab</a></li>
+          <li><a href="./simulators.html">Protocol Lab</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="app-workspace">
+  <main class="tab-panels lab-shell" id="mainContent" tabindex="-1">
+    <div class="panel-heading lab-heading">
+      <div class="lab-heading-copy">
+        <p class="eyebrow">Labs</p>
+        <h1>Transaction Lab</h1>
+        <p>Compose a Bitcoin signing request from public UTXO data, review signed transactions, and broadcast only when you choose. No private key or seed phrase belongs on this page. Signing happens in the offline Wallet Lab.</p>
+      </div>
+      <p class="lab-heading-tools"><span class="lab-badge online">Network on action</span></p>
+    </div>
+
+    <div class="warning-box" style="margin-bottom:20px;">
+      <p><strong>Network and privacy notice:</strong> This page is separate from the offline KeySense pages. It contacts the selected public API only after you click a button. Addresses and signed transactions can reveal your address, IP address and transaction details to those providers. Use testnet or public examples first. Never type a private key or seed phrase here. Broadcasting is irreversible once a transaction is mined.</p>
+    </div>
+
+    <div class="card" id="btcCompose">
+      <div class="card-title">Compose a Bitcoin signing request</div>
+      <p class="hint">Enter a public address you control (or the public example address), fetch its UTXOs from mempool.space, set the payment details, and produce a signing request. The request contains public data only and is signed in the offline Wallet Lab.</p>
+      <div class="row">
+        <div>
+          <label for="txBtcNetwork">Network</label>
+          <select id="txBtcNetwork">
+            <option value="testnet">Bitcoin testnet (practice first)</option>
+            <option value="signet">Bitcoin signet</option>
+            <option value="mainnet">Bitcoin mainnet</option>
+          </select>
+        </div>
+        <div>
+          <label for="txBtcFrom">From address (public)</label>
+          <input id="txBtcFrom" type="text" autocomplete="off" spellcheck="false" placeholder="bc1q... or tb1q...">
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="txBtcFetchBtn" class="btn-secondary">Fetch UTXOs and fee</button>
+        <button type="button" id="txBtcExampleBtn" class="btn-secondary">Load public example</button>
+      </div>
+      <p id="txBtcFetchStatus" class="status" role="status"></p>
+      <div id="txBtcUtxoList"></div>
+      <div class="row tight" style="margin-top:12px;">
+        <div>
+          <label for="txBtcMode">Payment type</label>
+          <select id="txBtcMode">
+            <option value="sweep">Sweep all selected UTXOs</option>
+            <option value="send">Send a specific amount</option>
+          </select>
+        </div>
+        <div>
+          <label for="txBtcAmount">Amount to send (satoshis)</label>
+          <input id="txBtcAmount" type="number" min="1" step="1" value="0" inputmode="numeric">
+        </div>
+        <div>
+          <label for="txBtcFeeRate">Fee rate (sat/vB)</label>
+          <input id="txBtcFeeRate" type="number" min="1" step="0.1" value="5" inputmode="decimal">
+        </div>
+      </div>
+      <label for="txBtcDest">Destination address</label>
+      <input id="txBtcDest" type="text" autocomplete="off" spellcheck="false" placeholder="Destination Bitcoin address">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:10px;"><input id="txBtcRbf" type="checkbox" checked> Signal replaceability (RBF, sequence 0xfffffffd)</label>
+      <p class="hint" id="txBtcFeeNote"></p>
+      <div class="actions">
+        <button type="button" id="txBtcBuildBtn" class="btn-primary">Build signing request</button>
+        <button type="button" id="txBtcCopyRequestBtn" class="btn-secondary" disabled>Copy request JSON</button>
+      </div>
+      <p id="txBtcComposeStatus" class="status" role="status"></p>
+      <div id="txBtcComposeOut"></div>
+      <label for="txBtcRequestOut" style="margin-top:10px;">Signing request (public data only)</label>
+      <textarea id="txBtcRequestOut" rows="10" readonly autocomplete="off" spellcheck="false" placeholder="The JSON request appears after you build it."></textarea>
+      <p class="hint">Open Wallet Lab, paste this request into the Offline Signer, review it, sign with the matching key, then copy the signed raw transaction back into the Broadcast section below.</p>
+    </div>
+
+    <div class="card" id="btcBroadcast">
+      <div class="card-title">Review and broadcast a signed Bitcoin transaction</div>
+      <p class="hint">Paste a signed raw transaction. This page decodes it for review. A fee cannot be proven from the raw transaction alone because the previous outputs are not included. Check the details in your wallet as well before broadcasting.</p>
+      <label for="txBtcBroadcastNetwork">Network the signed transaction belongs to</label>
+      <select id="txBtcBroadcastNetwork">
+        <option value="testnet">Bitcoin testnet</option>
+        <option value="signet">Bitcoin signet</option>
+        <option value="mainnet">Bitcoin mainnet</option>
+      </select>
+      <label for="txBtcRawInput">Signed raw transaction (hex)</label>
+      <textarea id="txBtcRawInput" rows="4" autocomplete="off" spellcheck="false" placeholder="020000000001..."></textarea>
+      <div class="actions">
+        <button type="button" id="txBtcReviewBtn" class="btn-secondary">Decode and review</button>
+        <button type="button" id="txBtcCopyRawBtn" class="btn-secondary" disabled>Copy raw transaction</button>
+      </div>
+      <p id="txBtcReviewStatus" class="status" role="status"></p>
+      <div id="txBtcReviewOut"></div>
+      <div id="txBtcPushLinks" class="actions"></div>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-weight:500;"><input id="txBtcConfirm" type="checkbox" style="margin-top:3px;"> I reviewed the destination, amounts, network and fee risk. I understand a broadcast transaction cannot be recalled.</label>
+      <div class="actions">
+        <button type="button" id="txBtcBroadcastBtn" class="btn-primary" disabled>Broadcast via mempool.space</button>
+      </div>
+      <p id="txBtcBroadcastStatus" class="status" role="status"></p>
+      <div id="txBtcBroadcastOut"></div>
+    </div>
+
+    <div class="card" id="evmBroadcast">
+      <div class="card-title">Review and broadcast a signed EVM transaction</div>
+      <p class="hint">Ethereum and compatible networks use the same signed raw transaction format with a chain ID. Paste a signed raw transaction, decode its fields, check the chain ID, then broadcast only if it matches the selected network. Contract calldata is shown but not interpreted; check it in your wallet or with the contract documentation.</p>
+      <label for="txEvmNetwork">EVM network</label>
+      <select id="txEvmNetwork">
+        <option value="sepolia">Ethereum Sepolia testnet (chain 11155111)</option>
+        <option value="ethereum">Ethereum mainnet (chain 1)</option>
+      </select>
+      <label for="txEvmRawInput">Signed raw transaction (hex)</label>
+      <textarea id="txEvmRawInput" rows="4" autocomplete="off" spellcheck="false" placeholder="0x02... or 0xf8..."></textarea>
+      <div class="actions">
+        <button type="button" id="txEvmReviewBtn" class="btn-secondary">Decode and review</button>
+        <button type="button" id="txEvmCopyRawBtn" class="btn-secondary" disabled>Copy raw transaction</button>
+      </div>
+      <p id="txEvmReviewStatus" class="status" role="status"></p>
+      <div id="txEvmReviewOut"></div>
+      <div id="txEvmPushLinks" class="actions"></div>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-weight:500;"><input id="txEvmConfirm" type="checkbox" style="margin-top:3px;"> I reviewed the chain ID, destination, value, fee and calldata risk. I understand a broadcast transaction cannot be recalled.</label>
+      <div class="actions">
+        <button type="button" id="txEvmBroadcastBtn" class="btn-primary" disabled>Broadcast via public RPC</button>
+      </div>
+      <p id="txEvmBroadcastStatus" class="status" role="status"></p>
+      <div id="txEvmBroadcastOut"></div>
+    </div>
+
+    <div class="card" id="solBroadcast">
+      <div class="card-title">Review and broadcast a signed Solana transaction</div>
+      <p class="hint">Paste a signed Solana transaction in base64. This version checks the encoding and extracts the first signature; it does not decode program instructions. Review the transaction in your wallet before signing. Solana transactions expire with their recent blockhash, so broadcast promptly after signing.</p>
+      <label for="txSolNetwork">Solana network</label>
+      <select id="txSolNetwork">
+        <option value="devnet">Solana devnet</option>
+        <option value="mainnet">Solana mainnet-beta</option>
+      </select>
+      <label for="txSolRawInput">Signed transaction (base64)</label>
+      <textarea id="txSolRawInput" rows="4" autocomplete="off" spellcheck="false" placeholder="Base64 signed Solana transaction"></textarea>
+      <div class="actions">
+        <button type="button" id="txSolReviewBtn" class="btn-secondary">Validate and review</button>
+        <button type="button" id="txSolCopyRawBtn" class="btn-secondary" disabled>Copy transaction</button>
+      </div>
+      <p id="txSolReviewStatus" class="status" role="status"></p>
+      <div id="txSolReviewOut"></div>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-weight:500;"><input id="txSolConfirm" type="checkbox" style="margin-top:3px;"> I reviewed the transaction in my wallet. I understand a broadcast transaction cannot be recalled.</label>
+      <div class="actions">
+        <button type="button" id="txSolBroadcastBtn" class="btn-primary" disabled>Broadcast via Solana RPC</button>
+      </div>
+      <p id="txSolBroadcastStatus" class="status" role="status"></p>
+      <div id="txSolBroadcastOut"></div>
+    </div>
+
+    <div class="lab-footer">
+      <p>For learning and controlled testing. KeySense never creates wallets, stores private keys, signs on this page or checks balances. See <a href="./PRIVACY.md">Privacy</a>, <a href="./SECURITY.md">Security</a> and <a href="./DISCLAIMER.md">Disclaimer</a>.</p>
+    </div>
+  </main>
+    </div>
+  </div>
+</body>
+</html>
