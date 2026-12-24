@@ -1198,11 +1198,19 @@
       dexStyles(quoteTitle, { marginBottom: "8px" });
       quoteWrap.appendChild(quoteTitle);
 
-      var tiles = dexEl("div");
-      dexStyles(tiles, { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px" });
       var impactColor = q.priceImpactPct > state.config.slippagePct + DEX_EPSILON ? "var(--error)" : q.priceImpactPct > 5 ? "var(--warning)" : "var(--text)";
-      tiles.appendChild(quoteTile("Output (SIM-B)", dexFormatAmount(q.amountOut, 6)));
-      tiles.appendChild(quoteTile("Minimum received (slippage " + dexFormatAmount(state.config.slippagePct, 2) + "%)", dexFormatAmount(q.minReceived, 6) + " SIM-B"));
+      var primary = dexEl("div");
+      dexStyles(primary, { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "10px" });
+      primary.appendChild(quoteTile("You pay", dexFormatAmount(state.config.amountIn, 6) + " SIM-A"));
+      primary.appendChild(quoteTile("You get (quoted)", dexFormatAmount(q.amountOut, 6) + " SIM-B"));
+      primary.appendChild(quoteTile("Minimum received (slippage " + dexFormatAmount(state.config.slippagePct, 2) + "%)", dexFormatAmount(q.minReceived, 6) + " SIM-B"));
+      quoteWrap.appendChild(primary);
+
+      var maths = dexEl("details", "dex-maths");
+      var summary = dexEl("summary", null, "Show the maths");
+      maths.appendChild(summary);
+      var tiles = dexEl("div");
+      dexStyles(tiles, { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px", marginTop: "10px" });
       tiles.appendChild(quoteTile("Spot price", dexFormatAmount(q.spotPrice, 6) + " SIM-B per SIM-A"));
       tiles.appendChild(quoteTile("Execution price", dexFormatAmount(q.executionPrice, 6) + " SIM-B per SIM-A"));
       tiles.appendChild(quoteTile("Price impact (vs spot, fee included)", dexFormatAmount(q.priceImpactPct, 2) + "%", impactColor));
@@ -1210,11 +1218,11 @@
       tiles.appendChild(quoteTile("LP fee", dexFormatAmount(q.feePct, 2) + "% (" + dexFormatAmount(q.feeAmountIn, 6) + " SIM-A)"));
       tiles.appendChild(quoteTile("Pool price after this quote", dexFormatAmount(q.newSpotPrice, 6)));
       tiles.appendChild(quoteTile("Pool reserves after this quote", "A " + dexFormatAmount(q.newReserveIn, 4) + " / B " + dexFormatAmount(q.newReserveOut, 4)));
-      quoteWrap.appendChild(tiles);
-
+      maths.appendChild(tiles);
       var kLine = dexEl("p", "hint", "k before: " + dexFormatAmount(q.kBefore, 4) + ". k after: " + dexFormatAmount(q.kAfter, 4) + ". The product grows by the fee.");
       dexStyles(kLine, { fontSize: "12px" });
-      quoteWrap.appendChild(kLine);
+      maths.appendChild(kLine);
+      quoteWrap.appendChild(maths);
 
       var warnings = [];
       if (state.config.tokenTrust === "unverified") {

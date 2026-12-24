@@ -4,7 +4,7 @@ Summary of `SECURITY.md`. Read the full file for hashes and commands.
 
 ## No network
 
-The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The main page, Wallet Lab and Protocol Lab contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The shared menu is local and makes no network requests. The in-app **Offline use and trust checks** card repeats the offline, verification and randomness limits. The separate Transaction Lab contacts allowlisted public RPC and explorer hosts only after a button click, accepts no private key or seed phrase, and requires confirmation before broadcast. UTXO values and fee suggestions are provider data and are not independently verified. See `SECURITY.md`.
+The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The main page, Address and Signing Lab and Simulators contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The shared menu is local and makes no network requests. The in-app **Offline use and trust checks** card in About repeats the offline, verification and randomness limits. The separate Transaction Lab contacts allowlisted public RPC and explorer hosts only after a button click, accepts no private key or seed phrase, and requires confirmation before broadcast. UTXO values and fee suggestions are provider data and are not independently verified. See `SECURITY.md`.
 
 ## CSP connect-src none
 
@@ -23,7 +23,7 @@ Verify copies against upstream SHA-384 hashes with `bash tools/verify-vendor.sh`
 
 ## No storage of keys
 
-The app does not deliberately persist keys. Only the theme is kept in `localStorage`. Clear resets seed-dependent panels; Hide only masks the seed bar. Clipboard history, print jobs, PDFs and device memory can retain copies. See `PRIVACY.md`.
+The app does not deliberately persist keys. Only the theme preference and wallet course lesson IDs are kept in `localStorage`; no answer, score, seed or key is stored there. Clear resets seed-dependent panels; Hide only masks the seed bar. Clipboard history, print jobs, PDFs and device memory can retain copies. See `PRIVACY.md`.
 
 ## Canary
 

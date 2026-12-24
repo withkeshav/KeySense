@@ -801,6 +801,244 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     }
     console.log('PASS Phase 2 Start here, locked menu, shared shell, seed warning and diagnostic');
 
+    // Phase 3: reshaped tools, tabs, progress and recovery drills.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'#home'});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && document.body.dataset.view==='derive'`))break;await pause(50);}
+    const p3=await evaluate(`(async()=>{
+      const out={};
+      document.querySelector('[data-tab="derive"]').click();
+      out.pathClosed=document.getElementById('pathOptionsDetails').open===false;
+      out.presetGroups=[...document.querySelectorAll('.preset-group-title')].map(x=>x.textContent.trim());
+      out.evmNetworks=[...document.getElementById('evmNetwork').options].map(o=>o.textContent.trim());
+      out.evmButtons=document.querySelectorAll('.btn-preset[data-preset="eth"]').length;
+      out.evmOldButtons=document.querySelectorAll('.btn-preset[data-preset="polygon"],.btn-preset[data-preset="bsc"],.btn-preset[data-preset="avalanche"]').length;
+      const phrase='abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+      const mn=document.getElementById('mnemonic');mn.value=phrase;mn.dispatchEvent(new Event('input',{bubbles:true}));
+      document.querySelector('[data-preset="solana"]').click();
+      for(let i=0;i<160;i++){if(document.getElementById('success').style.display==='block'&&document.getElementById('loading').style.display==='none')break;await new Promise(r=>setTimeout(r,25));}
+      out.solAddress=document.getElementById('address').textContent.trim();
+      out.preview=document.getElementById('presetPreviewValue').textContent.trim();
+      out.solHex=document.getElementById('solanaSecret64').textContent.trim();
+      out.solBase58=document.getElementById('solanaSecretBase58').textContent.trim();
+      out.solBase58Expected=base58Encode(ethers.utils.arrayify(out.solHex));
+      out.solWrap=getComputedStyle(document.getElementById('solanaExtraWrap')).display;
+      document.getElementById('comparePathsBtn').click();
+      for(let i=0;i<120;i++){if(document.getElementById('cmpAddrSolLedger').textContent!=='—')break;await new Promise(r=>setTimeout(r,25));}
+      out.compare={mm0:document.getElementById('cmpAddrMm0').textContent.trim(),mm1:document.getElementById('cmpAddrMm1').textContent.trim(),ll0:document.getElementById('cmpAddrLl0').textContent.trim(),ll1:document.getElementById('cmpAddrLl1').textContent.trim(),phantom:document.getElementById('cmpAddrSolPhantom').textContent.trim(),ledger:document.getElementById('cmpAddrSolLedger').textContent.trim()};
+      const root=ethers.utils.HDNode.fromMnemonic(phrase);
+      out.expectMm0=new ethers.Wallet(root.derivePath("m/44'/60'/0'/0/0").privateKey).address;
+      out.expectMm1=new ethers.Wallet(root.derivePath("m/44'/60'/0'/0/1").privateKey).address;
+      out.expectLl1=new ethers.Wallet(root.derivePath("m/44'/60'/1'/0/0").privateKey).address;
+      out.expectLedgerSol=(await formatAddress(phrase,"m/44'/501'/0'",44,501,'','',null)).address;
+      document.querySelector('[data-tab="vanity"]').click();
+      out.vanityTitle=document.querySelector('[data-content="vanity"] .card-title').textContent.replace(/\\s+/g,' ').trim();
+      out.diffRows=document.querySelectorAll('.difficulty-chart .difficulty-row').length;
+      const vp=document.getElementById('vanityPattern');vp.value='0xa';vp.dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('vanityStart').click();
+      for(let i=0;i<160;i++){if(document.getElementById('vanityResult').style.display==='block'||document.getElementById('vanityError').textContent)break;await new Promise(r=>setTimeout(r,30));}
+      out.vanityKeyHiddenBefore=document.getElementById('vanityPrivateKeyWrap').style.display==='none' && document.getElementById('vanityPrivateKey').textContent==='—';
+      out.revealBtnBefore=document.getElementById('vanityRevealBtn').textContent;
+      document.getElementById('vanityRevealBtn').click();
+      out.revealBtnShown=document.getElementById('vanityRevealBtn').textContent;
+      out.vanityKeyShown=document.getElementById('vanityPrivateKeyWrap').style.display!=='none' && /^0x[0-9a-f]{64}$/i.test(document.getElementById('vanityPrivateKey').textContent);
+      document.getElementById('vanityRevealBtn').click();
+      out.vanityKeyHiddenAfter=document.getElementById('vanityPrivateKeyWrap').style.display==='none';
+      document.querySelector('[data-tab="brain"]').click();
+      out.brainClosed=document.getElementById('brainMoreOptions').open===false;
+      out.brainSamples=document.querySelectorAll('[data-brain-sample]').length;
+      document.querySelector('[data-brain-sample]').click();
+      out.brainSampleValue=document.getElementById('brainPass').value;
+      out.brainComputeVisible=document.getElementById('brainCompute').offsetParent!==null;
+      return out;
+    })()`);
+    assert.equal(p3.pathClosed,true,'Step 3 path options are closed by default');
+    assert.deepEqual(p3.presetGroups,['Bitcoin','EVM','Solana','Others'],'preset groups follow the review order');
+    assert.deepEqual(p3.evmNetworks,['Ethereum','Polygon','BSC','Avalanche C-Chain','Arbitrum','Optimism'],'EVM network list is inside one EVM group');
+    assert.equal(p3.evmButtons,1,'one EVM preset button');assert.equal(p3.evmOldButtons,0,'old duplicate EVM preset buttons removed');
+    assert.equal(p3.preview,p3.solAddress,'derived address appears beside the selected preset');
+    assert.equal(p3.solWrap,'block','Solana secret panel shows');
+    assert(p3.solBase58.length>60 && p3.solBase58===p3.solBase58Expected,'Solana secret key is shown in Base58');
+    assert.equal(p3.compare.mm0,p3.expectMm0);assert.equal(p3.compare.ll0,p3.compare.mm0,'MetaMask and Ledger Live match for account 0');
+    assert.equal(p3.compare.mm1,p3.expectMm1);assert.equal(p3.compare.ll1,p3.expectLl1);assert.notEqual(p3.compare.mm1,p3.compare.ll1,'MetaMask and Ledger Live account 1 paths differ');
+    assert.equal(p3.compare.phantom,p3.solAddress,'Phantom/Solflare comparison matches the Solana preset');
+    assert.equal(p3.compare.ledger,p3.expectLedgerSol,"Ledger Solana comparison derives m/44/501/0");
+    assert.equal(p3.vanityTitle,'Vanity address search EVM · fully offline');
+    assert.equal(p3.diffRows,4,'difficulty chart shows each extra character step');
+    assert.equal(p3.vanityKeyHiddenBefore,true,'vanity private key hidden until revealed');
+    assert.equal(p3.revealBtnBefore,'Reveal private key');assert.equal(p3.revealBtnShown,'Hide private key');assert.equal(p3.vanityKeyShown,true);assert.equal(p3.vanityKeyHiddenAfter,true,'vanity private key hides again');
+    assert.equal(p3.brainClosed,true,'Brain Wallet more options closed by default');
+    assert.equal(p3.brainSamples,3,'Brain Wallet offers three sample phrases');
+    assert.equal(p3.brainSampleValue,'correct horse battery staple','Brain Wallet sample fills the phrase box');
+    assert.equal(p3.brainComputeVisible,true,'Brain Wallet action button is visible first');
+
+    // Learn tabs, recovery tabs and drills on the main page.
+    const learnP3=await evaluate(`(()=>{
+      const out={};
+      document.querySelector('[data-tab="learn"]').click();
+      out.learnTabs=[...document.querySelectorAll('.learn-tab[data-learn-section]')].map(x=>x.textContent.trim());
+      out.walkVisible=!document.getElementById('learnWalkthroughCard').hidden;
+      out.checksHidden=document.getElementById('recoveryDetective').hidden;
+      out.visibleSteps=[...document.querySelectorAll('.learn-content')].filter(c=>c.style.display!=='none').length;
+      out.backNext=!!document.getElementById('learnPrev')&&!!document.getElementById('learnNext');
+      document.querySelector('.learn-tab[data-learn-section="checks"]').click();
+      out.checksShown=!document.getElementById('verifyCard').hidden&&!document.getElementById('recoveryDetective').hidden&&document.getElementById('learnWalkthroughCard').hidden;
+      document.querySelector('.learn-tab[data-learn-section="reference"]').click();
+      out.referenceShown=!document.querySelector('[data-learn-group="reference"]').hidden;
+      document.querySelector('.learn-tab[data-learn-section="tools"]').click();
+      out.toolsShown=!document.getElementById('wordlistExplorerHost').closest('.card').hidden&&!document.getElementById('treeBuildBtn').closest('.card').hidden;
+      document.querySelector('.learn-tab[data-learn-section="walkthrough"]').click();
+      out.walkBack=!document.getElementById('learnWalkthroughCard').hidden;
+      // Guide order
+      document.querySelector('[data-tab="guide"]').click();
+      const cards=[...document.querySelectorAll('[data-content="guide"] .card')];
+      out.guideTableFirst=cards.findIndex(c=>c.querySelector('.guide-table'))<cards.findIndex(c=>c.id==='addressDecoder');
+      // Recovery tabs and drills
+      document.querySelector('[data-tab="experiments"]').click();
+      out.recoveryTabs=[...document.querySelectorAll('[data-recovery-section]')].map(x=>x.textContent.trim());
+      out.missingShown=!document.querySelector('[data-recovery-panel="missing"]').hidden&&document.querySelector('[data-recovery-panel="empty"]').hidden;
+      document.querySelector('[data-recovery-section="empty"]').click();
+      out.emptyShown=!document.getElementById('restoreGuide').hidden&&!document.getElementById('recoveryDrills').hidden&&document.querySelector('[data-recovery-panel="missing"]').hidden;
+      document.querySelector('[data-recovery-section="puzzle"]').click();
+      out.puzzleShown=!document.getElementById('pathPuzzleCard').hidden;
+      document.querySelector('[data-recovery-section="empty"]').click();
+      const beforeStorage=JSON.stringify(Object.entries(localStorage));
+      document.getElementById('drillSetup1').value='a';document.getElementById('drillSetup2').value='b';document.getElementById('drillRecovery1').value='b';document.getElementById('drillRecovery2').value='a';
+      document.getElementById('recoveryDrillForm').querySelector('button[type=submit]').click();
+      out.drill=document.getElementById('recoveryDrillOut').textContent;
+      out.drillNoStore=beforeStorage===JSON.stringify(Object.entries(localStorage));
+      return out;
+    })()`);
+    assert.deepEqual(learnP3.learnTabs,['Walkthrough','Check yourself','Reference','Tools and glossary'],'How it works has its own section tabs');
+    assert.equal(learnP3.walkVisible,true);assert.equal(learnP3.checksHidden,true,'extra cards hidden from the walkthrough');assert.equal(learnP3.visibleSteps,1,'one walkthrough step per screen');assert.equal(learnP3.backNext,true);
+    assert.equal(learnP3.checksShown,true);assert.equal(learnP3.referenceShown,true);assert.equal(learnP3.toolsShown,true);assert.equal(learnP3.walkBack,true);
+    assert.equal(learnP3.guideTableFirst,true,'chain table comes before the address checker');
+    assert.deepEqual(learnP3.recoveryTabs,['Missing word','Wrong path','Empty wallet','Path puzzle'],'Recovery has four tabs');
+    assert.equal(learnP3.missingShown,true);assert.equal(learnP3.emptyShown,true);assert.equal(learnP3.puzzleShown,true);
+    assert(learnP3.drill.includes('Setup score: 2 / 2')&&learnP3.drill.includes('Recovery score: 2 / 2'),'recovery drills score setup and recovery separately');
+    assert.equal(learnP3.drillNoStore,true,'recovery drills store nothing');
+
+    // Wallet course progress stores lesson IDs only and has a clear button.
+    const courseP3=await evaluate(`(()=>{
+      const out={};
+      document.querySelector('[data-tab="course"]').click();
+      document.getElementById('courseProgressClear').click();
+      out.cleared=localStorage.getItem('keysense-course-progress-v1')===null;
+      out.startText=document.getElementById('courseProgressText').textContent;
+      document.querySelector('.course-row').click();
+      const form=document.querySelector('.lesson-check');
+      const inputs=[...form.querySelectorAll('input[type=radio]')];
+      const answer=KEYSENSE_COURSE[0].answer;
+      const wrong=(answer+1)%inputs.length;
+      inputs[wrong].click();form.querySelector('button[type=submit]').click();
+      out.wrongStore=localStorage.getItem('keysense-course-progress-v1');
+      inputs[answer].click();form.querySelector('button[type=submit]').click();
+      out.saved=localStorage.getItem('keysense-course-progress-v1');
+      out.progressNote=document.getElementById('lessonProgressNote').textContent;
+      out.tryLabel=document.querySelector('.lesson-practice').textContent;
+      document.querySelector('.course-back').click();
+      out.oneText=document.getElementById('courseProgressText').textContent;
+      out.rowDone=document.querySelector('.course-row').classList.contains('is-complete') && document.querySelector('.course-row .course-arrow').textContent==='✓';
+      document.getElementById('courseProgressClear').click();
+      out.afterClear=localStorage.getItem('keysense-course-progress-v1');
+      out.zeroText=document.getElementById('courseProgressText').textContent;
+      out.tickGone=!document.querySelector('.course-row').classList.contains('is-complete');
+      return out;
+    })()`);
+    assert.equal(courseP3.cleared,true,'clear button removes course progress');
+    assert.equal(courseP3.startText,'0 of 20 lessons ticked');
+    assert.equal(courseP3.wrongStore,null,'wrong answer does not store progress');
+    assert.equal(courseP3.saved,JSON.stringify(['wallets']),'saved progress holds lesson IDs only');
+    assert(courseP3.progressNote.includes('Completed'));assert(courseP3.tryLabel.startsWith('Try it: '),'lesson has a Try it button');
+    assert.equal(courseP3.oneText,'1 of 20 lessons ticked');assert.equal(courseP3.rowDone,true);
+    assert.equal(courseP3.afterClear,null);assert.equal(courseP3.zeroText,'0 of 20 lessons ticked');assert.equal(courseP3.tickGone,true);
+    console.log('PASS Phase 3 main page: presets, Solana Base58, path compare, tabs, drills and progress');
+
+    // Lab tabs and interactions: Address and Signing Lab, Transaction Lab, Simulators.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','wallet-lab.html')).href});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('.lab-tab')`))break;await pause(50);}
+    const walletP3=await evaluate(`(()=>{
+      const out={};
+      out.tabs=[...document.querySelectorAll('[data-lab-tab][data-lab-group="wallet"]')].map(x=>x.textContent.trim());
+      out.defaultFormats=!document.getElementById('addressFormatLab').hidden&&document.getElementById('offlineSigner').hidden;
+      out.firstButton=document.querySelector('#addressFormatLab .actions button').id;
+      document.getElementById('walletTabSigner').click();
+      out.signerShown=!document.getElementById('offlineSigner').hidden&&document.getElementById('addressFormatLab').hidden;
+      out.signerFirst=document.querySelector('#offlineSigner .actions button').id;
+      out.hash=location.hash;
+      return out;
+    })()`);
+    assert.deepEqual(walletP3.tabs,['Address formats','Offline signer'],'Address and Signing Lab has two tabs');
+    assert.equal(walletP3.defaultFormats,true);assert.equal(walletP3.firstButton,'walletSampleBtn','Load sample is first on Address formats');
+    assert.equal(walletP3.signerShown,true);assert.equal(walletP3.signerFirst,'signSampleBtn','Load sample is first on Offline signer');
+    assert.equal(walletP3.hash,'#offlineSigner','Offline signer tab updates the hash');
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','wallet-lab.html')).href+'#offlineSigner'});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('.lab-tab')`))break;await pause(50);}
+    assert.equal(await evaluate(`document.getElementById('walletTabSigner').classList.contains('active') && !document.getElementById('offlineSigner').hidden`),true,'#offlineSigner opens the signer tab');
+
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','transactions.html')).href});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('.lab-tab')`))break;await pause(50);}
+    const txP3=await evaluate(`(()=>{
+      const out={};
+      out.steps=[...document.querySelectorAll('.tx-step-bar strong')].map(x=>x.textContent.trim());
+      out.tabs=[...document.querySelectorAll('[data-lab-tab][data-lab-group="txchain"]')].map(x=>x.textContent.trim());
+      out.defaultBtc=!document.querySelector('[data-lab-panel="btc"]').hidden&&document.querySelector('[data-lab-panel="evm"]').hidden&&document.querySelector('[data-lab-panel="sol"]').hidden;
+      out.mainnetDisabled=[...document.querySelectorAll('option[data-mainnet]')].every(o=>o.disabled);
+      document.getElementById('txShowMainnet').click();
+      out.mainnetEnabled=[...document.querySelectorAll('option[data-mainnet]')].every(o=>!o.disabled);
+      document.querySelector('[data-lab-group="txchain"][data-lab-tab="evm"]').click();
+      out.evmShown=!document.querySelector('[data-lab-panel="evm"]').hidden && document.querySelector('.lab-panel-note').textContent.includes('next phase');
+      document.querySelector('[data-lab-group="txchain"][data-lab-tab="sol"]').click();
+      out.solShown=!document.querySelector('[data-lab-panel="sol"]').hidden;
+      out.flow=document.querySelector('.tx-flow-diagram').textContent;
+      return out;
+    })()`);
+    assert.deepEqual(txP3.steps,['Build','Sign','Review','Send'],'Transaction Lab shows the step bar');
+    assert.deepEqual(txP3.tabs,['Bitcoin','EVM','Solana'],'Transaction Lab has chain tabs');
+    assert.equal(txP3.defaultBtc,true,'Bitcoin tab is first');assert.equal(txP3.mainnetDisabled,true,'mainnet options disabled by default');assert.equal(txP3.mainnetEnabled,true,'mainnet options can be shown');
+    assert.equal(txP3.evmShown,true);assert.equal(txP3.solShown,true);
+    assert(txP3.flow.includes('Address and Signing Lab')&&txP3.flow.includes('Build request'),'round-trip flow diagram is present');
+
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','simulators.html')).href});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && document.getElementById('dexSwapHost').children.length>0`))break;await pause(50);}
+    const simP3=await evaluate(`(async()=>{
+      const out={};
+      out.tabs=[...document.querySelectorAll('[data-lab-tab][data-lab-group="sim"]')].map(x=>x.textContent.trim());
+      out.feeExplainer=document.getElementById('utxoFeeExplainer').textContent;
+      out.defaultSend=!document.querySelector('[data-lab-panel="send"]').hidden&&document.querySelector('[data-lab-panel="dex"]').hidden;
+      document.querySelector('[data-lab-group="sim"][data-lab-tab="dex"]').click();
+      out.dexShown=!document.querySelector('[data-lab-panel="dex"]').hidden;
+      const dex=document.getElementById('dexSwapHost');
+      out.mathsClosed=dex.querySelector('.dex-maths') && dex.querySelector('.dex-maths').open===false;
+      out.primary=[...dex.querySelectorAll('.output-label')].map(x=>x.textContent.trim()).filter(t=>/^(You pay|You get|Minimum received)/.test(t));
+      const btn=(root,re)=>[...root.querySelectorAll('button')].find(b=>re.test(b.textContent.trim()));
+      btn(dex,/^Approve /).click();await new Promise(r=>setTimeout(r,20));
+      btn(dex,/^Submit swap/).click();await new Promise(r=>setTimeout(r,20));
+      btn(dex,/^Mine next block/).click();await new Promise(r=>setTimeout(r,20));
+      out.dexConfirmed=/Swap confirmed/.test(dex.textContent);
+      btn(dex,/^Reset$/).click();
+      document.querySelector('[data-lab-group="sim"][data-lab-tab="atomic"]').click();
+      out.atomicShown=!document.querySelector('[data-lab-panel="atomic"]').hidden;
+      const atomic=document.getElementById('atomicSwapHost');
+      btn(atomic,/^Start$/).click();await new Promise(r=>setTimeout(r,20));
+      for(let i=0;i<4;i++){const n=btn(atomic,/^Next Step$/);if(n&&!n.disabled)n.click();await new Promise(r=>setTimeout(r,20));}
+      out.atomicComplete=/Swap complete/.test(atomic.textContent);
+      btn(atomic,/^Reset$/).click();await new Promise(r=>setTimeout(r,20));
+      btn(atomic,/Alice stalls after both locks/).click();await new Promise(r=>setTimeout(r,20));
+      btn(atomic,/^Start$/).click();await new Promise(r=>setTimeout(r,20));
+      for(let i=0;i<6;i++){const n=btn(atomic,/^Next Step$/);if(n&&!n.disabled)n.click();await new Promise(r=>setTimeout(r,20));}
+      out.atomicRefund=/Both sides refunded|Swap stopped|refunded/i.test(atomic.textContent);
+      out.csp=window.__cspViolations.slice();
+      return out;
+    })()`);
+    assert.deepEqual(simP3.tabs,['Send and replace fee','Atomic swap','DEX swap'],'Simulators has three tabs');
+    assert(simP3.feeExplainer.includes('Inputs')&&simP3.feeExplainer.includes('Change back to you')&&simP3.feeExplainer.includes('Fee = total inputs'),'UTXO and fee explainer appears before the sweep simulator');
+    assert.equal(simP3.defaultSend,true);assert.equal(simP3.dexShown,true);assert.equal(simP3.mathsClosed,true,'DEX maths is hidden behind Show the maths');
+    assert(simP3.primary.some(t=>t.startsWith('You pay'))&&simP3.primary.some(t=>t.startsWith('You get'))&&simP3.primary.some(t=>t.startsWith('Minimum received')),'DEX starts with three summary numbers');
+    assert.equal(simP3.dexConfirmed,true,'DEX swap confirms inside its tab');
+    assert.equal(simP3.atomicShown,true);assert.equal(simP3.atomicComplete,true,'atomic swap completes inside its tab');assert.equal(simP3.atomicRefund,true,'atomic refund scenario runs inside its tab');
+    assert.deepEqual(simP3.csp,[],'Simulators tabs stay CSP clean');
+    console.log('PASS Phase 3 lab tabs and interactions, including atomic swap and DEX scenarios');
+
     // Unified menu across the main page and all three lab pages.
     const expectedGroups=['Start here','Learn','Try','Labs','Practise'];
     const expectedItems=['Guided path','About and verification','Wallet course','Chain reference','Seed to address','How it works','Wallet looks empty?','Address and Signing Lab','Vanity Lab','Brain Wallet Lab','Offline signer','Transaction Lab','Simulators','Recovery','Scam drills'];

@@ -10,31 +10,39 @@ Created by [Keshav Maheshwari](https://www.withkeshav.com)
 
 ## Menu and what is inside
 
-The same menu appears on the main page and on the three separate lab pages. Every page groups the app into **Tools**, **Learning** and **Labs**, highlights the current page or tab, and collapses into the same mobile menu on small screens. The menu is defined once in `src/site-nav.js` and rendered on every page, so its groups, item order, active state and hash links stay in sync.
+The same menu appears on the main page and on the three separate lab pages. Every page groups the app into **Start here**, **Learn**, **Try**, **Labs** and **Practise**, highlights the current page or tab, and collapses into the same mobile menu on small screens. The menu is defined once in `src/site-nav.js` and rendered on every page, so its groups, item order, active state and hash links stay in sync. The lab sidebar shares the brand, creator line, page boundary badge and theme control. Addresses and Sign and send are menu groupings only; offline and network pages are never merged.
 
-### Tools
+### Start here
 
-- **Home** - Multi-chain HD derivation: Ethereum, Bitcoin (Legacy, SegWit, Native SegWit, Taproot), Solana, Tron, Litecoin, Dogecoin, Cosmos, Sui and Aptos. The language selector covers all nine offered BIP39 wordlists: English, Czech, Spanish, French, Italian, Japanese, Korean, Chinese Simplified and Chinese Traditional.
-  - **Entropy Lab** (inside Home, Expert mode): Generate seeds from dice rolls or coin flips. Rolls are mixed with browser randomness by default, Reproducible mode uses typed input alone, Simulate 50 rolls reaches the 12-word gate, and a saved-salt field replays a mixed seed from the same rolls and salt.
-  - **Paper output** (inside Home): Print example key data. The printer and its stored jobs are part of the exposure risk; printing does not create an air gap.
-- **Key paths** - The live six-step derivation walkthrough, with interactive builder, quizzes, verify badges, chain-aware tree inspector, and Recovery Detective: a public-example address-matching exercise. The page recomputes the official BIP test vectors in the browser.
-- **Advanced practice** - Typo suggestions, missing-word candidates, comparison against twelve listed wallet paths, and public-example restore practice: a restore-mismatch guide and a restore comparison. No match is not proof of no funds or wrong words.
-  - **Path Puzzle**: An offline card that picks a bounded derivation path plus salt and shows a SHA-256 commitment. Practice only; a path is not a wallet password.
+- **Guided path** - The default view when there is no hash (`#start`). Three choices cover "I am new", "I want to try a tool" and "I am checking something", plus a short learning order, a passphrase-versus-password note, and trust and verification links.
+- **About and verification** - What the toolkit does and does not do, offline use and trust checks, and a closed "For developers" stack note.
 
-### Learning
+### Learn
 
-- **Wallet course** - Twenty lessons from custody and keys to fees, permissions, backups, hardware signing, multisig, smart accounts and cross-chain risks. Worked examples, explained checks and official sources connect concepts to practice. Ten paper-based practice cases ask for a decision, evidence and limits before revealing a model answer. Changed cases test whether the reasoning transfers. These are learning exercises, not a certificate or a real-wallet recovery service.
-- **Blockchain guide** - Address format reference across chains, a local public-address decoder (format, prefix, network and checksum, with no balance or explorer lookup), and the offline use and trust checks card.
+- **Wallet course** - Twenty lessons from custody and keys to fees, permissions, backups, hardware signing, multisig, smart accounts and cross-chain risks. Worked examples, explained checks and official sources connect concepts to practice. Each check marks the right answer and shows Correct or Not correct. Completion ticks are stored in browser localStorage as lesson IDs only, with a Clear progress button. Each lesson has a Try it button that opens the matching tool.
+- **Chain reference** - The derivation table comes first, followed by a local public-address decoder (format, prefix, network and checksum, with no balance or explorer lookup). Toolkit, offline and trust notes live in About.
+
+### Try
+
+- **Seed to address** - Multi-chain HD derivation: Ethereum, Bitcoin (Legacy, SegWit, Native SegWit, Taproot), Solana, Tron, Litecoin, Dogecoin, Cosmos, Sui and Aptos. Presets are grouped as Bitcoin, EVM (one button with a network list), Solana and Others. The selected address appears beside the presets, Step 3 path options are closed by default, Solana shows its 64-byte secret key in Base58, and a side-by-side table compares MetaMask, Ledger Live and Solana path styles. The language selector covers all nine offered BIP39 wordlists: English, Czech, Spanish, French, Italian, Japanese, Korean, Chinese Simplified and Chinese Traditional.
+  - **Entropy Lab** (inside Seed to address, Own randomness): Generate seeds from dice rolls or coin flips. Rolls are mixed with browser randomness by default, Reproducible mode uses typed input alone, Simulate 50 rolls reaches the 12-word gate, and a saved-salt field replays a mixed seed from the same rolls and salt.
+  - **Paper output** (inside Seed to address): Print example key data. The printer and its stored jobs are part of the exposure risk; printing does not create an air gap.
+- **How it works** - The live six-step derivation walkthrough with Back and Next, plus its own tabs for Check yourself, Reference, and Tools and glossary. Those tabs hold the mixed practice, Recovery Detective, live verification badges, derivation reference, glossary, FAQ, wordlist explorer and tree inspector. The page recomputes the official BIP test vectors in the browser.
+- **Wallet looks empty?** - A local diagnostic for common empty-wallet causes, a path-style comparison table, and links to recovery practice.
+- **Vanity Lab** and **Brain Wallet Lab** open as tabs on the main page. Vanity Lab hides the private key behind a reveal button and shows a difficulty chart; Brain Wallet Lab shows the phrase box, three sample phrases and the action button first, with other options in a closed More options box.
 
 ### Labs
 
-- **Vanity Lab** - Offline EVM address-prefix experiments. A pattern is not protection; use disposable examples.
-- **Brain Wallet Lab** - SHA-256 passphrase to BIP39 mnemonic to deterministic wallet, with an optional custom path override. It exists to show why chosen phrases are unsafe.
-- **Wallet Lab** - Offline address format lab from WIF or hex key to Legacy, Nested SegWit, Native SegWit and Taproot on mainnet or testnet, plus a local signer that reviews a signing request and produces a signed raw Bitcoin transaction without network access.
-- **Transaction Lab** - Separate online-action page. Compose a Bitcoin signing request from public UTXOs, review and broadcast a signed Bitcoin transaction, review and broadcast a signed EVM transaction with chain ID check, or validate and broadcast a signed Solana transaction. It never accepts a private key or seed phrase and broadcasts only after explicit confirmation.
-- **Protocol Lab** - Offline live simulators using dummy data: sweep, send and replace-by-fee on a mock chain, atomic swap with hashlock and timelock, and a DEX AMM with approvals, slippage, deadlines, MEV and fake-token risks.
+- **Addresses** grouping: **Address and Signing Lab** is an offline page with two tabs: Address formats and Offline signer. Load sample is the first button in each tab. The signer reviews a signing request and produces a signed raw Bitcoin transaction without network access. **Vanity Lab** and **Brain Wallet Lab** complete the grouping.
+- **Sign and send** grouping: **Offline signer** links to the offline signer tab of Address and Signing Lab, and **Transaction Lab** is the separate network page. Transaction Lab has a Build, Sign, Review, Send step bar and Bitcoin, EVM and Solana tabs. It composes a Bitcoin signing request from public UTXOs, reviews and broadcasts signed Bitcoin, EVM and Solana transactions, never accepts a private key or seed phrase, and keeps mainnet options off until you tick Show mainnet options.
+- **Simulators** (formerly Protocol Lab) - Offline live simulators using dummy data in three tabs: Send and replace fee, Atomic swap, and DEX swap. A short UTXO and fee explainer appears before the sweep simulator. DEX starts with you pay, you get and minimum received, with the rest under Show the maths.
 
-The lab pages share the same menu and theme setting as the main page. Vanity Lab and Brain Wallet Lab open as tabs on the main page; Wallet Lab, Transaction Lab and Protocol Lab open their own pages under `labs/`. A link from a lab page to an in-page tab opens that tab directly.
+### Practise
+
+- **Recovery** - Four tabs: Missing word, Wrong path, Empty wallet and Path puzzle. They hold typo suggestions, missing-word candidates, comparison against twelve listed wallet paths, the restore-mismatch guide, restore comparison, recovery drills with separate setup and recovery scores held only in memory, and Path Puzzle.
+- **Scam drills** - Seed-phrase offer scenarios, an address-poisoning lookalike check, a fake-token note and a drainer-signature note. The address check compares text locally and makes no network request.
+
+The lab pages share the same menu, sidebar shell and theme setting as the main page. Vanity Lab and Brain Wallet Lab open as tabs on the main page; Address and Signing Lab, Transaction Lab and Simulators open their own pages under `labs/`. A link from a lab page to an in-page tab opens that tab directly. Practice seeds are never stored; leaving the main page with a practice seed warns first.
 
 ## Repository layout and separate lab pages
 
@@ -62,18 +70,19 @@ normal browser. Every chain works from `file://`. An editor or chat attachment p
 may show only the HTML and block sibling CSS or scripts; use the local preview above
 if the page looks unstyled. Opening a detached copy of `index.html` is not enough.
 
-The **Wallet Lab**, **Protocol Lab** and **Path Puzzle** are offline too. The
+**Address and Signing Lab**, **Simulators** and **Path Puzzle** are offline too. The
 **Transaction Lab** is the only network page: it fetches UTXOs and fee estimates from
 mempool.space and sends a signed transaction only when you click a broadcast button
 and confirm. It never receives a private key. Use testnet first.
 
-To try Recovery Detective, open **Key paths** and scroll below the mixed practice
-questions. It uses fixed public examples, never reads the active seed, and saves no progress.
+To try Recovery Detective, open **How it works**, then the **Check yourself** tab. It
+uses fixed public examples, never reads the active seed, and saves no progress.
 
-For restore practice, open **Advanced practice**. The restore-mismatch guide and
-test-restore comparison use the public test phrase, never read the active seed and
-save no progress. The header **Offline capable** badge and the Home **Offline use and
-verification** link open the in-app offline and trust checks in **Blockchain guide**.
+For restore practice, open **Recovery**, then **Empty wallet**. The restore-mismatch
+guide, test-restore comparison and recovery drills use the public test phrase or fixed
+scenarios, never read the active seed and store no scores. The header **Offline capable**
+badge and the Seed to address **Offline use and verification** link open the in-app
+offline and trust checks in **About and verification**.
 
 ## Tests and CI
 
@@ -87,11 +96,11 @@ Runs the full vector and lab suite in Node against the same `src/*.js` files the
 
 ## Privacy
 
-The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free and store only the theme preference in `localStorage`. The hosted index may receive Cloudflare Web Analytics if Cloudflare proxies the domain and injects its beacon; it adds no tracker tag of its own. Hosting processes request metadata. The Transaction Lab contacts mempool.space, a public EVM RPC, a public Solana RPC or external explorer links only after you click a button, so those providers see the address or signed transaction you submit. UTXO values and fee suggestions are provider data, not independently verified chain facts. Clipboard tools, printing and compromised devices can expose inputs. See [PRIVACY.md](PRIVACY.md) for the full policy, including offline use.
+The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free. `localStorage` holds the theme preference and the wallet course lesson-ID progress list only; Clear progress removes that list. The hosted index may receive Cloudflare Web Analytics if Cloudflare proxies the domain and injects its beacon; it adds no tracker tag of its own. Hosting processes request metadata. The Transaction Lab contacts mempool.space, a public EVM RPC, a public Solana RPC or external explorer links only after you click a button, so those providers see the address or signed transaction you submit. UTXO values and fee suggestions are provider data, not independently verified chain facts. Clipboard tools, printing and compromised devices can expose inputs. See [PRIVACY.md](PRIVACY.md) for the full policy, including offline use.
 
 ## Research
 
-The Key paths tab is built on published research, and the research is done in the open. The misconception inventory, learning science brief with its primary sources, prior art teardown, curriculum, visual system reference and reader measurement kit all live in [docs/learn-research](docs/learn-research), and the plain language summary is on the wiki at [wiki/Learn-Research.md](wiki/Learn-Research.md).
+The How it works tab is built on published research, and the research is done in the open. The misconception inventory, learning science brief with its primary sources, prior art teardown, curriculum, visual system reference and reader measurement kit all live in [docs/learn-research](docs/learn-research), and the plain language summary is on the wiki at [wiki/Learn-Research.md](wiki/Learn-Research.md).
 
 Reading level is checked by a gate you can run yourself:
 

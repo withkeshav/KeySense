@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
-  <link rel="stylesheet" href="../src/layout.css?v=d706def1">
+  <link rel="stylesheet" href="../src/layout.css?v=235733bd">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
   <script defer src="../src/site-nav.js?v=c28b1d97"></script>
@@ -21,8 +21,8 @@
   <script defer src="../src/crypto-utils.js?v=04763fcd"></script>
   <script defer src="../src/address-decoder.js?v=f4321f20"></script>
   <script defer src="../src/btc-tx.js?v=fb452a74"></script>
-  <script defer src="../src/labs-shell.js?v=66bfa3fa"></script>
-  <script defer src="../src/wallet-lab.js?v=19c61f09"></script>
+  <script defer src="../src/labs-shell.js?v=395afee5"></script>
+  <script defer src="../src/wallet-lab.js?v=f1d01d1b"></script>
 </head>
 <body class="lab-page" data-lab-page="wallet">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -46,15 +46,20 @@
       <div class="lab-heading-copy">
         <p class="eyebrow">Labs</p>
         <h1>Address and Signing Lab</h1>
-        <p>Learn how one Bitcoin key becomes several address formats, and how an offline signer checks a transaction before signing. Everything on this page is local and works with the network off.</p>
+        <p>Learn how one Bitcoin key becomes several address formats, and how an offline signer checks a transaction before signing. Use the tabs to switch jobs. Everything on this page is local and works with the network off.</p>
       </div>
       <p class="lab-heading-tools"><span class="lab-badge offline">Offline page</span></p>
     </div>
 
-    <div class="card" id="addressFormatLab">
+    <div class="card" id="addressFormatLab" data-lab-group="wallet" data-lab-panel="formats">
       <div class="card-title">Address formats</div>
-      <p class="hint">A single Bitcoin private key can be shown in several address formats. Learn how WIF, compressed keys, legacy, SegWit and Taproot encodings differ. This is a lesson, not a wallet manager: nothing is saved and no account is created.</p>
+      <p class="hint">A single Bitcoin private key can be shown in several address formats. Learn how WIF, compressed keys, legacy, SegWit and Taproot encodings differ. This is a lesson, not a wallet manager: nothing from this page is saved and no account is created.</p>
       <p class="page-safety-line">Offline public examples only. Never paste a real private key or seed phrase into any web page.</p>
+
+    <div class="lab-tabs" role="tablist" aria-label="Address and Signing Lab sections">
+      <button type="button" class="lab-tab active" id="walletTabFormats" role="tab" aria-selected="true" data-lab-group="wallet" data-lab-tab="formats">Address formats</button>
+      <button type="button" class="lab-tab" id="walletTabSigner" role="tab" aria-selected="false" data-lab-group="wallet" data-lab-tab="signer">Offline signer</button>
+    </div>
 
     <div class="warning-box" style="margin-top:12px;"><p><strong>Public examples only.</strong> Never paste a real wallet private key into a webpage. Use the public test key button or a disposable key. The input stays in this page's memory until you clear the page.</p></div>
       <label for="walletNetwork">Network</label>
@@ -66,8 +71,8 @@
       <input id="walletKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="WIF or 64 hex characters">
       <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="walletShowKey" type="checkbox"> Show the key while editing</label>
       <div class="actions">
-        <button type="button" id="walletFormatBtn" class="btn-primary">Show address formats</button>
         <button type="button" id="walletSampleBtn" class="btn-secondary">Load public test key</button>
+        <button type="button" id="walletFormatBtn" class="btn-primary">Show address formats</button>
         <button type="button" id="walletClearBtn" class="btn-secondary">Clear</button>
       </div>
       <p id="walletFormatStatus" class="status" role="status"></p>
@@ -75,7 +80,7 @@
       <p class="hint" style="margin-top:12px;">A single key has no derivation path. The same scalar becomes the legacy address directly, or a SegWit or Taproot address through the encoding rules. The address format does not change who controls the key.</p>
     </div>
 
-    <div class="card" id="offlineSigner">
+    <div class="card" id="offlineSigner" data-lab-group="wallet" data-lab-panel="signer" hidden>
       <div class="card-title">Offline Signer</div>
       <p class="hint">Paste a signing request from the Transaction Lab, review every input, output, locktime, RBF signal and fee, then sign locally. Input values in the request cannot be verified offline. The signed raw transaction is produced in this page and is never sent anywhere. You can copy it back to the Transaction Lab when you choose to broadcast.</p>
       <div class="split">
@@ -84,8 +89,8 @@
           <label for="signRequestInput">Request JSON (from Transaction Lab)</label>
           <textarea id="signRequestInput" rows="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the signing request JSON here."></textarea>
           <div class="actions">
-            <button type="button" id="signReviewBtn" class="btn-secondary">Review request</button>
             <button type="button" id="signSampleBtn" class="btn-secondary">Load sample</button>
+            <button type="button" id="signReviewBtn" class="btn-secondary">Review request</button>
           </div>
         </div>
         <div class="panel">

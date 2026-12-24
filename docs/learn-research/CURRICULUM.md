@@ -64,7 +64,7 @@ Do not label these areas as fully taught merely because their parent topic has a
 ## Assessment
 
 Opening a lesson never marks it mastered. Checks provide explanations and retain no
-score. Progress is not sent or saved. A reader should be able to explain a new case,
+score. Course completion ticks store lesson IDs in browser localStorage only and can be cleared. A reader should be able to explain a new case,
 name missing evidence and reject unsafe requests without hints.
 
 Use the reader-study procedure in MEASUREMENT.md. Add cases for the broader course:

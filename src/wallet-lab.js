@@ -217,7 +217,7 @@
     });
   }
 
-  function init() { initAddressLab(); initOfflineSigner(); }
+  function init() { initAddressLab(); initOfflineSigner(); if (window.initKeySenseLabTabs) window.initKeySenseLabTabs('wallet', { defaultTab: 'formats', hashNames: { formats: 'addressFormatLab', signer: 'offlineSigner' } }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

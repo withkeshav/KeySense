@@ -2,7 +2,7 @@
 
 - [Home](Home.md)
 - [Labs](Labs.md)
-- [Wallet course and Key paths](Learn-Paths.md)
+- [Wallet course and How it works](Learn-Paths.md)
 - [Learn Research](Learn-Research.md)
 - [Brain Wallet](Brain-Wallet.md)
 - [Verification](Verification.md)

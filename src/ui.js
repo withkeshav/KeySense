@@ -135,9 +135,82 @@ function initSecretFields() {
   });
 }
 
+
+function initLearnSections() {
+  const tabs = Array.from(document.querySelectorAll(".learn-tab[data-learn-section]"));
+  if (!tabs.length) return;
+  const walk = document.getElementById("learnWalkthroughCard");
+  const nav = document.getElementById("learnNav");
+  const groups = Array.from(document.querySelectorAll("[data-learn-group]"));
+  function show(name) {
+    const valid = tabs.some(tab => tab.getAttribute("data-learn-section") === name);
+    if (!valid) name = "walkthrough";
+    tabs.forEach(function (tab) {
+      const on = tab.getAttribute("data-learn-section") === name;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    if (walk) walk.hidden = name !== "walkthrough";
+    if (nav) nav.hidden = name !== "walkthrough";
+    groups.forEach(function (group) { group.hidden = group.getAttribute("data-learn-group") !== name; });
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { show(tab.getAttribute("data-learn-section")); });
+    tab.addEventListener("keydown", function (event) {
+      let next;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + tabs.length - 1) % tabs.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = tabs.length - 1;
+      if (next !== undefined) {
+        event.preventDefault();
+        show(tabs[next].getAttribute("data-learn-section"));
+        tabs[next].focus();
+      }
+    });
+  });
+  show("walkthrough");
+}
+
+function initRecoverySections() {
+  const tabs = Array.from(document.querySelectorAll(".recovery-tabs [data-recovery-section]"));
+  if (!tabs.length) return;
+  const panels = Array.from(document.querySelectorAll("[data-recovery-panel]"));
+  function show(name) {
+    const valid = tabs.some(tab => tab.getAttribute("data-recovery-section") === name);
+    if (!valid) name = "missing";
+    tabs.forEach(function (tab) {
+      const on = tab.getAttribute("data-recovery-section") === name;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (panel) { panel.hidden = panel.getAttribute("data-recovery-panel") !== name; });
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { show(tab.getAttribute("data-recovery-section")); });
+    tab.addEventListener("keydown", function (event) {
+      let next;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + tabs.length - 1) % tabs.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = tabs.length - 1;
+      if (next !== undefined) {
+        event.preventDefault();
+        show(tabs[next].getAttribute("data-recovery-section"));
+        tabs[next].focus();
+      }
+    });
+  });
+  show("missing");
+}
+
 function initUiBasics() {
   initTheme();
   initTabs();
   initLearnPath();
   initSecretFields();
+  initLearnSections();
+  initRecoverySections();
 }

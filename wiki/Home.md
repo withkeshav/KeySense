@@ -6,43 +6,50 @@ KeySense is a multi-chain HD derivation, vanity miner, and brain wallet entropy 
 
 ## Offline labs and one network page
 
-Default downloads have no CDN or third-party requests. Every dependency is vendored into `src/vendor/` and served from the same origin. The main page, the Wallet Lab, Protocol Lab and Path Puzzle work offline and do not upload wallet inputs. Copying, printing or compromised equipment can expose them. The separate Transaction Lab is the only page that contacts public providers, and only when you click a button. See `README.md` and `SECURITY.md`.
+Default downloads have no CDN or third-party requests. Every dependency is vendored into `src/vendor/` and served from the same origin. The main page, Address and Signing Lab, Simulators and Path Puzzle work offline and do not upload wallet inputs. Copying, printing or compromised equipment can expose them. The separate Transaction Lab is the only page that contacts public providers, and only when you click a button. See `README.md` and `SECURITY.md`.
 
 ## Menu
 
 The same menu appears on the main page and on the three separate lab pages:
-Wallet Lab, Transaction Lab and Protocol Lab. Every page groups the app into
-**Tools**, **Learning** and **Labs**, highlights the current page or tab, and
-uses the same collapsible menu on phones. Tapping Menu beside the current
-section opens navigation on small screens; larger screens show the sidebar.
+**Start here**, **Learn**, **Try**, **Labs** and **Practise**. It highlights the
+current page or tab and uses the same collapsible menu on phones. Lab pages share
+the brand, creator line, boundary badge and theme control. Addresses and Sign and
+send are menu groupings only; offline and network pages stay separate.
 
-**Tools**
+**Start here**
 
-- Home: seed and path inspection, all nine BIP39 wordlists, example printing and the Physical entropy lab
-- Key paths: six live derivation lessons, verification checks, tree inspector and Recovery Detective
-- Advanced practice: limited typo, missing-word and path searches, plus the restore-mismatch guide, test-restore comparison and Path Puzzle
+- Guided path: the default `#start` view with three entry choices, a learning order, passphrase vs password note, and trust links
+- About and verification: what the toolkit does, offline notes, and a closed For developers box
 
-**Learning**
+**Learn**
 
-- Wallet course: twenty lessons and ten practical cases
-- Blockchain guide: chain and address reference, local public-address decoder, and offline and trust checks
+- Wallet course: twenty lessons and ten practical cases, Correct/Not correct feedback, Try it buttons, and lesson-ID progress ticks stored only in your browser with a Clear progress button
+- Chain reference: derivation table first, then the local public-address decoder
+
+**Try**
+
+- Seed to address: grouped Bitcoin, EVM, Solana and Other presets, address beside the preset, closed optional path options, Solana Base58 secret key and a side-by-side MetaMask, Ledger Live and Solana path comparison
+- How it works: six live derivation lessons with Back and Next, plus tabs for Check yourself, Reference, and Tools and glossary
+- Wallet looks empty?: a local diagnostic and path-style table
 
 **Labs**
 
-- Vanity Lab: EVM address-prefix experiments
-- Brain Wallet Lab: why chosen phrases are unsafe
-- Wallet Lab: offline address formats and local Bitcoin signing
-- Transaction Lab: online compose, review and explicit broadcast
-- Protocol Lab: offline sweep, send, RBF, atomic swap and DEX simulators
+- Addresses: Address and Signing Lab (Address formats and Offline signer tabs), Vanity Lab and Brain Wallet Lab
+- Sign and send: Offline signer tab on the offline page, and the separate Transaction Lab with Build, Sign, Review, Send steps and Bitcoin, EVM, Solana tabs
+- Simulators: Send and replace fee, Atomic swap, and DEX swap tabs, with a UTXO fee explainer and DEX summary numbers
 
-Vanity Lab and Brain Wallet Lab open as tabs on the main page. Wallet Lab,
-Transaction Lab and Protocol Lab open their own pages under `labs/` and keep the
-same menu. A link from a lab page to an in-page tab opens that tab directly.
+**Practise**
 
-The header **Offline capable** badge and the Home **Offline use and verification**
-link open the offline and trust checks card. The Key paths tab recomputes the official
-BIP test vectors in the browser. The course checks reasoning without saving progress
-or claiming certification.
+- Recovery: Missing word, Wrong path, Empty wallet and Path puzzle tabs, plus recovery drills scored in memory only
+- Scam drills: seed-phrase offers, address-poisoning check, fake token and drainer-signature notes
+
+Vanity Lab and Brain Wallet Lab open as tabs on the main page. Address and Signing
+Lab, Transaction Lab and Simulators open their own pages under `labs/` and keep the
+same menu. The header **Offline capable** badge and the Seed to address **Offline
+use and verification** link open the trust checks in About. The How it works tab
+recomputes the official BIP test vectors in the browser. The wallet course stores
+only lesson IDs in `localStorage` and offers a Clear progress button; no answers or
+scores are saved. Practice seeds are never stored, and leaving with one warns first.
 
 ## Quick start
 
@@ -78,7 +85,7 @@ For testing and educational purposes only. Not a custodian or wallet provider. A
 
 ## Privacy
 
-The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free. The hosted site permits Cloudflare Web Analytics if Cloudflare injects its beacon, and hosting sees routine connection metadata. The Transaction Lab contacts allowlisted public providers only after a button click. UTXO values and fee suggestions are provider data, not independently verified chain facts. See `PRIVACY.md` and [Security](Security.md).
+The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free. `localStorage` holds only the theme preference and the wallet course lesson-ID progress list. The hosted site permits Cloudflare Web Analytics if Cloudflare injects its beacon, and hosting sees routine connection metadata. The Transaction Lab contacts allowlisted public providers only after a button click. UTXO values and fee suggestions are provider data, not independently verified chain facts. See `PRIVACY.md` and [Security](Security.md).
 
 ## Participate
 
@@ -86,14 +93,14 @@ Found an issue or idea. Open an issue at `https://github.com/withkeshav/KeySense
 
 ## Research
 
-The Key paths walkthrough is built on published research, and the evidence briefs, curriculum, visual system reference and measurement kit live in `docs/learn-research/`. The reading level is checked by `npm run test:readability`. Nothing is measured on you. The reader session page has no network and stores nothing. See [Learn Research](Learn-Research.md) and `PRIVACY.md`.
+The How it works walkthrough is built on published research, and the evidence briefs, curriculum, visual system reference and measurement kit live in `docs/learn-research/`. The reading level is checked by `npm run test:readability`. Nothing is measured on you. The reader session page has no network and stores nothing. See [Learn Research](Learn-Research.md) and `PRIVACY.md`.
 
 ## More pages
 
 - [Learn Research](Learn-Research.md)
 - [Labs](Labs.md)
 - [Brain Wallet](Brain-Wallet.md)
-- [Wallet course and Key paths](Learn-Paths.md)
+- [Wallet course and How it works](Learn-Paths.md)
 - [Verification](Verification.md)
 - [Security](Security.md)
 

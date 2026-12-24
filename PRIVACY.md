@@ -10,14 +10,19 @@ Maheshwari. It does not promise privacy on a compromised browser or device.
 The app processes seed words, passphrases, keys and addresses locally. Its own code
 does not upload those values or create user accounts. The hosted site may load
 Cloudflare Web Analytics if Cloudflare injects its beacon, as described below; that
-remote script runs with access to the page, including its inputs. The wallet course,
-Recovery Detective, restore practice, address decoder, Path Puzzle, Wallet Lab and
-Protocol Lab keep their state in memory and do not save scores or inputs. Wallet Lab
+remote script runs with access to the page, including its inputs. The wallet course
+stores completion ticks in browser localStorage under `keysense-course-progress-v1`.
+The value is a JSON list of lesson IDs only; it stores no answers, scores, seed
+phrases, keys or addresses. Use the Clear progress button on the wallet course page
+or clear site data to remove it. Recovery drills, Recovery Detective, restore
+practice, address decoder, Path Puzzle, Address and Signing Lab and Simulators keep
+their state in memory and do not save scores or inputs. Address and Signing Lab
 accepts a private key only on its offline page and uses it locally to derive addresses
 or sign a transaction; it is never sent. The shared navigation is local code, makes no
-network requests and uses only the existing theme preference. Only the light/dark theme
-is stored in browser localStorage, under `hd-tool-theme`, until you clear site data. The
-app does not set cookies.
+network requests and uses the theme preference. Only the light/dark theme preference
+(`hd-tool-theme`) and the course lesson-ID progress list
+(`keysense-course-progress-v1`) are stored in browser localStorage, until you clear
+site data or use Clear progress. The app does not set cookies.
 
 The separate Transaction Lab does not accept private keys or seed phrases. Its page
 contacts a provider only after you click a button: mempool.space for Bitcoin UTXOs,
@@ -100,7 +105,7 @@ copies. The printed QR code contains the address, not the seed or private key.
 The written seed and private key on the sheet remain secret material.
 
 Clear removes the app's displayed results and print data. Closing the tab ends the
-normal app session. A private key or signing request entered in Wallet Lab remains
+normal app session. A private key or signing request entered in Address and Signing Lab remains
 in page memory until you clear it or leave the page. Neither Clear nor closing the
 tab securely erases device memory, screenshots, clipboard history, print jobs, saved
 files or backups. If you copy a signed transaction or a request, clipboard history
@@ -118,7 +123,7 @@ reader study or measured learning gain is claimed for this release.
 
 Use a complete local copy without network access to avoid hosted-site requests
 while using it. Downloading the copy still involves a request. Clear site data to
-remove the theme preference. Use only public or disposable examples, including
+remove the theme preference and clear course progress with Clear progress or site data. Use only public or disposable examples, including
 when teaching children or sharing a screen.
 
 Raise non-sensitive privacy questions through the

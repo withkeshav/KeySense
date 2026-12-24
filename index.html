@@ -44,7 +44,7 @@
 
   <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="./src/styles.css?v=54e28bcb">
-  <link rel="stylesheet" href="./src/layout.css?v=d706def1">
+  <link rel="stylesheet" href="./src/layout.css?v=235733bd">
 
   <!-- The site menu is defined once in src/site-nav.js and rendered on this page
        and on every lab page, so all of them show the same groups and items.
@@ -79,7 +79,7 @@
   <script defer src="./src/entropy-compare.js?v=21777731"></script>
   <script defer src="./src/learn-visuals.js?v=f9a41535"></script>
   <script defer src="./src/course-content.js?v=22d1b5b6"></script>
-  <script defer src="./src/course.js?v=6a731bbc"></script>
+  <script defer src="./src/course.js?v=10a0b9d1"></script>
   <script defer src="./src/learn-recovery.js?v=ba31dcb1"></script>
   <script defer src="./src/restore-lab.js?v=79f3a52d"></script>
   <script defer src="./src/path-puzzle.js?v=38fec740"></script>
@@ -87,8 +87,8 @@
   <script defer src="./src/path-recovery.js?v=52c4fc1e"></script>
   <script defer src="./src/tree-inspector.js?v=c21741ca"></script>
   <script defer src="./src/paper-wallet.js?v=8707864a"></script>
-  <script defer src="./src/ui.js?v=7eaacd6a"></script>
-  <script defer src="./src/main.js?v=d148141b"></script>
+  <script defer src="./src/ui.js?v=c99c1c6b"></script>
+  <script defer src="./src/main.js?v=29588b3b"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -213,7 +213,7 @@
               <div><p class="eyebrow">A field guide to crypto wallets</p><h2 id="courseTitle">Understand the wallet.<br>Own the decisions.</h2><p class="course-lead">From your first key to complex custody. Learn how wallets work, test your reasoning, and know where every tool stops.</p><button type="button" id="courseStart" class="btn-primary">Start with the foundations <span aria-hidden="true">→</span></button></div>
               <aside class="course-route" aria-label="Learning approach"><p class="eyebrow">The learning loop</p><ol><li><strong>01 / Understand</strong><span>Build a mental model.</span></li><li><strong>02 / Investigate</strong><span>Work through a public example.</span></li><li><strong>03 / Explain</strong><span>Apply the idea to a new case.</span></li></ol></aside>
             </div>
-            <div class="course-index-head"><div><p class="eyebrow">Your field manual</p><h3>Choose a starting point</h3><p class="hint">20 lessons · foundations to advanced topics · no account needed</p></div><div class="course-search"><label for="courseSearch">Find a lesson</label><input id="courseSearch" type="search" placeholder="Try fees, backup or multisig" autocomplete="off"><p id="courseCount" role="status" class="hint"></p></div></div>
+            <div class="course-index-head"><div><p class="eyebrow">Your field manual</p><h3>Choose a starting point</h3><p class="hint">20 lessons · foundations to advanced topics · progress stays in this browser</p><div class="course-progress"><span id="courseProgressText">0 of 20 lessons ticked</span><button type="button" id="courseProgressClear" class="btn-secondary">Clear progress</button></div></div><div class="course-search"><label for="courseSearch">Find a lesson</label><input id="courseSearch" type="search" placeholder="Try fees, backup or multisig" autocomplete="off"><p id="courseCount" role="status" class="hint"></p></div></div>
           </div>
           <div id="courseCatalog" aria-label="Course lessons"></div>
           <article id="courseLesson" hidden></article>
@@ -383,33 +383,68 @@
         <div class="card">
           <div class="card-title">Step 2: Pick a chain or wallet</div>
           <p class="hint" style="margin-bottom:12px;">Don't know which derivation path to use? Just pick any preset that matches your chain. The path is a template you can customize below. To understand what each path segment does, visit <strong>How it works</strong> or <strong>Chain reference</strong>.</p>
-          <div class="preset-grid">
-            <button type="button" class="btn-preset" data-preset="eth"><span class="preset-name">Ethereum (MetaMask)</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="btc-native"><span class="preset-name">Bitcoin (Native SegWit)</span><span class="preset-path">m/84'/0'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="btc-legacy"><span class="preset-name">Bitcoin (Legacy)</span><span class="preset-path">m/44'/0'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="btc-segwit"><span class="preset-name">Bitcoin (Wrapped SegWit)</span><span class="preset-path">m/49'/0'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="solana"><span class="preset-name">Solana (Phantom-style)</span><span class="preset-path">m/44'/501'/0'/0'</span></button>
-            <button type="button" class="btn-preset" data-preset="btc-taproot"><span class="preset-name">Bitcoin (Taproot)</span><span class="preset-path">m/86'/0'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="ltc"><span class="preset-name">Litecoin</span><span class="preset-path">m/44'/2'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="doge"><span class="preset-name">Dogecoin</span><span class="preset-path">m/44'/3'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="tron"><span class="preset-name">Tron (TRX)</span><span class="preset-path">m/44'/195'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="polygon"><span class="preset-name">Polygon</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="bsc"><span class="preset-name">BSC</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="avalanche"><span class="preset-name">Avalanche</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="cosmos"><span class="preset-name">Cosmos</span><span class="preset-path">m/44'/118'/0'/0/0</span></button>
-            <button type="button" class="btn-preset" data-preset="sui"><span class="preset-name">Sui</span><span class="preset-path">m/44'/784'/0'/0'</span></button>
-            <button type="button" class="btn-preset" data-preset="aptos"><span class="preset-name">Aptos</span><span class="preset-path">m/44'/637'/0'/0'</span></button>
+          <div class="preset-groups">
+            <div class="preset-group">
+              <div class="preset-group-title">Bitcoin</div>
+              <div class="preset-grid preset-grid-compact">
+                <button type="button" class="btn-preset" data-preset="btc-native"><span class="preset-name">Bitcoin (Native SegWit)</span><span class="preset-path">m/84'/0'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="btc-legacy"><span class="preset-name">Bitcoin (Legacy)</span><span class="preset-path">m/44'/0'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="btc-segwit"><span class="preset-name">Bitcoin (Wrapped SegWit)</span><span class="preset-path">m/49'/0'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="btc-taproot"><span class="preset-name">Bitcoin (Taproot)</span><span class="preset-path">m/86'/0'/0'/0/0</span></button>
+              </div>
+            </div>
+            <div class="preset-group">
+              <div class="preset-group-title">EVM</div>
+              <div class="evm-preset-row">
+                <div class="evm-network-field">
+                  <label for="evmNetwork">Network</label>
+                  <select id="evmNetwork">
+                    <option value="ethereum">Ethereum</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="bsc">BSC</option>
+                    <option value="avalanche">Avalanche C-Chain</option>
+                    <option value="arbitrum">Arbitrum</option>
+                    <option value="optimism">Optimism</option>
+                  </select>
+                </div>
+                <button type="button" class="btn-preset" data-preset="eth"><span class="preset-name">Ethereum / EVM (MetaMask-style)</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
+              </div>
+              <p class="hint" id="evmNetworkNote" style="margin-top:6px;">One address works on Ethereum and other EVM networks. Gas is paid on the network you use.</p>
+            </div>
+            <div class="preset-group">
+              <div class="preset-group-title">Solana</div>
+              <div class="preset-grid preset-grid-compact">
+                <button type="button" class="btn-preset" data-preset="solana"><span class="preset-name">Solana (Phantom-style)</span><span class="preset-path">m/44'/501'/0'/0'</span></button>
+              </div>
+            </div>
+            <div class="preset-group">
+              <div class="preset-group-title">Others</div>
+              <div class="preset-grid preset-grid-compact">
+                <button type="button" class="btn-preset" data-preset="ltc"><span class="preset-name">Litecoin</span><span class="preset-path">m/44'/2'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="doge"><span class="preset-name">Dogecoin</span><span class="preset-path">m/44'/3'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="tron"><span class="preset-name">Tron (TRX)</span><span class="preset-path">m/44'/195'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="cosmos"><span class="preset-name">Cosmos</span><span class="preset-path">m/44'/118'/0'/0/0</span></button>
+                <button type="button" class="btn-preset" data-preset="sui"><span class="preset-name">Sui</span><span class="preset-path">m/44'/784'/0'/0'</span></button>
+                <button type="button" class="btn-preset" data-preset="aptos"><span class="preset-name">Aptos</span><span class="preset-path">m/44'/637'/0'/0'</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="preset-preview" id="presetPreview" role="status">
+            <span class="output-label" style="margin:0;">Selected address</span>
+            <div class="output-value" id="presetPreviewValue">Pick a chain above to see the address</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>Step 3: Optional: change the path</span>
-            <span class="badge">BIP44</span>
-            <label class="dev-mode-toggle" title="Advanced: free-form paths, XPUB/XPRV, batch derive, extended-key import">
-              <input type="checkbox" id="devModeToggle" aria-label="Advanced path tools"> Advanced path tools
-            </label>
-          </div>
+        <div class="card" id="pathOptionsCard">
+          <details class="optional-path" id="pathOptionsDetails">
+            <summary class="optional-path-summary">
+              <span>Step 3: Optional: change the path</span>
+              <span class="badge">BIP44</span>
+            </summary>
+            <div class="optional-path-body">
+              <label class="dev-mode-toggle" title="Advanced: free-form paths, XPUB/XPRV, batch derive, extended-key import" style="margin:0 0 12px;">
+                <input type="checkbox" id="devModeToggle" aria-label="Advanced path tools"> Advanced path tools
+              </label>
           <!-- Row 1: purpose · coin_type · account -->
           <div class="row-bip44-top">
             <div>
@@ -507,6 +542,8 @@
             <div id="devExtKeyResult" class="output-value" style="margin-top:10px;display:none;font-size:12px;white-space:pre-wrap;"></div>
           </div>
           <p class="hint" id="solanaPathNote" style="display:none;">Solana (501) uses path <code style="font-family:var(--mono)">m/purpose′/501′/account′/index′</code> (Ed25519). The change field is ignored.</p>
+            </div>
+          </details>
           <div class="action-buttons">
             <button type="button" id="derive" class="btn-primary">Derive</button>
             <button type="button" id="incrementIndex" class="btn-secondary">Index +1</button>
@@ -550,6 +587,8 @@
           <div id="solanaExtraWrap" style="margin-top: 14px; display: none;">
             <div class="output-label">Ed25519 extended secret (64 bytes: seed ∥ pubkey, hex)</div>
             <div class="output-value" id="solanaSecret64">—</div>
+            <div class="output-label" style="margin-top: 10px;">Solana secret key (same 64 bytes, Base58)</div>
+            <div class="output-value" id="solanaSecretBase58">—</div>
             <p class="hint" id="solanaKeyHint" style="margin-top: 8px;"></p>
           </div>
             <details class="developer-box"><summary>For developers</summary>
@@ -559,6 +598,29 @@
             <button type="button" id="printWalletBtn" class="btn-secondary" disabled>Print example backup</button>
           </div>
         </div>
+
+        <div class="card" id="walletPathCompare">
+          <div class="card-title">Compare wallet paths side by side</div>
+          <p class="hint">The first account often matches across wallets. Later accounts can differ because MetaMask numbers extra accounts at the last path level while Ledger Live numbers them at the account level.</p>
+          <div class="table-scroll">
+            <table class="guide-table">
+              <thead><tr><th>Wallet style</th><th>Chain</th><th>Path</th><th>Address for this seed</th></tr></thead>
+              <tbody>
+                <tr><td>MetaMask account 0</td><td>Ethereum</td><td><code>m/44'/60'/0'/0/0</code></td><td id="cmpAddrMm0">—</td></tr>
+                <tr><td>MetaMask account 1</td><td>Ethereum</td><td><code>m/44'/60'/0'/0/1</code></td><td id="cmpAddrMm1">—</td></tr>
+                <tr><td>Ledger Live account 0</td><td>Ethereum</td><td><code>m/44'/60'/0'/0/0</code></td><td id="cmpAddrLl0">—</td></tr>
+                <tr><td>Ledger Live account 1</td><td>Ethereum</td><td><code>m/44'/60'/1'/0/0</code></td><td id="cmpAddrLl1">—</td></tr>
+                <tr><td>Phantom / Solflare</td><td>Solana</td><td><code>m/44'/501'/0'/0'</code></td><td id="cmpAddrSolPhantom">—</td></tr>
+                <tr><td>Ledger Solana (Ledger docs)</td><td>Solana</td><td><code>m/44'/501'/0'</code></td><td id="cmpAddrSolLedger">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="action-buttons" style="margin-top:12px;">
+            <button type="button" id="comparePathsBtn" class="btn-secondary">Show addresses for this seed</button>
+          </div>
+          <div id="comparePathsOut" class="diagnostic-out" role="status"></div>
+          <p class="hint" style="margin-top:10px;">MetaMask and Ledger Live match for account 0. For Solana, Ledger support documents <code>m/44'/501'/0'</code> while Phantom-style wallets commonly use <code>m/44'/501'/0'/0'</code>. Always check your wallet's own documentation. These are public addresses only.</p>
+        </div>
       </div>
 
       <!-- VANITY -->
@@ -567,7 +629,7 @@
         <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on any web page.</p>
         <div class="card">
           <div class="card-title">
-            <span>Vanity address miner</span>
+            <span>Vanity address search</span>
             <span class="badge">EVM · fully offline</span>
           </div>
           <p class="hint">Makes random keys until an address matches your letters.</p>
@@ -593,6 +655,12 @@
           </div>
 
           <div id="vanityDiffHint" class="hint" style="margin-top:8px;"></div>
+          <div class="difficulty-chart" aria-label="How each extra hex character multiplies the search">
+            <div class="difficulty-row"><span>2 hex characters</span><span class="difficulty-bar" style="width:8%"></span><span>~256 tries</span></div>
+            <div class="difficulty-row"><span>4 hex characters</span><span class="difficulty-bar" style="width:26%"></span><span>~65,000 tries</span></div>
+            <div class="difficulty-row"><span>6 hex characters</span><span class="difficulty-bar" style="width:58%"></span><span>~16 million tries</span></div>
+            <div class="difficulty-row"><span>8 hex characters</span><span class="difficulty-bar" style="width:100%"></span><span>~4 billion tries</span></div>
+          </div>
 
           <div class="action-buttons" style="margin-top:14px;">
             <button type="button" id="vanityStart" class="btn-primary">Start searching</button>
@@ -608,8 +676,13 @@
               <div class="output-value" id="vanityAddress">—</div>
               <div class="qr-wrap" id="vanityQrHost"></div>
             </div>
-            <div class="output-label" style="margin-top:14px;">Private key (keep secret!)</div>
-            <div class="output-value" id="vanityPrivateKey">—</div>
+            <div class="action-buttons" style="margin-top:12px;">
+              <button type="button" id="vanityRevealBtn" class="btn-secondary">Reveal private key</button>
+            </div>
+            <div id="vanityPrivateKeyWrap" style="margin-top:12px;display:none;">
+              <div class="output-label">Private key (keep secret!)</div>
+              <div class="output-value" id="vanityPrivateKey">—</div>
+            </div>
           </div>
 
           <div class="warning-box" style="margin-top:16px;">
@@ -634,6 +707,12 @@
 
           <label for="brainPass">Source passphrase <span class="label-chip">hashed with SHA-256 to produce entropy</span></label>
           <textarea id="brainPass" placeholder="Type something memorable - e.g. a poem, quote, or any string. Do NOT use for real funds." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:6px;min-height:80px;"></textarea>
+          <div class="brain-samples" aria-label="Sample phrases">
+            <span class="hint">Try a sample phrase:</span>
+            <button type="button" class="btn-secondary" data-brain-sample="correct horse battery staple">correct horse battery staple</button>
+            <button type="button" class="btn-secondary" data-brain-sample="bitcoin">bitcoin</button>
+            <button type="button" class="btn-secondary" data-brain-sample="let me in">let me in</button>
+          </div>
 
           <!-- How your phrase compares to what Generate gives you.
                Deliberately a comparison, never a score: there is no pass mark
@@ -644,6 +723,13 @@
             <p class="hint" style="margin-top:10px;margin-bottom:0;">SHA-256 always emits 256 bits, but hashing cannot create randomness that was not in the input. The number above is the <strong>largest</strong> it could be, counting every string of that length in that alphabet. Real attacks never do that: they start from wordlists, substitution rules and previous breaches, so a phrase you can remember is worth far less than this in practice.</p>
           </div>
 
+          <div class="action-buttons" style="margin-top:14px;">
+            <button type="button" id="brainCompute" class="btn-primary">Derive all chains</button>
+          </div>
+          <div id="brainError" class="error" style="display:none;margin-top:8px;"></div>
+
+          <details class="more-options" id="brainMoreOptions">
+            <summary>More options: passphrase, account, index and custom path</summary>
           <div style="margin-top:14px;">
             <label for="brainBip39Pass">BIP39 passphrase <span class="label-chip">optional "25th word" applied to the derived seed phrase</span></label>
             <div class="secret-field">
@@ -673,10 +759,7 @@
             <button type="button" id="brainSyncPathBtn" class="btn-secondary" style="flex-shrink:0;">Sync from account</button>
           </div>
 
-          <div class="action-buttons" style="margin-top:14px;">
-            <button type="button" id="brainCompute" class="btn-primary">Derive all chains</button>
-          </div>
-          <div id="brainError" class="error" style="display:none;margin-top:8px;"></div>
+          </details>
 
           <div id="brainOutput" style="display:none;margin-top:18px;">
             <div class="output-label">BIP39 seed phrase (24 words - SHA-256 hash of your phrase as entropy)</div>
@@ -733,16 +816,6 @@
       <div class="tab-content" data-content="guide" role="tabpanel">
         <div class="panel-heading"><p class="eyebrow">Learn</p><h2>Chain reference</h2><p>Compare formats and supported paths before drawing conclusions from an address.</p></div>
         <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
-        <div class="card" id="addressDecoder">
-          <div class="card-title">Check a public address</div>
-          <p class="hint" style="margin-bottom:12px;">Paste a public address to see its format, network, prefix and checksum result. This runs locally. It does not look up balances, owners or transactions.</p>
-          <label for="addressDecoderInput">Public address</label>
-          <input id="addressDecoderInput" type="text" placeholder="bc1q... / 0x... / T... / cosmos1..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:6px;font-family:var(--mono);font-size:13px;">
-          <div class="action-buttons" style="margin-top:10px;">
-            <button type="button" id="addressDecoderBtn" class="btn-secondary">Inspect address</button>
-          </div>
-          <div id="addressDecoderOut" style="margin-top:12px;display:none;"></div>
-        </div>
         <div class="card">
           <div class="card-title">Blockchain derivation reference</div>
           <p class="hint" style="margin-bottom:12px;">Click any row to load that preset into Seed to address and see the real address for the seed you have loaded.</p>
@@ -775,6 +848,16 @@
             </tbody>
           </table>
         </div>
+        <div class="card" id="addressDecoder">
+          <div class="card-title">Check a public address</div>
+          <p class="hint" style="margin-bottom:12px;">Paste a public address to see its format, network, prefix and checksum result. This runs locally. It does not look up balances, owners or transactions.</p>
+          <label for="addressDecoderInput">Public address</label>
+          <input id="addressDecoderInput" type="text" placeholder="bc1q... / 0x... / T... / cosmos1..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:6px;font-family:var(--mono);font-size:13px;">
+          <div class="action-buttons" style="margin-top:10px;">
+            <button type="button" id="addressDecoderBtn" class="btn-secondary">Inspect address</button>
+          </div>
+          <div id="addressDecoderOut" style="margin-top:12px;display:none;"></div>
+        </div>
         <div class="card">
           <div class="card-title">Key observations</div>
           <ul class="list-plain">
@@ -798,8 +881,15 @@
         <div class="panel-heading"><p class="eyebrow">Try</p><h2>How it works</h2><p>Six live lessons reveal what changes at each step. Use the wallet course for the wider picture.</p></div>
         <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
 
+        <div class="learn-tabs lab-tabs" role="tablist" aria-label="How it works sections">
+          <button type="button" class="learn-tab lab-tab active" role="tab" aria-selected="true" data-learn-section="walkthrough">Walkthrough</button>
+          <button type="button" class="learn-tab lab-tab" role="tab" aria-selected="false" data-learn-section="checks">Check yourself</button>
+          <button type="button" class="learn-tab lab-tab" role="tab" aria-selected="false" data-learn-section="reference">Reference</button>
+          <button type="button" class="learn-tab lab-tab" role="tab" aria-selected="false" data-learn-section="tools">Tools and glossary</button>
+        </div>
+
         <!-- Interactive Learning Path -->
-        <div class="card">
+        <div class="card" id="learnWalkthroughCard">
           <div class="card-title">Learning Path: From Seed to Address</div>
           <p class="hint" style="margin-bottom: 16px;">Walk through the key stages of HD wallet derivation. Each step builds on the previous one.</p>
 
@@ -1181,7 +1271,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
 
 
         <!-- 3h: mixed practice across the whole walkthrough, no new script -->
-        <div class="card learn-practice">
+        <div class="card learn-practice" data-learn-group="checks">
           <div class="card-title">Practice everything at once</div>
           <p class="hint" style="margin-bottom:12px;">Each segment above ends with a few questions. These mix all six together, the way a real problem arrives, with no label telling you which part of the tree you are looking at. Answer first, then open the answer.</p>
 
@@ -1213,7 +1303,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
           </div>
         </div>
 
-        <div class="card learn-recovery" id="recoveryDetective">
+        <div class="card learn-recovery" id="recoveryDetective" data-learn-group="checks">
           <h2 class="card-title">Recovery Detective: find the old address</h2>
           <p class="hint">You restored a practice wallet, but its address differs from your old record. Find the setting that brings that address back.</p>
           <p class="warning-box">Public example only. Never send funds to these addresses. This exercise accepts no real seed phrases.</p>
@@ -1312,7 +1402,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
 
         </div>
 
-          <div class="learn-nav">
+          <div class="learn-nav" id="learnNav">
             <button type="button" class="btn-secondary" id="learnPrev" disabled>Previous</button>
             <span class="learn-progress" id="learnProgress">1 / 6</span>
             <button type="button" class="btn-secondary" id="learnNext">Next</button>
@@ -1320,14 +1410,14 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- 3g: live self-verification against official BIP vectors -->
-        <div class="card" id="verifyCard">
+        <div class="card" id="verifyCard" data-learn-group="checks">
           <div class="card-title">This page verifies itself</div>
           <p class="hint" style="margin-bottom:12px;">Trust nothing, including this tool. The checks below recompute the official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser, with the same code Seed to address uses. Every row must read PASS. A FAIL means this copy of the page is broken or has been tampered with. Do not use it. Download it again from the official repository.</p>
           <div id="learnVerifyHost"></div>
         </div>
 
         <!-- Reference: Understanding derivation paths -->
-        <div class="card">
+        <div class="card" data-learn-group="reference">
           <div class="card-title">Understanding derivation paths</div>
           <p class="hint" style="margin-bottom: 16px;">A path is a route through a tree of keys. The usual BIP44 layout:</p>
           <div class="path-preview" style="text-align:center;">m / purpose' / coin_type' / account' / change / address_index</div>
@@ -1335,7 +1425,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- Reference: Path structure breakdown -->
-        <div class="card">
+        <div class="card" data-learn-group="reference">
           <div class="card-title">Path structure breakdown</div>
           <div style="overflow-x:auto;">
           <table class="guide-table">
@@ -1358,13 +1448,13 @@ Child keys: CKD(parent, index) - child private key + child chain code
         <!-- The comparison table that used to sit here repeated the one taught in step 4,
              next to the live "same index, hardened vs normal" widget. One version only, so
              there is one place to keep correct. -->
-        <div class="card">
+        <div class="card" data-learn-group="reference">
           <div class="card-title">Hardened vs normal derivation</div>
           <p class="hint" style="margin-bottom: 0;">Taught in step 4 of How it works, with a live comparison on your own seed. Not repeated here.</p>
         </div>
 
         <!-- Reference: Common scenarios -->
-        <div class="card">
+        <div class="card" data-learn-group="reference">
           <div class="card-title">Common scenarios</div>
           <div style="padding:14px;background:var(--code-bg);border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:14px;">
             <strong style="color:var(--accent);">MetaMask Account 1, 2, 3...</strong>
@@ -1389,7 +1479,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- Reference: Important notes -->
-        <div class="card">
+        <div class="card" data-learn-group="reference">
           <div class="card-title">Important notes</div>
           <ul class="list-plain">
             <li>Same seed + same path = same keys (deterministic).</li>
@@ -1399,7 +1489,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- 3d: glossary -->
-        <div class="card">
+        <div class="card" data-learn-group="tools">
           <div class="card-title">Plain-language glossary</div>
           <p class="hint" style="margin-bottom:12px;">The jargon of this page in one place.</p>
           <dl class="glossary">
@@ -1419,7 +1509,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- 3f: FAQ -->
-        <div class="card">
+        <div class="card" data-learn-group="checks">
           <div class="card-title">Frequently asked</div>
           <details class="quiz-item"><summary>Why exactly 2048 words?</summary><p class="hint">2048 is 2<sup>11</sup>, so each word encodes exactly 11 bits with no waste. 12 words x 11 bits = 132 bits = 128 entropy + 4 checksum.</p></details>
           <details class="quiz-item"><summary>Are 12 words enough, or do I need 24?</summary><p class="hint">128 bits of entropy is already beyond any brute-force horizon; 24 words (256 bits) mainly help when you trust the phrase to survive partial exposure or want headroom against future attacks.</p></details>
@@ -1430,7 +1520,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- 3h: wordlist explorer -->
-        <div class="card">
+        <div class="card" data-learn-group="tools">
           <div class="card-title">Wordlist explorer</div>
           <p class="hint" style="margin-bottom:12px;">The 2048 words in the selected BIP39 language. Change Language in Seed to address to see another list. Type to search - the uniqueness of the first four characters is checked live below.</p>
           <label for="wordlistSearch" style="font-size:11px;">Search the wordlist</label>
@@ -1439,7 +1529,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- HD Derivation Tree Inspector -->
-        <div class="card">
+        <div class="card" data-learn-group="tools">
           <div class="card-title">HD derivation tree inspector</div>
           <p class="hint" style="margin-bottom:12px;">Step 1: click <strong>Build tree from current seed</strong> below (uses the seed phrase from Seed to address). Step 2: the root and its first branches appear. Click any node to derive its keys; click a branch node again to expand or collapse its children.</p>
           <div class="action-buttons" style="margin-bottom:12px;">
@@ -1457,7 +1547,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- Try it yourself -->
-        <div class="card">
+        <div class="card" data-learn-group="tools">
           <div class="card-title">Try it yourself</div>
           <ul class="list-plain">
             <li><strong style="color:var(--accent);">Visualize the tree</strong> - click "Build tree from current seed" above to see every derivation branch and click nodes to derive keys.</li>
@@ -1582,7 +1672,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <div class="card-title">What this toolkit does</div>
           <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Seed to address holds seed and path controls, example printing and the Physical entropy lab. How it works shows the derivation steps and tree inspector. Recovery offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only. Address and Signing Lab, Transaction Lab and Simulators are linked in the sidebar for transaction and security lessons.</p>
           <details class="developer-box"><summary>For developers</summary>
-          <p class="hint" style="margin:10px 0 0;"><strong>Stack:</strong> <code style="font-family:var(--mono);font-size:0.92em;">ethers v5</code> (BIP32 + UTXO crypto); <code style="font-family:var(--mono);font-size:0.92em;">tweetnacl</code> + inline SLIP-0010 (Solana, Sui, Aptos); <code style="font-family:var(--mono);font-size:0.92em;">qrcode</code>; <code style="font-family:var(--mono);font-size:0.92em;">@noble/hashes</code> (BLAKE2b for Sui, SHA3-256 for Aptos). UTXO chains use zero extra libraries - pure inline Bech32 + ethers primitives. Theme stored in <code style="font-family:var(--mono);font-size:0.92em;">localStorage</code>. All libraries live in <code style="font-family:var(--mono);font-size:0.92em;">src/vendor/</code> and are served from this site. The hosted release may load Cloudflare Web Analytics; downloaded copies do not. To run it air-gapped, clone the repository and open the page with any local server.</p>
+          <p class="hint" style="margin:10px 0 0;"><strong>Stack:</strong> <code style="font-family:var(--mono);font-size:0.92em;">ethers v5</code> (BIP32 + UTXO crypto); <code style="font-family:var(--mono);font-size:0.92em;">tweetnacl</code> + inline SLIP-0010 (Solana, Sui, Aptos); <code style="font-family:var(--mono);font-size:0.92em;">qrcode</code>; <code style="font-family:var(--mono);font-size:0.92em;">@noble/hashes</code> (BLAKE2b for Sui, SHA3-256 for Aptos). UTXO chains use zero extra libraries - pure inline Bech32 + ethers primitives. Theme and wallet course lesson-ID progress stored in <code style="font-family:var(--mono);font-size:0.92em;">localStorage</code>. All libraries live in <code style="font-family:var(--mono);font-size:0.92em;">src/vendor/</code> and are served from this site. The hosted release may load Cloudflare Web Analytics; downloaded copies do not. To run it air-gapped, clone the repository and open the page with any local server.</p>
           </details>
 
         </div>
@@ -1604,10 +1694,17 @@ Child keys: CKD(parent, index) - child private key + child chain code
         <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
         <p class="hint">The typo, missing-word and path helpers use the words and passphrase from Seed to address. The restore practice cards use a fixed public phrase instead. None of these helpers checks balances, proves ownership or guarantees recovery.</p>
 
+        <div class="recovery-tabs lab-tabs" role="tablist" aria-label="Recovery practice">
+          <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-recovery-section="missing">Missing word</button>
+          <button type="button" class="lab-tab" role="tab" aria-selected="false" data-recovery-section="path">Wrong path</button>
+          <button type="button" class="lab-tab" role="tab" aria-selected="false" data-recovery-section="empty">Empty wallet</button>
+          <button type="button" class="lab-tab" role="tab" aria-selected="false" data-recovery-section="puzzle">Path puzzle</button>
+        </div>
+
         <!-- Mnemonic diagnostics -->
-        <div class="card">
+        <div class="card" data-recovery-panel="missing">
           <div class="card-title">Explore seed typos and missing words</div>
-          <p class="hint" style="margin-bottom:12px;">Study typo suggestions and possible last words using a disposable phrase in Seed to address. The 12th word finder uses the first 11 words; the 24th word finder uses the first 23 words. Many endings can pass the checksum, so a match is not proof of the original wallet.</p>
+          <p class="hint" style="margin-bottom:12px;"><strong>What you do:</strong> check a typo or list possible last words. <strong>What you learn:</strong> why a checksum match is not proof of the original wallet. The 12th word finder uses the first 11 words and about 128 endings can pass the checksum. The 24th word finder uses the first 23 words.</p>
           <div class="action-buttons" style="margin-top:6px;">
             <button type="button" id="typoCheckBtn" class="btn-secondary">Check &amp; suggest fixes</button>
             <button type="button" id="find12thBtn" class="btn-secondary">List possible 12th words (first 11 words)</button>
@@ -1618,9 +1715,9 @@ Child keys: CKD(parent, index) - child private key + child chain code
         </div>
 
         <!-- Path Recovery Assistant -->
-        <div class="card">
+        <div class="card" data-recovery-panel="path">
           <div class="card-title">Compare a known address with common paths</div>
-          <p class="hint" style="margin-bottom:12px;">Compare an expected public address against 12 listed wallet paths. The search is limited: it does not scan every account or address index. No match does not prove the words are wrong.</p>
+          <p class="hint" style="margin-bottom:12px;"><strong>What you do:</strong> compare a known address with 12 common wallet paths. <strong>What you learn:</strong> why the right words can look empty on the wrong path. The search is limited: it does not scan every account or address index. No match does not prove the words are wrong.</p>
           <label for="recoveryTarget">Expected public example address</label>
           <input id="recoveryTarget" type="text" placeholder="0x... / bc1q... / T... / cosmos..." autocomplete="off" style="margin-top:6px;">
           <p class="hint" style="margin-top:6px;">Uses the example words and BIP39 passphrase from Seed to address. It makes no blockchain request.</p>
@@ -1631,9 +1728,9 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <div id="recoveryOut" style="margin-top:12px;display:none;"></div>
         </div>
 
-        <div class="card" id="restoreGuide">
+        <div class="card" id="restoreGuide" data-recovery-panel="empty">
           <div class="card-title">Why does my restored wallet look empty?</div>
-          <p class="hint" style="margin-bottom:12px;">Try the public test phrase with one setting changed at a time. A wallet can look empty when it opens a different branch from the same words.</p>
+          <p class="hint" style="margin-bottom:12px;"><strong>What you do:</strong> change one setting at a time on a public test phrase. <strong>What you learn:</strong> how passphrase, path, coin and address type change the wallet. A wallet can look empty when it opens a different branch from the same words.</p>
           <p class="warning-box">Public example only. Never type a real seed phrase into a website to test a restore.</p>
           <label for="restoreGuideChange">Change one setting.</label>
           <select id="restoreGuideChange" style="margin-top:6px;display:block;max-width:420px;">
@@ -1651,7 +1748,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <div id="restoreGuideOut" style="margin-top:12px;"></div>
         </div>
 
-        <div class="card" id="testRestore">
+        <div class="card" id="testRestore" data-recovery-panel="empty">
           <div class="card-title">Test a restore with a public phrase</div>
           <p class="hint" style="margin-bottom:12px;">A restore test checks whether the wallet rebuilds the same public keys. Record the fingerprint and first address before you restore, then compare.</p>
           <div style="padding:12px;background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px;">
@@ -1678,8 +1775,57 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <p class="warning-box">Never test a live seed in a website. Use the wallet's own restore flow on a trusted device, and use public examples here.</p>
         </div>
 
-        <div class="card" id="pathPuzzleCard">
+        <div class="card" id="recoveryDrills" data-recovery-panel="empty">
+          <div class="card-title">Recovery drills</div>
+          <p class="hint"><strong>What you do:</strong> answer two setup questions and two recovery questions. <strong>What you learn:</strong> which habits protect a backup and which checks help a restore. Practice on testnet or with public examples only. Never use real funds for a drill.</p>
+          <form id="recoveryDrillForm">
+            <fieldset class="drill-setup">
+              <legend>Setup</legend>
+              <label class="drill-question">1. You lose your phone. What protects access?
+                <select id="drillSetup1">
+                  <option value="">Choose one</option>
+                  <option value="a">A seed backup stored separately from the device.</option>
+                  <option value="b">The wallet app still open on another screen.</option>
+                  <option value="c">Calling support to reset the wallet.</option>
+                </select>
+              </label>
+              <label class="drill-question">2. A fire destroys your paper backup. What should have been true?
+                <select id="drillSetup2">
+                  <option value="">Choose one</option>
+                  <option value="a">The words were stored only in one safe place.</option>
+                  <option value="b">A second backup was kept in another location.</option>
+                  <option value="c">The passphrase was written beside the words.</option>
+                </select>
+              </label>
+            </fieldset>
+            <fieldset class="drill-recovery">
+              <legend>Recovery</legend>
+              <label class="drill-question">3. A restored wallet is empty and one word may be wrong. What first?
+                <select id="drillRecovery1">
+                  <option value="">Choose one</option>
+                  <option value="a">Buy a new wallet and ignore the old one.</option>
+                  <option value="b">Compare every word and its order with the backup and check the checksum.</option>
+                  <option value="c">Type the words into a support site.</option>
+                </select>
+              </label>
+              <label class="drill-question">4. The words are right but the restored wallet is empty after a passphrase. What is likely?
+                <select id="drillRecovery2">
+                  <option value="">Choose one</option>
+                  <option value="a">The passphrase differs; another passphrase opens another wallet.</option>
+                  <option value="b">The wallet is hacked.</option>
+                  <option value="c">The network is offline.</option>
+                </select>
+              </label>
+            </fieldset>
+            <div class="action-buttons"><button type="submit" class="btn-secondary">Check drill answers</button></div>
+            <div id="recoveryDrillOut" class="diagnostic-out" role="status"></div>
+          </form>
+          <p class="hint" style="margin-top:10px;">Scores reset when the page reloads. Nothing from these drills is stored. For practice recovery, use testnet or public examples only and never real funds.</p>
+        </div>
+
+        <div class="card" id="pathPuzzleCard" data-recovery-panel="puzzle">
           <div class="card-title">Path Puzzle</div>
+          <p class="hint"><strong>What you do:</strong> build a path from clues and a commitment. <strong>What you learn:</strong> how each segment changes the derived address.</p>
           <div id="pathPuzzleHost"></div>
         </div>
 

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Phase 3 learning and lab reshape: group Seed to address presets as Bitcoin,
+  EVM, Solana and Others, show the selected address beside the preset, close the
+  optional path card by default, add the Solana 64-byte secret in Base58, and add
+  a side-by-side MetaMask, Ledger Live and Solana path comparison. Rebuild Brain
+  Wallet Lab around the phrase box, three sample phrases and action button, with
+  the rest under More options. Hide the Vanity Lab private key behind a reveal
+  button and add a difficulty chart. Split How it works into Walkthrough, Check
+  yourself, Reference and Tools and glossary sections. Split Recovery into Missing
+  word, Wrong path, Empty wallet and Path puzzle tabs and add recovery drills with
+  in-memory setup and recovery scores. Add wallet course Correct or Not correct
+  feedback, Try it buttons, lesson-ID progress ticks in localStorage and a Clear
+  progress button, with privacy docs updated. Put the chain table before the
+  address checker. Split Address and Signing Lab, Simulators and Transaction Lab
+  into tabs, add the UTXO fee explainer, DEX summary numbers and Show the maths,
+  add the Transaction Lab step bar, flow diagram and chain tabs, hide mainnet
+  options until revealed, and keep CSP boundaries unchanged.
+
 - Phase 2 navigation and shell: add the default Start here view (`#start`), the
   Start here / Learn / Try / Labs / Practise menu, a shared lab sidebar with
   creator line, page boundary badge and sun/moon theme icons, the seed bar on

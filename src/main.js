@@ -155,7 +155,10 @@
         var pubKeyUncompressed = document.getElementById("pubKeyUncompressed");
         var solanaExtraWrap = document.getElementById("solanaExtraWrap");
         var solanaSecret64 = document.getElementById("solanaSecret64");
+        var solanaSecretBase58 = document.getElementById("solanaSecretBase58");
         var solanaKeyHint = document.getElementById("solanaKeyHint");
+        var presetPreviewValue = document.getElementById("presetPreviewValue");
+        var evmNetworkEl = document.getElementById("evmNetwork");
         var pubKeyLabel = document.getElementById("pubKeyLabel");
         var defaultAddressLabel = addressLabel ? addressLabel.textContent : "Address";
         var defaultPkLabel = pkLabel ? pkLabel.textContent : "Private key";
@@ -221,6 +224,8 @@
             var presetName = btn.getAttribute("data-preset");
             var preset = presets[presetName];
             if (!preset) return;
+            document.querySelectorAll(".btn-preset").forEach(function (b) { b.classList.remove("selected"); });
+            btn.classList.add("selected");
             purposeInput.value = preset.purpose;
             coinTypeInput.value = preset.coinType;
             accountInput.value = preset.account;
@@ -235,6 +240,13 @@
             deriveKeys();
           });
         });
+        if (evmNetworkEl) {
+          evmNetworkEl.addEventListener("change", function () {
+            var note = document.getElementById("evmNetworkNote");
+            var name = evmNetworkEl.options[evmNetworkEl.selectedIndex] ? evmNetworkEl.options[evmNetworkEl.selectedIndex].text : "Ethereum";
+            if (note) note.textContent = name + " uses the same EVM address. Gas is paid on " + name + ".";
+          });
+        }
 
         function getEffectivePath() {
           var dvt = document.getElementById("devModeToggle");
@@ -301,7 +313,9 @@
           if (pubKeyUncompressed) pubKeyUncompressed.textContent = "—";
           if (solanaExtraWrap) solanaExtraWrap.style.display = "none";
           if (solanaSecret64) solanaSecret64.textContent = "—";
+          if (solanaSecretBase58) solanaSecretBase58.textContent = "—";
           if (solanaKeyHint) solanaKeyHint.textContent = "";
+          if (presetPreviewValue) presetPreviewValue.textContent = "Pick a chain above to see the address";
           if (qrHost) qrHost.innerHTML = "";
           if (loadingDiv) loadingDiv.style.display = "none";
           clearDevDeriveExtras();
@@ -506,6 +520,7 @@
             }
             addrSpan.textContent = result.address;
             pkSpan.textContent = result.privateHex;
+            if (presetPreviewValue) presetPreviewValue.textContent = result.rawOnly ? "Raw key result shown below" : result.address;
 
             if (result.wif) {
               wifBlock.style.display = "block";
@@ -536,6 +551,13 @@
             if ((uiCoin === 501 || uiCoin === SUI_COIN_TYPE || uiCoin === APTOS_COIN_TYPE) && result.solanaSecret64Hex && solanaExtraWrap && solanaSecret64) {
               solanaExtraWrap.style.display = "block";
               solanaSecret64.textContent = result.solanaSecret64Hex;
+              if (solanaSecretBase58) {
+                try {
+                  solanaSecretBase58.textContent = base58Encode(ethers.utils.arrayify(result.solanaSecret64Hex));
+                } catch (_) {
+                  solanaSecretBase58.textContent = "—";
+                }
+              }
               if (solanaKeyHint) solanaKeyHint.textContent = result.keyFormatNote || "";
             } else if (solanaExtraWrap) {
               solanaExtraWrap.style.display = "none";
@@ -827,6 +849,10 @@
         var vanityResult = document.getElementById("vanityResult");
         var vanityAddress    = document.getElementById("vanityAddress");
         var vanityPrivateKey = document.getElementById("vanityPrivateKey");
+        var vanityPrivateKeyWrap = document.getElementById("vanityPrivateKeyWrap");
+        var vanityRevealBtn  = document.getElementById("vanityRevealBtn");
+        var lastVanityKey    = "";
+        var vanityKeyShown   = false;
         var vanityQrHost     = document.getElementById("vanityQrHost");
         var vanityDiffHint   = document.getElementById("vanityDiffHint");
         var vanityInputLabelEl = document.getElementById("vanityInputLabel");
@@ -857,13 +883,31 @@
           onFound: function (result) {
             vanityStats.textContent = "Found in " + result.attempts.toLocaleString() + " attempts (" + result.elapsed + "s)";
             vanityAddress.textContent = result.address;
-            vanityPrivateKey.textContent = result.privateKey;
+            lastVanityKey = result.privateKey;
+            vanityKeyShown = false;
+            if (vanityPrivateKey) vanityPrivateKey.textContent = "—";
+            if (vanityPrivateKeyWrap) vanityPrivateKeyWrap.style.display = "none";
+            if (vanityRevealBtn) { vanityRevealBtn.textContent = "Reveal private key"; vanityRevealBtn.setAttribute("aria-expanded", "false"); }
             vanityResult.style.display = "block";
             renderQr(vanityQrHost, result.address);
           }
         });
 
         /* Update hint when mode or pattern changes */
+        if (vanityRevealBtn) {
+          vanityRevealBtn.addEventListener("click", function () {
+            if (!lastVanityKey) return;
+            vanityKeyShown = !vanityKeyShown;
+            if (vanityPrivateKeyWrap) vanityPrivateKeyWrap.style.display = vanityKeyShown ? "block" : "none";
+            if (vanityPrivateKey) vanityPrivateKey.textContent = vanityKeyShown ? lastVanityKey : "—";
+            vanityRevealBtn.textContent = vanityKeyShown ? "Hide private key" : "Reveal private key";
+            vanityRevealBtn.setAttribute("aria-expanded", String(vanityKeyShown));
+          });
+        }
+        if (vanityStart) {
+          vanityStart.addEventListener("click", function () { lastVanityKey = ""; vanityKeyShown = false; });
+        }
+
         document.querySelectorAll("input[name='vanityMode']").forEach(function (r) {
           r.addEventListener("change", updateVanityHint);
         });
@@ -913,6 +957,15 @@
         var brainStrengthWrap = document.getElementById("brainStrengthWrap");
         var brainCompareHost = document.getElementById("brainCompareHost");
         var brainComputeRequestId = 0;
+
+        document.querySelectorAll("[data-brain-sample]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (!brainPass) return;
+            brainPass.value = btn.getAttribute("data-brain-sample") || "";
+            brainPass.dispatchEvent(new Event("input", { bubbles: true }));
+            brainPass.focus();
+          });
+        });
 
         if (brainPass) {
           brainPass.addEventListener("input", function () {
@@ -1043,6 +1096,49 @@
 
             } catch (e) {
               showFeatureError(brainError, "Brain Wallet", e);
+            }
+          });
+        }
+
+        /* ── WALLET PATH COMPARISON ─────────────────────────────────────── */
+        var comparePathsBtn = document.getElementById("comparePathsBtn");
+        var comparePathsOut = document.getElementById("comparePathsOut");
+        if (comparePathsBtn && comparePathsOut) {
+          comparePathsBtn.addEventListener("click", async function () {
+            comparePathsOut.textContent = "";
+            var mn = mnemonicInput.value.trim();
+            if (!mn) {
+              comparePathsOut.textContent = "Load a public seed phrase in Seed to address first.";
+              return;
+            }
+            var langInfo = detectMnemonicLanguageInfo(mn, false);
+            if (!langInfo) {
+              comparePathsOut.textContent = "The loaded seed phrase is not valid. Fix it before comparing paths.";
+              return;
+            }
+            var passEl = document.getElementById("bip39Pass");
+            var pass = passEl ? passEl.value : "";
+            try {
+              var ctx = getDerivationContext(mn, pass, langInfo.wordlist);
+              var rows = [
+                ["cmpAddrMm0", "m/44'/60'/0'/0/0", 44, 60],
+                ["cmpAddrMm1", "m/44'/60'/0'/0/1", 44, 60],
+                ["cmpAddrLl0", "m/44'/60'/0'/0/0", 44, 60],
+                ["cmpAddrLl1", "m/44'/60'/1'/0/0", 44, 60],
+                ["cmpAddrSolPhantom", "m/44'/501'/0'/0'", 44, 501],
+                ["cmpAddrSolLedger", "m/44'/501'/0'", 44, 501]
+              ];
+              for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                var el = document.getElementById(row[0]);
+                if (!el) continue;
+                var secp = row[3] === 501 ? "" : ctx.root.derivePath(row[1]).privateKey;
+                var res = await formatAddress(mn, row[1], row[2], row[3], secp, pass, ctx);
+                el.textContent = res.address;
+              }
+              comparePathsOut.textContent = "Addresses derived locally from the current practice seed. Only public addresses are shown.";
+            } catch (err) {
+              comparePathsOut.textContent = "Could not compare paths: " + (err && err.message ? err.message : String(err));
             }
           });
         }
@@ -1749,6 +1845,8 @@
         });
         function openVerifyChecks(e) {
           if (e) e.preventDefault();
+          var checksTab = document.querySelector('.learn-tab[data-learn-section="checks"]');
+          if (checksTab) checksTab.click();
           openTabAndScroll("learn", "verifyCard");
         }
         var openVerifyFromTrust = document.getElementById("openVerifyFromTrust");
@@ -2522,6 +2620,29 @@
             } else {
               out.textContent = "The addresses differ. Check the full address against your own record or address book before sending anything.";
             }
+          });
+        })();
+
+        /* ── RECOVERY DRILLS (in-memory only) ───────────────────────────── */
+        (function initRecoveryDrills() {
+          var form = document.getElementById("recoveryDrillForm");
+          var out = document.getElementById("recoveryDrillOut");
+          if (!form || !out) return;
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var setupAnswers = { drillSetup1: "a", drillSetup2: "b" };
+            var recoveryAnswers = { drillRecovery1: "b", drillRecovery2: "a" };
+            var setupScore = 0;
+            var recoveryScore = 0;
+            Object.keys(setupAnswers).forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el && el.value === setupAnswers[id]) setupScore++;
+            });
+            Object.keys(recoveryAnswers).forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el && el.value === recoveryAnswers[id]) recoveryScore++;
+            });
+            out.textContent = "Setup score: " + setupScore + " / 2. Recovery score: " + recoveryScore + " / 2. Scores stay in memory and reset when the page reloads. Nothing is stored.";
           });
         })();
       });

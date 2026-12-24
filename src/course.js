@@ -8,6 +8,26 @@
     const lesson = document.getElementById('courseLesson');
     const search = document.getElementById('courseSearch');
     const count = document.getElementById('courseCount');
+    const progressText = document.getElementById('courseProgressText');
+    const progressClear = document.getElementById('courseProgressClear');
+    const PROGRESS_KEY = 'keysense-course-progress-v1';
+    const completed = new Set();
+    try {
+      const savedIds = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+      if (Array.isArray(savedIds)) savedIds.forEach(id => {
+        if (KEYSENSE_COURSE.some(item => item.id === id)) completed.add(String(id));
+      });
+    } catch (_) {}
+    function saveProgress() {
+      try {
+        if (completed.size) localStorage.setItem(PROGRESS_KEY, JSON.stringify(Array.from(completed)));
+        else localStorage.removeItem(PROGRESS_KEY);
+      } catch (_) {}
+    }
+    function updateProgressSummary() {
+      if (progressText) progressText.textContent = completed.size + ' of ' + KEYSENSE_COURSE.length + ' lessons ticked';
+    }
+    function isComplete(data) { return completed.has(data.id); }
     let current = 0;
     function node(tag, text, cls) {
       const el = document.createElement(tag);
@@ -24,6 +44,7 @@
     function home() {
       lesson.hidden = true; catalog.hidden = false;
       document.getElementById('courseOverview').hidden = false;
+      renderCatalog();
       focusHeading(document.getElementById('courseTitle'));
     }
     function openPractice(practice) {
@@ -43,6 +64,11 @@
       paragraph(lesson, data.stage + ' / Lesson ' + (index + 1) + ' of ' + KEYSENSE_COURSE.length, 'eyebrow');
       const title = node('h2', data.title, 'lesson-title'); lesson.appendChild(title);
       paragraph(lesson, data.outcome, 'lesson-outcome');
+      const progressNote = node('p', isComplete(data)
+        ? 'Completed. This lesson is ticked in your browser.'
+        : 'Not ticked yet. Answer the check correctly to add a tick.', 'lesson-progress-note' + (isComplete(data) ? ' is-complete' : ''));
+      progressNote.id = 'lessonProgressNote';
+      lesson.appendChild(progressNote);
       const concept = node('section', undefined, 'lesson-concept');
       concept.appendChild(node('h3', 'The core idea')); paragraph(concept, data.concept); lesson.appendChild(concept);
       const body = node('section', undefined, 'lesson-prose');
@@ -93,6 +119,13 @@
         feedback.dataset.correct = String(correct);
         markAnswer(answerLabels[data.answer], 'correct', 'Correct answer');
         if (!correct) markAnswer(answerLabels[picked], 'wrong', 'Your answer');
+        if (correct) {
+          completed.add(data.id);
+          saveProgress();
+          updateProgressSummary();
+          progressNote.textContent = 'Completed. This lesson is ticked in your browser.';
+          progressNote.classList.add('is-complete');
+        }
       });
       form.addEventListener('change', () => { feedback.textContent = ''; delete feedback.dataset.correct; clearAnswerMarks(); });
       lesson.appendChild(form);
@@ -123,7 +156,7 @@
       const transfer = node('section', undefined, 'lesson-transfer');
       transfer.appendChild(node('h3', 'Apply it without the tool')); paragraph(transfer, data.transfer);
       paragraph(transfer, 'Explain your answer aloud or on paper. Name the assumptions and the evidence you would need. A quiz answer alone is not proof of mastery.', 'hint'); lesson.appendChild(transfer);
-      lesson.appendChild(button(data.practice.label + ' →', () => openPractice(data.practice), 'btn-secondary lesson-practice'));
+      lesson.appendChild(button('Try it: ' + data.practice.label + ' →', () => openPractice(data.practice), 'btn-secondary lesson-practice'));
       const references = node('section', undefined, 'lesson-sources'); references.appendChild(node('h3', 'Read the source'));
       paragraph(references, 'These links open external documentation. The lesson itself works offline.', 'hint');
       data.sources.forEach(([label, url]) => { const a = node('a', label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; references.appendChild(a); });
@@ -135,19 +168,27 @@
     }
     function renderCatalog() {
       const query = search.value.trim().toLowerCase(); catalog.replaceChildren(); let visible = 0;
+      updateProgressSummary();
       KEYSENSE_COURSE.forEach((data, i) => {
         if (!(data.title + ' ' + data.outcome + ' ' + data.stage + ' ' + data.body.join(' ') + ' ' + data.deeper + ' ' + (data.caseStudy ? Object.values(data.caseStudy).flat().join(' ') : '')).toLowerCase().includes(query)) return;
         visible++;
-        const row = button('', () => renderLesson(i), 'course-row');
+        const done = isComplete(data);
+        const row = button('', () => renderLesson(i), 'course-row' + (done ? ' is-complete' : ''));
+        row.setAttribute('aria-label', data.title + (done ? ', completed' : ''));
         row.appendChild(node('span', String(i + 1).padStart(2, '0'), 'course-number'));
         const copy = node('span', undefined, 'course-row-copy'); copy.appendChild(node('span', data.stage, 'course-stage')); copy.appendChild(node('strong', data.title)); copy.appendChild(node('span', data.outcome, 'course-outcome')); row.appendChild(copy);
-        const arrow = node('span', '↗', 'course-arrow'); arrow.setAttribute('aria-hidden', 'true'); row.appendChild(arrow); catalog.appendChild(row);
+        const arrow = node('span', done ? '✓' : '↗', 'course-arrow' + (done ? ' is-done' : '')); arrow.setAttribute('aria-hidden', 'true'); row.appendChild(arrow); catalog.appendChild(row);
       });
       count.textContent = visible + ' of ' + KEYSENSE_COURSE.length + ' lessons';
       if (!visible) paragraph(catalog, 'No matching lesson. Try “keys”, “fees”, “backup” or “signing”.', 'course-empty');
     }
     search.addEventListener('input', renderCatalog);
     document.getElementById('courseStart').addEventListener('click', () => renderLesson(0));
+    if (progressClear) progressClear.addEventListener('click', () => {
+      completed.clear();
+      saveProgress();
+      renderCatalog();
+    });
     renderCatalog();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCourse);

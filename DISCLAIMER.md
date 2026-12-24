@@ -19,7 +19,7 @@ expertise.
 
 ## Transaction, signing and protocol labs
 
-Wallet Lab derives addresses and signs locally on an offline page. A private key
+Address and Signing Lab derives addresses and signs locally on an offline page. A private key
 entered there stays in page memory and can still be exposed by a compromised device,
 browser extension, copying, screenshot or printer. Use public test keys or disposable
 keys. Transaction Lab accepts only already signed transactions, can broadcast them
@@ -28,7 +28,7 @@ txid, signature or accepted RPC response is not confirmation, ownership, safety 
 success. Public RPCs and explorers have their own terms, privacy practices and
 failures. UTXO values and fee suggestions from a public provider are provider data
 and may be wrong; verify them in an independent node or explorer before using real
-funds. Protocol Lab uses dummy data for sweep, send, replace-by-fee, atomic swap
+funds. Simulators use dummy data for sweep, send, replace-by-fee, atomic swap
 and DEX simulations; it does not execute a real swap, operate a DEX, run an atomic
 swap service or model every edge case. KeySense does not create or manage wallets,
 custody funds or check balances.

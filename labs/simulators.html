@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
-  <link rel="stylesheet" href="../src/layout.css?v=d706def1">
+  <link rel="stylesheet" href="../src/layout.css?v=235733bd">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
   <script defer src="../src/site-nav.js?v=c28b1d97"></script>
@@ -19,12 +19,12 @@
   <script defer src="../src/html-escape.js?v=bf756224"></script>
   <script defer src="../src/secure-random.js?v=7eb43414"></script>
   <script defer src="../src/crypto-utils.js?v=04763fcd"></script>
-  <script defer src="../src/labs-shell.js?v=66bfa3fa"></script>
+  <script defer src="../src/labs-shell.js?v=395afee5"></script>
   <script defer src="../src/mock-chain-sim.js?v=545332d6"></script>
   <script defer src="../src/atomic-swap-lab.js?v=2babdff4"></script>
-  <script defer src="../src/dex-swap-lab.js?v=fba43706"></script>
+  <script defer src="../src/dex-swap-lab.js?v=88f6f441"></script>
   <script defer src="../src/tx-sim-lab.js?v=cf8fd817"></script>
-  <script defer src="../src/simulators-init.js?v=e7ca5ccf"></script>
+  <script defer src="../src/simulators-init.js?v=188e1e45"></script>
 </head>
 <body class="lab-page" data-lab-page="simulators">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -55,23 +55,44 @@
 
     <p class="page-safety-line">Offline dummy data only. Nothing here creates a wallet, signs a transaction or touches a network.</p>
 
+    <div class="lab-tabs" role="tablist" aria-label="Simulators">
+      <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-lab-group="sim" data-lab-tab="send">Send and replace fee</button>
+      <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-group="sim" data-lab-tab="atomic">Atomic swap</button>
+      <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-group="sim" data-lab-tab="dex">DEX swap</button>
+    </div>
+
     <div class="warning-box" style="margin-bottom:20px;">
       <p><strong>Simulation only.</strong> These are local teaching models with invented data. They do not create a wallet, sign a transaction, broadcast, trade, run a real atomic swap or execute a DEX swap. The rules are simplified for learning; real protocols have more edge cases.</p>
     </div>
 
-    <div class="card" id="txSimCard">
-      <div class="card-title">Live simulator: sweep, send and replace-by-fee</div>
-      <div id="txSimHost"></div>
+    <div class="lab-panel" data-lab-group="sim" data-lab-panel="send" hidden>
+      <div class="card" id="utxoFeeExplainer">
+        <div class="card-title">Inputs, outputs, change and fee</div>
+        <div class="utxo-flow">
+          <div class="utxo-box"><strong>Inputs</strong><span>UTXOs you spend</span></div>
+          <span class="tx-flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="utxo-box"><strong>Outputs</strong><span>Payment to the recipient</span><span>Change back to you</span><span>Fee to the miner</span></div>
+        </div>
+        <p class="hint">Fee = total inputs minus total outputs. Change normally goes to a new address you control. Reusing one address or merging many UTXOs can link your history and leak privacy.</p>
+      </div>
+      <div class="card" id="txSimCard">
+        <div class="card-title">Live simulator: sweep, send and replace-by-fee</div>
+        <div id="txSimHost"></div>
+      </div>
     </div>
 
-    <div class="card" id="atomicSwapCard">
-      <div class="card-title">Live simulator: atomic swap with hashlock and timelock</div>
-      <div id="atomicSwapHost"></div>
+    <div class="lab-panel" data-lab-group="sim" data-lab-panel="atomic" hidden>
+      <div class="card" id="atomicSwapCard">
+        <div class="card-title">Live simulator: atomic swap with hashlock and timelock</div>
+        <div id="atomicSwapHost"></div>
+      </div>
     </div>
 
-    <div class="card" id="dexSwapCard">
-      <div class="card-title">Live simulator: DEX swap, approvals and sandwich risk</div>
-      <div id="dexSwapHost"></div>
+    <div class="lab-panel" data-lab-group="sim" data-lab-panel="dex" hidden>
+      <div class="card" id="dexSwapCard">
+        <div class="card-title">Live simulator: DEX swap, approvals and sandwich risk</div>
+        <div id="dexSwapHost"></div>
+      </div>
     </div>
 
     <div class="lab-footer">

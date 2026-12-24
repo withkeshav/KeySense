@@ -46,8 +46,8 @@ ethers". That is correct and expected.
 
 ### Explicit non-goals of the software
 
-- It never persists a key. `localStorage` holds one value, the theme preference. Wallet Lab keeps a key only in page memory until cleared or the page is left.
-- It does not create or manage wallets, run a DEX, operate an atomic swap service or store funds. The offline Wallet Lab signs a local Bitcoin request; Transaction Lab only accepts and broadcasts already signed transactions; Protocol Lab uses dummy data.
+- It never persists a key. `localStorage` holds the theme preference and the wallet course lesson-ID progress list only. No answer, score, seed or key is stored there. Address and Signing Lab keeps a key only in page memory until cleared or the page is left.
+- It does not create or manage wallets, run a DEX, operate an atomic swap service or store funds. The offline Address and Signing Lab signs a local Bitcoin request; Transaction Lab only accepts and broadcasts already signed transactions; Simulators use dummy data.
 - The offline pages (`index.html`, `labs/wallet-lab.html`, `labs/simulators.html`) make no network requests after load and ship `connect-src 'none'`. `labs/transactions.html` allows only its listed public RPC and fee hosts, only after a button click. The `--hosted` package adds Cloudflare Web Analytics allowances only to `index.html`; it injects no tracker itself and leaves the lab pages strict.
 
 ---
@@ -59,8 +59,8 @@ ethers". That is correct and expected.
 1. The mnemonic and optional BIP39 passphrase, typed or generated, held in DOM input values.
 2. The 512-bit BIP39 seed, transiently in memory during derivation.
 3. Derived private keys, WIF, and extended private keys, rendered into DOM text nodes and onto
-   the printable paper wallet. Wallet Lab also handles a disposable WIF or hex key in page memory.
-4. Signed raw transactions and public UTXO or fee data entered in Transaction Lab and Wallet Lab.
+   the printable paper wallet. Address and Signing Lab also handles a disposable WIF or hex key in page memory.
+4. Signed raw transactions and public UTXO or fee data entered in Transaction Lab and Address and Signing Lab.
 5. The clipboard, when the user copies any of the above.
 
 ### In scope adversaries

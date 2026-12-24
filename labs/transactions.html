@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
-  <link rel="stylesheet" href="../src/layout.css?v=d706def1">
+  <link rel="stylesheet" href="../src/layout.css?v=235733bd">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
   <script defer src="../src/site-nav.js?v=c28b1d97"></script>
@@ -21,8 +21,8 @@
   <script defer src="../src/crypto-utils.js?v=04763fcd"></script>
   <script defer src="../src/address-decoder.js?v=f4321f20"></script>
   <script defer src="../src/btc-tx.js?v=fb452a74"></script>
-  <script defer src="../src/labs-shell.js?v=66bfa3fa"></script>
-  <script defer src="../src/tx-lab.js?v=f5a54d92"></script>
+  <script defer src="../src/labs-shell.js?v=395afee5"></script>
+  <script defer src="../src/tx-lab.js?v=20a1f762"></script>
 </head>
 <body class="lab-page" data-lab-page="transactions">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -53,10 +53,34 @@
 
     <p class="page-safety-line">Public examples only. Never enter a seed phrase or private key. This page goes online only when you click.</p>
 
+    <div class="tx-overview">
+      <ol class="tx-step-bar" aria-label="Transaction steps">
+        <li><span class="tx-step-num">1</span><strong>Build</strong><span>Compose the request</span></li>
+        <li><span class="tx-step-num">2</span><strong>Sign</strong><span>Sign offline in Address and Signing Lab</span></li>
+        <li><span class="tx-step-num">3</span><strong>Review</strong><span>Decode and check every field</span></li>
+        <li><span class="tx-step-num">4</span><strong>Send</strong><span>Confirm, then broadcast</span></li>
+      </ol>
+      <div class="tx-flow-diagram" aria-label="Round trip between Transaction Lab and the offline signer">
+        <div class="tx-flow-box"><strong>Transaction Lab</strong><span>Build request</span></div>
+        <span class="tx-flow-arrow" aria-hidden="true">&rarr;</span>
+        <div class="tx-flow-box"><strong>Address and Signing Lab</strong><span>Review and sign offline</span></div>
+        <span class="tx-flow-arrow" aria-hidden="true">&rarr;</span>
+        <div class="tx-flow-box"><strong>Transaction Lab</strong><span>Review, confirm and send</span></div>
+      </div>
+      <label class="mainnet-toggle"><input type="checkbox" id="txShowMainnet"> Show mainnet options. Test networks are listed first and selected by default.</label>
+    </div>
+
+    <div class="lab-tabs" role="tablist" aria-label="Transaction chain">
+      <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-lab-group="txchain" data-lab-tab="btc">Bitcoin</button>
+      <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-group="txchain" data-lab-tab="evm">EVM</button>
+      <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-group="txchain" data-lab-tab="sol">Solana</button>
+    </div>
+
     <div class="warning-box" style="margin-bottom:20px;">
       <p><strong>Network and privacy notice:</strong> This page is separate from the offline KeySense pages. It contacts the selected public API only after you click a button. Addresses and signed transactions can reveal your address, IP address and transaction details to those providers. UTXO values and fee suggestions come from the selected provider and are not independently verified; confirm them in a node or explorer before using real funds. Use testnet or public examples first. Never type a private key or seed phrase here. Broadcasting is irreversible once a transaction is mined.</p>
     </div>
 
+    <div class="lab-panel" data-lab-group="txchain" data-lab-panel="btc" hidden>
     <div class="card" id="btcCompose">
       <div class="card-title">Compose a Bitcoin signing request</div>
       <p class="hint">Enter a public address you control (or the public example address), fetch its UTXOs from mempool.space, set the payment details, and produce a signing request. UTXO values and fee suggestions are provider data, not verified chain facts. The request contains public data only and is signed in the offline Address and Signing Lab.</p>
@@ -66,7 +90,7 @@
           <select id="txBtcNetwork">
             <option value="testnet">Bitcoin testnet (practice first)</option>
             <option value="signet">Bitcoin signet</option>
-            <option value="mainnet">Bitcoin mainnet</option>
+            <option value="mainnet" data-mainnet disabled>Bitcoin mainnet</option>
           </select>
         </div>
         <div>
@@ -119,7 +143,7 @@
       <select id="txBtcBroadcastNetwork">
         <option value="testnet">Bitcoin testnet</option>
         <option value="signet">Bitcoin signet</option>
-        <option value="mainnet">Bitcoin mainnet</option>
+        <option value="mainnet" data-mainnet disabled>Bitcoin mainnet</option>
       </select>
       <label for="txBtcRawInput">Signed raw transaction (hex)</label>
       <textarea id="txBtcRawInput" rows="4" autocomplete="off" spellcheck="false" placeholder="020000000001..."></textarea>
@@ -138,13 +162,17 @@
       <div id="txBtcBroadcastOut"></div>
     </div>
 
+    </div><!-- /btc panel -->
+
+    <div class="lab-panel" data-lab-group="txchain" data-lab-panel="evm" hidden>
+    <p class="lab-panel-note"><strong>Available now:</strong> decode, review and broadcast an already signed EVM transaction. Sepolia is first. Offline EVM signing and Sepolia compose arrive in the next phase.</p>
     <div class="card" id="evmBroadcast">
       <div class="card-title">Review and broadcast a signed EVM transaction</div>
       <p class="hint">Ethereum and compatible networks use the same signed raw transaction format with a chain ID. Paste a signed raw transaction, decode its fields, check the chain ID, then broadcast only if it matches the selected network. Contract calldata is shown but not interpreted; check it in your wallet or with the contract documentation.</p>
       <label for="txEvmNetwork">EVM network</label>
       <select id="txEvmNetwork">
         <option value="sepolia">Ethereum Sepolia testnet (chain 11155111)</option>
-        <option value="ethereum">Ethereum mainnet (chain 1)</option>
+        <option value="ethereum" data-mainnet disabled>Ethereum mainnet (chain 1)</option>
       </select>
       <label for="txEvmRawInput">Signed raw transaction (hex)</label>
       <textarea id="txEvmRawInput" rows="4" autocomplete="off" spellcheck="false" placeholder="0x02... or 0xf8..."></textarea>
@@ -163,13 +191,17 @@
       <div id="txEvmBroadcastOut"></div>
     </div>
 
+    </div><!-- /evm panel -->
+
+    <div class="lab-panel" data-lab-group="txchain" data-lab-panel="sol" hidden>
+    <p class="lab-panel-note"><strong>Available now:</strong> validate, review and broadcast an already signed Solana transaction. Devnet is first. Offline Solana signing and devnet compose arrive in the next phase.</p>
     <div class="card" id="solBroadcast">
       <div class="card-title">Review and broadcast a signed Solana transaction</div>
       <p class="hint">Paste a signed Solana transaction in base64. This version checks the encoding and extracts the first signature; it does not decode program instructions. Review the transaction in your wallet before signing. Solana transactions expire with their recent blockhash, so broadcast promptly after signing.</p>
       <label for="txSolNetwork">Solana network</label>
       <select id="txSolNetwork">
         <option value="devnet">Solana devnet</option>
-        <option value="mainnet">Solana mainnet-beta</option>
+        <option value="mainnet" data-mainnet disabled>Solana mainnet-beta</option>
       </select>
       <label for="txSolRawInput">Signed transaction (base64)</label>
       <textarea id="txSolRawInput" rows="4" autocomplete="off" spellcheck="false" placeholder="Base64 signed Solana transaction"></textarea>
@@ -186,6 +218,8 @@
       <p id="txSolBroadcastStatus" class="status" role="status"></p>
       <div id="txSolBroadcastOut"></div>
     </div>
+
+    </div><!-- /sol panel -->
 
     <div class="lab-footer">
       <p>For learning and controlled testing. KeySense never creates wallets, stores private keys, signs on this page or checks balances. See <a href="../PRIVACY.md">Privacy</a>, <a href="../SECURITY.md">Security</a> and <a href="../DISCLAIMER.md">Disclaimer</a>.</p>

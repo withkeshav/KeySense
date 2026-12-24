@@ -1,6 +1,6 @@
 # Learn Research
 
-This page explains the research behind the Key paths tab: what we are trying to find out, what we
+This page explains the research behind the How it works tab: what we are trying to find out, what we
 measured, what the evidence says, and how you can reproduce or challenge any of it.
 
 Status: research in the open. The evidence briefs, curriculum, visual system reference and
@@ -10,7 +10,7 @@ run.
 
 ## Why this exists
 
-The Key paths tab teaches how a seed phrase becomes an address. Most people who read it can repeat
+The How it works tab teaches how a seed phrase becomes an address. Most people who read it can repeat
 the steps, and that is not the same thing as understanding it. So we asked three narrow questions and
 went looking for evidence rather than opinion.
 

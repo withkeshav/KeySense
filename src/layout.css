@@ -265,3 +265,66 @@ body > footer { margin-left: var(--rail-width); border-top: 1px solid var(--bord
 @media (max-width: 760px) {
   .header-side { flex-direction: row !important; align-items: center !important; }
 }
+
+/* Phase 3 page reshaping */
+.preset-groups { display: grid; gap: 16px; }
+.preset-group-title { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.preset-grid-compact { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.evm-preset-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.evm-network-field { flex: 0 1 200px; min-width: 170px; }
+.evm-network-field label { margin-bottom: 4px; }
+.evm-preset-row .btn-preset { flex: 1 1 240px; }
+.btn-preset.selected { border-color: var(--accent); background: var(--accent-soft); }
+.preset-preview { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--code-bg); }
+.preset-preview .output-value { margin-top: 4px; }
+.optional-path { border: 0; }
+.optional-path-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; font-family: var(--editorial); font-size: 22px; font-weight: 500; line-height: 1.2; color: var(--text); min-height: 44px; }
+.optional-path-summary .badge { font-family: var(--mono); }
+.optional-path-summary:focus-visible { outline: 2px solid var(--viz-public); outline-offset: 4px; }
+.optional-path-body { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); }
+.brain-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.brain-samples .btn-secondary { font-size: 12px; min-height: 36px; padding: 6px 10px; }
+.more-options { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--code-bg); }
+.more-options summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.more-options summary:focus-visible { outline: 2px solid var(--viz-public); outline-offset: 3px; }
+.difficulty-chart { margin-top: 14px; display: grid; gap: 8px; }
+.difficulty-row { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) minmax(100px, 150px); gap: 10px; align-items: center; font-size: 12px; color: var(--text-muted); }
+.difficulty-bar { display: block; height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--warning)); min-width: 8px; }
+.lab-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin: 0 0 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.lab-tab { min-height: 40px; padding: 8px 14px; border: 0; border-radius: 4px; background: transparent; color: var(--text-muted); font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; }
+.lab-tab:hover { color: var(--text); background: var(--code-bg); }
+.lab-tab.active { color: var(--accent); background: var(--accent-soft); }
+.lab-panel[hidden], [data-learn-group][hidden], [data-recovery-panel][hidden], .learn-nav[hidden], .card[hidden] { display: none !important; }
+.lab-panel-note { margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; background: var(--code-bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+.tx-overview { margin-bottom: 18px; }
+.tx-step-bar { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tx-step-bar li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); min-width: 0; }
+.tx-step-num { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.tx-step-bar strong { color: var(--text); font-size: 14px; }
+.tx-step-bar span:last-child { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+.tx-flow-diagram, .utxo-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+.tx-flow-box, .utxo-box { flex: 1 1 170px; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--code-bg); font-size: 13px; }
+.tx-flow-box strong, .utxo-box strong { color: var(--text); }
+.tx-flow-box span, .utxo-box span { color: var(--text-muted); line-height: 1.45; }
+.tx-flow-arrow { align-self: center; color: var(--accent); font-size: 20px; font-weight: 700; }
+.mainnet-toggle { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text); }
+.mainnet-toggle input { margin-top: 3px; }
+.dex-maths { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--code-bg); }
+.dex-maths summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.dex-maths summary:focus-visible { outline: 2px solid var(--viz-public); outline-offset: 3px; }
+.lesson-progress-note { font-size: 13px; color: var(--text-muted); margin: -14px 0 24px; }
+.lesson-progress-note.is-complete { color: var(--success); font-weight: 600; }
+.course-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--text-muted); }
+.course-progress .btn-secondary { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+.course-row.is-complete .course-arrow.is-done { color: var(--success); font-weight: 700; }
+.course-row.is-complete .course-number { color: var(--success); }
+.drill-question { display: block; margin: 12px 0; font-weight: 600; }
+.drill-question select { margin-top: 6px; }
+#recoveryDrillForm fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+#recoveryDrillForm legend { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+@media (max-width: 760px) {
+  .tx-step-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .difficulty-row { grid-template-columns: 1fr; gap: 4px; }
+  .difficulty-bar { width: 100% !important; max-width: 100%; }
+  .tx-flow-arrow { display: none; }
+}

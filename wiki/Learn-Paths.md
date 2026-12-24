@@ -1,22 +1,21 @@
-# Wallet learning and Key paths
+# Wallet learning and How it works
 
 Start in **Wallet course** for twenty lessons covering custody, keys, transactions,
 fees, approvals, backups, hardware signing, multisig, smart accounts, privacy and
 cross-chain risks. Search the course by topic. Each lesson includes an example,
 limits, an explained knowledge check, an independent reasoning task and source links.
-Course answers are not saved and opening a page does not mark it mastered.
+Course answers are not saved. Completion ticks store lesson IDs in browser localStorage only, with a Clear progress button. Opening a page does not mark it mastered.
 
-Use **Key paths** for the existing live derivation walkthrough below. **Home**
-contains the key tools and the nine BIP39 wordlists. **Advanced practice** contains
-the existing typo, missing-word and limited path-comparison helpers, formerly
-labelled Experiments (alpha), plus the restore-mismatch guide, test-restore
-comparison and Path Puzzle. These tools accept disposable examples only; they
-are not a full recovery service.
+Use **How it works** for the live derivation walkthrough below. **Seed to address**
+contains the key tools and the nine BIP39 wordlists. **Recovery** contains tabs for
+Missing word, Wrong path, Empty wallet and Path puzzle, plus the restore-mismatch
+guide, test-restore comparison and recovery drills. These tools accept disposable
+examples only; they are not a full recovery service.
 
-In the menu, **Wallet course** and **Blockchain guide** are under Learning.
-**Home**, **Key paths** and **Advanced practice** are under Tools. **Labs** holds
-Vanity Lab, Brain Wallet Lab, Wallet Lab, Transaction Lab and Protocol Lab; see
-[Labs](Labs.md).
+In the menu, **Wallet course** and **Chain reference** are under Learn. **Seed to
+address**, **How it works** and **Wallet looks empty?** are under Try. **Labs**
+holds the Addresses and Sign and send groupings plus Simulators; **Practise**
+holds Recovery and Scam drills. See [Labs](Labs.md).
 
 See the [curriculum map](../docs/learn-research/CURRICULUM.md) for coverage,
 tool connections and the advanced topics that still require specialist study.
@@ -38,7 +37,7 @@ Each step computes live values from the loaded seed and falls back to the standa
 
 - Step 1: entropy hex, each word's 11-bit index, checksum bits picked out on the last word.
 - Step 2: 512-bit PBKDF2 seed, master private key, chain code.
-- Step 3: current Home path resolved segment by segment.
+- Step 3: current Seed to address path resolved segment by segment.
 - Step 4: same index derived hardened and normal, side by side.
 - Step 5: private-key-to-address pipeline for Ethereum and Bitcoin Native SegWit with intermediate hashes.
 
@@ -52,11 +51,11 @@ Edit the last word of the seed and watch the checksum pass or fail live, with th
 
 ## Path builder sliders
 
-`learnPathAccount` and `learnPathIndex` are a read only preview. Moving them never changes the Home. They show how the account and index segments reshape a Bitcoin path.
+`learnPathAccount` and `learnPathIndex` are a read only preview. Moving them never changes Seed to address. They show how the account and index segments reshape a Bitcoin path.
 
 ## Empty wallet task buttons
 
-`learnTryLegacyBtn` loads `m/44'/0'/0'/0/0` and `learnTryNativeBtn` loads `m/84'/0'/0'/0/0` into the Home using the same presets as Step 2 there. Same seed, same account, Legacy vs Native SegWit defaults, two different addresses.
+`learnTryLegacyBtn` loads `m/44'/0'/0'/0/0` and `learnTryNativeBtn` loads `m/84'/0'/0'/0/0` into Seed to address using the same presets as Step 2 there. Same seed, same account, Legacy vs Native SegWit defaults, two different addresses.
 
 ## Quizzes
 
@@ -77,11 +76,11 @@ Choose a format, compare the address, then explain why it changed. The example
 keeps the words, passphrase, network, account and address index fixed. The format
 choices use different standard wallet paths, so the key changes too.
 
-This exercise uses public test words only. It does not read the seed in the Home
-tab, accept private input, check balances or save progress. Never fund its example
+This exercise uses public test words only. It does not read the seed in Seed to
+address, accept private input, check balances or save progress. Never fund its example
 addresses. Hints and corrected answers are labelled as completion with help.
 
-## Restore practice in Advanced practice
+## Restore practice in Recovery
 
 The restore-mismatch guide changes one setting at a time for the public test
 phrase: passphrase, Bitcoin purpose, account, address index, coin type or a
@@ -93,6 +92,6 @@ the public example, changes one setting, then compares the restored result. It
 teaches the difference between an identity check and spend control. Both use only
 public fixtures, check no balances and save no progress.
 
-The same Advanced practice tab holds the Path Puzzle card, which picks a bounded
+The same Recovery view holds the Path Puzzle tab, which picks a bounded
 path plus salt and displays a SHA-256 commitment. It is practice only and does not
 turn a path into a wallet password.

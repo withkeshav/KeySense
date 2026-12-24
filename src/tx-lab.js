@@ -630,6 +630,26 @@
     wireBitcoinBroadcast();
     wireEvm();
     wireSolana();
+    if (window.initKeySenseLabTabs) window.initKeySenseLabTabs('txchain', { defaultTab: 'btc', hashNames: { btc: 'btc', evm: 'evm', sol: 'sol' } });
+    var showMainnet = $('txShowMainnet');
+    function syncMainnetOptions() {
+      var on = !!(showMainnet && showMainnet.checked);
+      var options = document.querySelectorAll('option[data-mainnet]');
+      Array.prototype.forEach.call(options, function (option) { option.disabled = !on; });
+      if (!on) {
+        ['txBtcNetwork', 'txBtcBroadcastNetwork', 'txEvmNetwork', 'txSolNetwork'].forEach(function (id) {
+          var select = $(id);
+          if (select && select.value === 'mainnet' || select && select.value === 'ethereum') {
+            var testOption = Array.prototype.find.call(select.options, function (option) { return !option.disabled; });
+            if (testOption) select.value = testOption.value;
+          }
+        });
+      }
+    }
+    if (showMainnet) showMainnet.addEventListener('change', syncMainnetOptions);
+    // Mainnet options stay disabled until the checkbox is ticked. Programmatic
+    // test setup can still assign a value; user interaction cannot select them yet.
+    document.querySelectorAll('option[data-mainnet]').forEach(function (option) { option.disabled = true; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
