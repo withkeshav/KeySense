@@ -4,25 +4,28 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="author" content="Keshav Maheshwari - https://www.withkeshav.com">
-  <meta name="description" content="KeySense Address and Signing Lab: offline address format explanations and local Bitcoin signing practice.">
+  <meta name="description" content="KeySense Address and Signing Lab: offline address format explanations and local Bitcoin, EVM and Solana signing practice.">
   <title>KeySense - Address and Signing Lab</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
-  <link rel="stylesheet" href="../src/layout.css?v=235733bd">
+  <link rel="stylesheet" href="../src/layout.css?v=0e9b16dd">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
   <script defer src="../src/site-nav.js?v=c28b1d97"></script>
   <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
+  <script defer src="../src/vendor/tweetnacl-1.0.3-nacl-fast.min.js?v=3ec535c0"></script>
   <script defer src="../src/constants.js?v=7c6d1ce9"></script>
   <script defer src="../src/html-escape.js?v=bf756224"></script>
   <script defer src="../src/secure-random.js?v=7eb43414"></script>
   <script defer src="../src/crypto-utils.js?v=04763fcd"></script>
   <script defer src="../src/address-decoder.js?v=f4321f20"></script>
   <script defer src="../src/btc-tx.js?v=fb452a74"></script>
+  <script defer src="../src/evm-signer.js?v=3a5d2033"></script>
+  <script defer src="../src/solana-tx.js?v=c8f04466"></script>
   <script defer src="../src/labs-shell.js?v=395afee5"></script>
-  <script defer src="../src/wallet-lab.js?v=f1d01d1b"></script>
+  <script defer src="../src/wallet-lab.js?v=60f58b73"></script>
 </head>
 <body class="lab-page" data-lab-page="wallet">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -46,22 +49,21 @@
       <div class="lab-heading-copy">
         <p class="eyebrow">Labs</p>
         <h1>Address and Signing Lab</h1>
-        <p>Learn how one Bitcoin key becomes several address formats, and how an offline signer checks a transaction before signing. Use the tabs to switch jobs. Everything on this page is local and works with the network off.</p>
+        <p>Learn how keys become addresses and how an offline signer checks a transaction before signing. Bitcoin, EVM and Solana signing stay on this page, and everything works with the network off.</p>
       </div>
       <p class="lab-heading-tools"><span class="lab-badge offline">Offline page</span></p>
+    </div>
+
+    <p class="page-safety-line">Offline public examples only. Never paste a real private key or seed phrase into any web page. The input stays in this page's memory until you clear the page.</p>
+
+    <div class="lab-tabs" id="walletLabTabs" role="tablist" aria-label="Address and Signing Lab sections">
+      <button type="button" class="lab-tab active" id="walletTabFormats" role="tab" aria-selected="true" data-lab-group="wallet" data-lab-tab="formats">Address formats</button>
+      <button type="button" class="lab-tab" id="walletTabSigner" role="tab" aria-selected="false" data-lab-group="wallet" data-lab-tab="signer">Offline signer</button>
     </div>
 
     <div class="card" id="addressFormatLab" data-lab-group="wallet" data-lab-panel="formats">
       <div class="card-title">Address formats</div>
       <p class="hint">A single Bitcoin private key can be shown in several address formats. Learn how WIF, compressed keys, legacy, SegWit and Taproot encodings differ. This is a lesson, not a wallet manager: nothing from this page is saved and no account is created.</p>
-      <p class="page-safety-line">Offline public examples only. Never paste a real private key or seed phrase into any web page.</p>
-
-    <div class="lab-tabs" role="tablist" aria-label="Address and Signing Lab sections">
-      <button type="button" class="lab-tab active" id="walletTabFormats" role="tab" aria-selected="true" data-lab-group="wallet" data-lab-tab="formats">Address formats</button>
-      <button type="button" class="lab-tab" id="walletTabSigner" role="tab" aria-selected="false" data-lab-group="wallet" data-lab-tab="signer">Offline signer</button>
-    </div>
-
-    <div class="warning-box" style="margin-top:12px;"><p><strong>Public examples only.</strong> Never paste a real wallet private key into a webpage. Use the public test key button or a disposable key. The input stays in this page's memory until you clear the page.</p></div>
       <label for="walletNetwork">Network</label>
       <select id="walletNetwork">
         <option value="mainnet">Bitcoin mainnet</option>
@@ -81,36 +83,165 @@
     </div>
 
     <div class="card" id="offlineSigner" data-lab-group="wallet" data-lab-panel="signer" hidden>
-      <div class="card-title">Offline Signer</div>
-      <p class="hint">Paste a signing request from the Transaction Lab, review every input, output, locktime, RBF signal and fee, then sign locally. Input values in the request cannot be verified offline. The signed raw transaction is produced in this page and is never sent anywhere. You can copy it back to the Transaction Lab when you choose to broadcast.</p>
-      <div class="split">
-        <div class="panel">
-          <h3>1. Signing request</h3>
-          <label for="signRequestInput">Request JSON (from Transaction Lab)</label>
-          <textarea id="signRequestInput" rows="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the signing request JSON here."></textarea>
-          <div class="actions">
-            <button type="button" id="signSampleBtn" class="btn-secondary">Load sample</button>
-            <button type="button" id="signReviewBtn" class="btn-secondary">Review request</button>
+      <div class="card-title">Offline signer</div>
+      <p class="hint">Bitcoin: paste a request from Transaction Lab. EVM and Solana: type the request. Review every field before signing. Nothing is sent anywhere.</p>
+
+      <div class="lab-tabs signer-chain-tabs" role="tablist" aria-label="Choose signing chain">
+        <button type="button" class="lab-tab active" id="signerChainBtc" role="tab" aria-selected="true" data-signer-chain="btc">Bitcoin: paste a request</button>
+        <button type="button" class="lab-tab" id="signerChainEvm" role="tab" aria-selected="false" data-signer-chain="evm">EVM: type the request</button>
+        <button type="button" class="lab-tab" id="signerChainSolana" role="tab" aria-selected="false" data-signer-chain="solana">Solana: type the request</button>
+      </div>
+
+      <div class="signer-chain-panel" data-signer-panel="btc">
+        <div class="split">
+          <div class="panel">
+            <h3>1. Signing request</h3>
+            <label for="signRequestInput">Request JSON (from Transaction Lab)</label>
+            <textarea id="signRequestInput" rows="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the signing request JSON here."></textarea>
+            <div class="actions">
+              <button type="button" id="signSampleBtn" class="btn-secondary">Load sample</button>
+              <button type="button" id="signReviewBtn" class="btn-secondary">Review request</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>2. Key and review</h3>
+            <label for="signKeyInput">Private key (WIF or 64-character hex)</label>
+            <input id="signKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="WIF or 64 hex characters">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="signShowKey" type="checkbox"> Show the key while editing</label>
+            <div class="actions">
+              <button type="button" id="signSignBtn" class="btn-primary" disabled>Sign locally</button>
+              <button type="button" id="signClearBtn" class="btn-secondary">Clear all</button>
+            </div>
+            <p id="signStatus" class="status" role="status"></p>
+            <div id="signReviewOut"></div>
           </div>
         </div>
-        <div class="panel">
-          <h3>2. Key and review</h3>
-          <label for="signKeyInput">Private key (WIF or 64-character hex)</label>
-          <input id="signKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="WIF or 64 hex characters">
-          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="signShowKey" type="checkbox"> Show the key while editing</label>
-          <div class="actions">
-            <button type="button" id="signSignBtn" class="btn-primary" disabled>Sign locally</button>
-            <button type="button" id="signClearBtn" class="btn-secondary">Clear all</button>
-          </div>
-          <p id="signStatus" class="status" role="status"></p>
-          <div id="signReviewOut"></div>
+        <div class="panel" style="margin-top:16px;">
+          <h3>3. Signed transaction</h3>
+          <div id="signCopyHost"></div>
+          <textarea id="signSignOut" rows="6" readonly autocomplete="off" spellcheck="false" placeholder="The signed raw transaction appears here after you sign."></textarea>
+          <p class="hint">Signing proves the key authorized these exact inputs and outputs. It does not broadcast, confirm or check balances. Broadcasting is a separate, explicit step. Clear your clipboard after pasting.</p>
         </div>
       </div>
-      <div class="panel" style="margin-top:16px;">
-        <h3>3. Signed transaction</h3>
-        <div id="signCopyHost"></div>
-        <textarea id="signSignOut" rows="6" readonly autocomplete="off" spellcheck="false" placeholder="The signed raw transaction appears here after you sign."></textarea>
-        <p class="hint">Signing proves the key authorized these exact inputs and outputs. It does not broadcast, confirm or check balances. Broadcasting is a separate, explicit step.</p>
+
+      <div class="signer-chain-panel" data-signer-panel="evm" hidden>
+        <div class="split">
+          <div class="panel">
+            <h3>1. Transaction request</h3>
+            <p class="hint">Type an EVM transaction. EIP-1559 is the default. This page signs locally and never broadcasts. Chain ID is the single source of truth; the network label follows it.</p>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-weight:500;"><input id="evmShowMainnet" type="checkbox" style="margin-top:3px;"> Show mainnet options</label>
+            <div class="actions">
+              <button type="button" id="evmSepoliaBtn" class="btn-secondary">Use Sepolia (11155111)</button>
+              <button type="button" id="evmMainnetBtn" class="btn-secondary" disabled>Use Ethereum mainnet (1)</button>
+            </div>
+            <label for="evmChainId">Chain ID</label>
+            <input id="evmChainId" type="number" min="1" step="1" value="11155111">
+            <p class="hint" id="evmNetworkLabel" role="status">Sepolia testnet (chain ID 11155111)</p>
+            <label for="evmTxType">Transaction type</label>
+            <select id="evmTxType">
+              <option value="2">EIP-1559 (type 2)</option>
+              <option value="0">Legacy (type 0, EIP-155)</option>
+            </select>
+            <label for="evmNonce">Nonce</label>
+            <input id="evmNonce" type="number" min="0" step="1" value="0">
+            <label for="evmTo">Recipient address</label>
+            <input id="evmTo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0x...">
+            <label for="evmValue">Value in wei</label>
+            <input id="evmValue" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1000000000000000">
+            <p class="hint" id="evmValueEth">1 ETH = 1,000,000,000,000,000,000 wei</p>
+            <details class="more-options" id="evmMoreFields">
+              <summary>Show every field</summary>
+              <label for="evmGasLimit">Gas limit <span class="label-chip">21000 covers a plain transfer only. This page does not estimate gas.</span></label>
+              <input id="evmGasLimit" type="text" inputmode="numeric" value="21000">
+              <div id="evmType2Fields">
+                <label for="evmMaxFee">Max fee per gas (wei)</label>
+                <input id="evmMaxFee" type="text" inputmode="numeric" value="20000000000">
+                <label for="evmPriorityFee">Priority fee per gas (wei)</label>
+                <input id="evmPriorityFee" type="text" inputmode="numeric" value="1000000000">
+              </div>
+              <div id="evmType0Fields" hidden>
+                <label for="evmGasPrice">Gas price (wei)</label>
+                <input id="evmGasPrice" type="text" inputmode="numeric" value="15000000000">
+              </div>
+              <label for="evmData">Extra data (hex)</label>
+              <input id="evmData" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="0x" placeholder="0x">
+              <p class="hint">Leave as 0x for no extra data. Extra data can call a contract or approve spending, and this page cannot check it.</p>
+            </details>
+            <div class="actions">
+              <button type="button" id="evmSampleBtn" class="btn-secondary">Load public Sepolia sample</button>
+              <button type="button" id="evmReviewBtn" class="btn-secondary">Review transaction</button>
+            </div>
+            <p class="hint">This page does not sign EIP-7702 delegation (type 4). That can hand control of an account to a contract. Read the <a href="../index.html#wallet-course">wallet course lessons on smart accounts and permissions</a>.</p>
+          </div>
+          <div class="panel">
+            <h3>2. Key and review</h3>
+            <label for="evmKeyInput">Private key (64-character hex)</label>
+            <input id="evmKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="64 hex characters, optional 0x">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="evmShowKey" type="checkbox"> Show the key while editing</label>
+            <div class="actions">
+              <button type="button" id="evmPublicKeyBtn" class="btn-secondary">Load public test key</button>
+              <button type="button" id="evmSignBtn" class="btn-primary" disabled>Sign locally</button>
+              <button type="button" id="evmClearBtn" class="btn-secondary">Clear all</button>
+            </div>
+            <p id="evmStatus" class="status" role="status"></p>
+            <div id="evmReviewOut"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px;">
+          <h3>3. Signed transaction</h3>
+          <div id="evmCopyHost"></div>
+          <textarea id="evmSignOut" rows="5" readonly autocomplete="off" spellcheck="false" placeholder="The signed raw transaction appears here after you sign."></textarea>
+          <p class="hint">Signing proves the key authorized these exact fields. It does not broadcast, confirm or check balances. Clear your clipboard after pasting. The signed raw transaction can be copied into the Transaction Lab review page when you choose.</p>
+        </div>
+      </div>
+
+      <div class="signer-chain-panel" data-signer-panel="solana" hidden>
+        <div class="split">
+          <div class="panel">
+            <h3>1. Key and fee payer</h3>
+            <p class="hint">Type a Solana key and one system transfer. The output is for study and will usually fail to broadcast unless the blockhash is fresh and broadcast is prompt. This offline page cannot fetch or check a fresh blockhash.</p>
+            <label for="solKeyInput">Secret key (32-byte seed hex or 64-byte Base58)</label>
+            <input id="solKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="32-byte seed hex or 64-byte secret Base58">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px;"><input id="solShowKey" type="checkbox"> Show the key while editing</label>
+            <div class="output-label" style="margin-top:10px;">Fee payer (derived from key)</div>
+            <div class="output-value" id="solFeePayer">Enter a key to derive the fee payer</div>
+            <div class="actions">
+              <button type="button" id="solPublicKeyBtn" class="btn-secondary">Load public test key</button>
+              <button type="button" id="solClearBtn" class="btn-secondary">Clear all</button>
+            </div>
+            <p id="solStatus" class="status" role="status"></p>
+          </div>
+          <div class="panel">
+            <h3>2. Transfer request</h3>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-weight:500;"><input id="solShowMainnet" type="checkbox" style="margin-top:3px;"> Show mainnet label (display only)</label>
+            <label for="solNetwork">Practice network label (display only, no network access)</label>
+            <select id="solNetwork">
+              <option value="devnet">Solana devnet</option>
+              <option value="mainnet" disabled>Solana mainnet-beta</option>
+            </select>
+            <label for="solBlockhash">Recent blockhash (Base58, 32 bytes)</label>
+            <input id="solBlockhash" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Base58 blockhash">
+            <label for="solRecipient">Recipient public key (Base58, 32 bytes)</label>
+            <input id="solRecipient" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Base58 public key">
+            <label for="solLamports">Lamports (whole number)</label>
+            <input id="solLamports" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789">
+            <div class="actions">
+              <button type="button" id="solSampleBtn" class="btn-secondary">Load public transfer sample</button>
+              <button type="button" id="solReviewBtn" class="btn-secondary">Review transfer</button>
+              <button type="button" id="solSignBtn" class="btn-primary" disabled>Sign locally</button>
+            </div>
+            <div id="solReviewOut"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px;">
+          <h3>3. Signed transaction</h3>
+          <div id="solCopyHost"></div>
+          <label for="solSignatureOut">Signature (Base58)</label>
+          <textarea id="solSignatureOut" rows="2" readonly autocomplete="off" spellcheck="false" placeholder="The Base58 signature appears here after you sign."></textarea>
+          <label for="solSignOut">Signed transaction (Base64)</label>
+          <textarea id="solSignOut" rows="5" readonly autocomplete="off" spellcheck="false" placeholder="The signed Base64 transaction appears here after you sign."></textarea>
+          <p class="hint">Signing proves the key authorized this exact transfer. It does not broadcast, confirm or check balances. Clear your clipboard after pasting. The output is for study and will usually fail to broadcast unless the blockhash is fresh.</p>
+        </div>
       </div>
     </div>
 

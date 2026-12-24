@@ -18,7 +18,7 @@ or clear site data to remove it. Recovery drills, Recovery Detective, restore
 practice, address decoder, Path Puzzle, Address and Signing Lab and Simulators keep
 their state in memory and do not save scores or inputs. Address and Signing Lab
 accepts a private key only on its offline page and uses it locally to derive addresses
-or sign a transaction; it is never sent. The shared navigation is local code, makes no
+or sign Bitcoin, EVM and Solana transactions; it is never sent or stored. The shared navigation is local code, makes no
 network requests and uses the theme preference. Only the light/dark theme preference
 (`hd-tool-theme`) and the course lesson-ID progress list
 (`keysense-course-progress-v1`) are stored in browser localStorage, until you clear
@@ -105,7 +105,7 @@ copies. The printed QR code contains the address, not the seed or private key.
 The written seed and private key on the sheet remain secret material.
 
 Clear removes the app's displayed results and print data. Closing the tab ends the
-normal app session. A private key or signing request entered in Address and Signing Lab remains
+normal app session. A private key or signing request entered in Address and Signing Lab for Bitcoin, EVM or Solana remains
 in page memory until you clear it or leave the page. Neither Clear nor closing the
 tab securely erases device memory, screenshots, clipboard history, print jobs, saved
 files or backups. If you copy a signed transaction or a request, clipboard history

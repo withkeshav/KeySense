@@ -19,11 +19,14 @@ expertise.
 
 ## Transaction, signing and protocol labs
 
-Address and Signing Lab derives addresses and signs locally on an offline page. A private key
+Address and Signing Lab derives addresses and signs Bitcoin, EVM and Solana transactions locally on an offline page. A private key
 entered there stays in page memory and can still be exposed by a compromised device,
 browser extension, copying, screenshot or printer. Use public test keys or disposable
 keys. Transaction Lab accepts only already signed transactions, can broadcast them
-on request to a public RPC or explorer, and cannot undo or recall a broadcast. A
+on request to a public RPC or explorer, and cannot undo or recall a broadcast. The
+offline EVM and Solana signers produce study output and never broadcast; a Solana
+blockhash can expire before broadcast, and a signed EVM transaction can still call
+contracts or leave approvals behind. A
 txid, signature or accepted RPC response is not confirmation, ownership, safety or
 success. Public RPCs and explorers have their own terms, privacy practices and
 failures. UTXO values and fee suggestions from a public provider are provider data

@@ -23,7 +23,7 @@ Verify copies against upstream SHA-384 hashes with `bash tools/verify-vendor.sh`
 
 ## No storage of keys
 
-The app does not deliberately persist keys. Only the theme preference and wallet course lesson IDs are kept in `localStorage`; no answer, score, seed or key is stored there. Clear resets seed-dependent panels; Hide only masks the seed bar. Clipboard history, print jobs, PDFs and device memory can retain copies. See `PRIVACY.md`.
+The app does not deliberately persist keys. Offline signing for Bitcoin, EVM and Solana lives in Address and Signing Lab and uses vendored ethers and tweetnacl with no network calls. Only the theme preference and wallet course lesson IDs are kept in `localStorage`; no answer, score, seed or key is stored there. Clear resets seed-dependent panels; Hide only masks the seed bar. Clipboard history, print jobs, PDFs and device memory can retain copies. See `PRIVACY.md`.
 
 ## Canary
 

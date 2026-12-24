@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
   <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
-  <link rel="stylesheet" href="../src/layout.css?v=235733bd">
+  <link rel="stylesheet" href="../src/layout.css?v=0e9b16dd">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
   <script defer src="../src/site-nav.js?v=c28b1d97"></script>
@@ -165,7 +165,7 @@
     </div><!-- /btc panel -->
 
     <div class="lab-panel" data-lab-group="txchain" data-lab-panel="evm" hidden>
-    <p class="lab-panel-note"><strong>Available now:</strong> decode, review and broadcast an already signed EVM transaction. Sepolia is first. Offline EVM signing and Sepolia compose arrive in the next phase.</p>
+    <p class="lab-panel-note"><strong>Available now:</strong> decode, review and broadcast an already signed EVM transaction. Sepolia is first. Offline EVM signing is available in Address and Signing Lab. Sepolia compose arrives in a later phase.</p>
     <div class="card" id="evmBroadcast">
       <div class="card-title">Review and broadcast a signed EVM transaction</div>
       <p class="hint">Ethereum and compatible networks use the same signed raw transaction format with a chain ID. Paste a signed raw transaction, decode its fields, check the chain ID, then broadcast only if it matches the selected network. Contract calldata is shown but not interpreted; check it in your wallet or with the contract documentation.</p>
@@ -194,7 +194,7 @@
     </div><!-- /evm panel -->
 
     <div class="lab-panel" data-lab-group="txchain" data-lab-panel="sol" hidden>
-    <p class="lab-panel-note"><strong>Available now:</strong> validate, review and broadcast an already signed Solana transaction. Devnet is first. Offline Solana signing and devnet compose arrive in the next phase.</p>
+    <p class="lab-panel-note"><strong>Available now:</strong> validate, review and broadcast an already signed Solana transaction. Devnet is first. Offline Solana signing is available in Address and Signing Lab. Devnet compose arrives in a later phase.</p>
     <div class="card" id="solBroadcast">
       <div class="card-title">Review and broadcast a signed Solana transaction</div>
       <p class="hint">Paste a signed Solana transaction in base64. This version checks the encoding and extracts the first signature; it does not decode program instructions. Review the transaction in your wallet before signing. Solana transactions expire with their recent blockhash, so broadcast promptly after signing.</p>

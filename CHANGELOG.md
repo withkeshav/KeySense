@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Phase 4 offline signing slice: add EVM legacy and EIP-1559 signing with vendored
+  ethers 5.8.0, strict request validation before ethers, EIP-7702 type 4 and
+  unknown-field rejection, explicit chain ID and mainnet gate, sender and signing
+  digest review, and post-sign sender recovery. Add a minimal Solana legacy
+  system-transfer serializer and signer using vendored tweetnacl with strict
+  Base58 validation, key and fee-payer consistency checks, and lamports bounds.
+  Add Bitcoin, EVM and Solana chain switch inside the existing Offline signer tab,
+  keep the top tab bar visible, fix the Phase 3 tab placement bug, add official
+  external-library vectors and negative Node tests plus browser signing tests,
+  update CSP-safe script tags, site manifest, docs and copy. This is the signing
+  slice only; decoders, chain lessons, simulators, scam drills and network compose
+  remain deferred.
+
 - Phase 3 learning and lab reshape: group Seed to address presets as Bitcoin,
   EVM, Solana and Others, show the selected address beside the preset, close the
   optional path card by default, add the Solana 64-byte secret in Base58, and add

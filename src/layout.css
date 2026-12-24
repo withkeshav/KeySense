@@ -328,3 +328,6 @@ body > footer { margin-left: var(--rail-width); border-top: 1px solid var(--bord
   .difficulty-bar { width: 100% !important; max-width: 100%; }
   .tx-flow-arrow { display: none; }
 }
+
+.signer-chain-panel[hidden] { display: none !important; }
+.signer-chain-tabs { margin-top: 4px; }

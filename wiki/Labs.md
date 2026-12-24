@@ -40,11 +40,15 @@ Two offline tabs on its own page:
   or testnet, and see Legacy (P2PKH), Nested SegWit (P2SH-P2WPKH), Native SegWit
   (P2WPKH) and Taproot (P2TR) addresses. Use the public test key or a disposable
   key only.
-- **Offline Signer**: paste a signing request JSON from Transaction Lab, review
-  every input, output, locktime, RBF signal and fee, then sign locally. Input
-  values in the request cannot be verified offline, so confirm them against a node
-  or explorer before using real funds. The signed raw transaction stays in the page
-  until you copy it back to Transaction Lab. Nothing is sent by Address and Signing Lab.
+- **Offline signer**: switch between Bitcoin, EVM and Solana. Bitcoin pastes a
+  signing request JSON from Transaction Lab, reviews every input, output, locktime,
+  RBF signal and fee, then signs locally. EVM is a typed form for legacy and
+  EIP-1559 transactions using vendored ethers 5.8.0; it rejects EIP-7702 delegation
+  (type 4), unknown fields and mainnet until Show mainnet options is ticked. Solana
+  builds one legacy system transfer with a minimal local serializer and signs with
+  vendored tweetnacl. Solana output is for study and will usually fail to broadcast
+  unless the blockhash is fresh. The signed output stays in page memory until you
+  copy it or clear the page. Nothing is sent by Address and Signing Lab.
 
 ## Transaction Lab
 
@@ -60,7 +64,8 @@ real funds.
 
 No private key or seed phrase belongs on this page. Copy the Bitcoin signing
 request into the offline Address and Signing Lab, sign there, then copy the signed raw
-transaction back for review. Broadcast buttons stay disabled until you review
+transaction back for review. Offline EVM and Solana signing is available in Address
+and Signing Lab; network compose for EVM and Solana is deferred. Broadcast buttons stay disabled until you review
 the transaction and then confirm the destination, amounts, network and fee
 risk. Each new review clears the confirmation. A broadcast cannot be recalled.
 Testnet first.

@@ -555,6 +555,110 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     assert(signet.status.includes('Signed locally') && signet.rawLength>200,'Wallet Lab signs signet request with testnet WIF');
     console.log('PASS Wallet Lab formats and offline signing');
 
+    // EVM and Solana offline signers on the same Offline signer tab.
+    const evmSepoliaRaw='0x02f87583aa36a780843b9aca008504a817c80082520894000000000000000000000000000000000000dead87038d7ea4c6800080c001a05f7b2e71c6123e18eeadaa064bb1507b6f33eaf8121619441ccd2174a90d7928a01a07ecf2702d72d36e0211253a6ae52d591730fda2a78ffbffd9ea4d6edbb9a7';
+    const evmSepoliaHash='0x05cbf8a10a55ec04789d88c65814b4b87503fa14ce4e0f2e04544536b36eb03e';
+    const evmSepoliaDigest='0x7a492d4833224c0a7cea8b705caecf76c55334955851fe9988e9b03b2554f26f';
+    const evmEip155Key='0x'+'46'.repeat(32);
+    const evmEip155Raw='0xf86c098504a817c800825208943535353535353535353535353535353535353535880de0b6b3a76400008025a028ef61340bd939bc2195fe537567866003e1a15d3c71ff63e1590620aa636276a067cbe9d8997f761aecb703304b3800ccf555c9f3dc64214b297fb1966a3b6d83';
+    const evmEip155Hash='0x33469b22e9f636356c4160a87eb19df52b7412e8eac32a4a55ffe88ea8350788';
+    const evmEip155Digest='0xdaf5a779ae972f972197303d7b574746c7ef83eadac0f2791ad23db92e4c8e53';
+    const solMainTransaction='AVJLDdgXziFLc+qJX4+JedLThWVyFyC25yoMoeAbXKMzNRUO7k5f4M/GIfe9wuJCLz3IWVr5wZ2SRGHKOp4NIAIBAAED8DYnYkanW53jNJ7UKxXiMvZRj8IPX81PHWToH5vSWPcXy3n7K0Eg8rHsZeQZjW4Iso6BP+sB5KQAg5uF4YCAzgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIBAgIAAQwCAAAAFc1bBwAAAAA=';
+    const solMainSignature='2eRobxfVCSsirqiLY41bn49WpNVs5hqai4LmtxRMHwk7gMaC35mpWcy1U7DoEi5rTG9n5XxM8RfdTq9ar4a3gbr9';
+    const signers=await evaluate(`(async()=>{
+      const out={};
+      const storageBefore=JSON.stringify(Object.entries(localStorage));
+      let netCalls=0;
+      const realFetch=window.fetch, realBeacon=navigator.sendBeacon, RealWS=window.WebSocket;
+      window.fetch=function(){netCalls++;return Promise.reject(new Error('network blocked'));};
+      if(realBeacon)navigator.sendBeacon=function(){netCalls++;return false;};
+      window.WebSocket=function(){netCalls++;throw new Error('network blocked');};
+      document.getElementById('walletTabSigner').click();
+      out.topTabsVisible=document.getElementById('walletTabFormats').offsetParent!==null && document.getElementById('walletTabSigner').classList.contains('active');
+      out.chainButtons=[...document.querySelectorAll('[data-signer-chain]')].map(b=>b.textContent.trim());
+      out.btcDefault=!document.querySelector('[data-signer-panel="btc"]').hidden;
+      document.getElementById('signerChainEvm').click();
+      out.evmShown=!document.querySelector('[data-signer-panel="evm"]').hidden && document.querySelector('[data-signer-panel="btc"]').hidden;
+      out.evmSampleFirst=!!(document.getElementById('evmSampleBtn').compareDocumentPosition(document.getElementById('evmReviewBtn')) & Node.DOCUMENT_POSITION_FOLLOWING);
+      document.getElementById('evmSampleBtn').click();
+      out.mainnetLockedButton=document.getElementById('evmMainnetBtn').disabled;
+      document.getElementById('evmPublicKeyBtn').click();
+      document.getElementById('evmReviewBtn').click();
+      out.evmReview=document.getElementById('evmReviewOut').textContent;
+      out.evmSignEnabled=!document.getElementById('evmSignBtn').disabled;
+      document.getElementById('evmSignBtn').click();
+      for(let i=0;i<120;i++){if(document.getElementById('evmSignOut').value||document.getElementById('evmStatus').textContent.includes('Error')||document.getElementById('evmStatus').textContent.includes('changed'))break;await new Promise(r=>setTimeout(r,20));}
+      out.evmRaw=document.getElementById('evmSignOut').value;
+      out.evmHash=document.getElementById('evmCopyHost').textContent;
+      out.evmStatus=document.getElementById('evmStatus').textContent;
+      // locked mainnet chain id is rejected
+      const chain=document.getElementById('evmChainId');chain.value='1';chain.dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('evmReviewBtn').click();
+      out.mainnetLockMessage=document.getElementById('evmStatus').textContent;
+      out.mainnetLockedReview=document.getElementById('evmReviewOut').textContent==='' && document.getElementById('evmSignBtn').disabled;
+      // unlock mainnet and sign the canonical EIP-155 vector
+      document.getElementById('evmShowMainnet').checked=true;document.getElementById('evmShowMainnet').dispatchEvent(new Event('change',{bubbles:true}));
+      out.mainnetButtonEnabled=!document.getElementById('evmMainnetBtn').disabled;
+      document.getElementById('evmMainnetBtn').click();
+      const set=(id,v)=>{const el=document.getElementById(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+      set('evmTxType','0');set('evmNonce','9');set('evmTo','0x3535353535353535353535353535353535353535');set('evmValue','1000000000000000000');set('evmGasLimit','21000');set('evmGasPrice','20000000000');set('evmData','0x');set('evmKeyInput','${'0x'+'46'.repeat(32)}');
+      document.getElementById('evmReviewBtn').click();
+      out.eip155Review=document.getElementById('evmReviewOut').textContent;
+      document.getElementById('evmSignBtn').click();
+      for(let i=0;i<120;i++){if(document.getElementById('evmSignOut').value)break;await new Promise(r=>setTimeout(r,20));}
+      out.eip155Raw=document.getElementById('evmSignOut').value;
+      out.eip155Hash=document.getElementById('evmCopyHost').textContent;
+      // WIF is rejected with a plain message
+      document.getElementById('evmClearBtn').click();
+      document.getElementById('evmKeyInput').value='KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd7M7rFU73sVHnoWn';document.getElementById('evmKeyInput').dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('evmSampleBtn').click();
+      document.getElementById('evmPublicKeyBtn').click();
+      document.getElementById('evmKeyInput').value='KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd7M7rFU73sVHnoWn';
+      document.getElementById('evmKeyInput').dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('evmReviewBtn').click();
+      out.wifMessage=document.getElementById('evmStatus').textContent;
+      // Solana sample, review and sign
+      document.getElementById('signerChainSolana').click();
+      out.solShown=!document.querySelector('[data-signer-panel="solana"]').hidden && document.querySelector('[data-signer-panel="evm"]').hidden;
+      out.solSampleFirst=!!(document.getElementById('solSampleBtn').compareDocumentPosition(document.getElementById('solReviewBtn')) & Node.DOCUMENT_POSITION_FOLLOWING);
+      out.solMainnetDisabled=document.querySelector('#solNetwork option[value="mainnet"]').disabled;
+      document.getElementById('solSampleBtn').click();
+      out.feePayer=document.getElementById('solFeePayer').textContent.trim();
+      document.getElementById('solReviewBtn').click();
+      out.solReview=document.getElementById('solReviewOut').textContent;
+      out.solSignEnabled=!document.getElementById('solSignBtn').disabled;
+      document.getElementById('solSignBtn').click();
+      for(let i=0;i<120;i++){if(document.getElementById('solSignOut').value)break;await new Promise(r=>setTimeout(r,20));}
+      out.solTransaction=document.getElementById('solSignOut').value;
+      out.solSignature=document.getElementById('solSignatureOut').value;
+      out.solStatus=document.getElementById('solStatus').textContent;
+      out.solCopy=document.getElementById('solCopyHost').textContent;
+      document.getElementById('solClearBtn').click();
+      out.solCleared=document.getElementById('solSignOut').value==='' && document.getElementById('solSignatureOut').value==='' && document.getElementById('solReviewOut').textContent==='' && document.getElementById('solKeyInput').value==='';
+      out.storageUnchanged=storageBefore===JSON.stringify(Object.entries(localStorage));
+      out.netCalls=netCalls;
+      out.csp=window.__cspViolations.slice();
+      window.fetch=realFetch; if(realBeacon)navigator.sendBeacon=realBeacon; window.WebSocket=RealWS;
+      return out;
+    })()`);
+    assert.equal(signers.topTabsVisible,true,'top lab tabs stay visible on Offline signer');
+    assert.deepEqual(signers.chainButtons,['Bitcoin: paste a request','EVM: type the request','Solana: type the request'],'Offline signer has a chain switch');
+    assert.equal(signers.btcDefault,true,'Bitcoin signing is first');assert.equal(signers.evmShown,true);assert.equal(signers.solShown,true);
+    assert.equal(signers.evmSampleFirst,true,'EVM sample comes before review');assert.equal(signers.mainnetLockedButton,true,'EVM mainnet preset starts locked');
+    assert(signers.evmReview.includes('Sepolia') && signers.evmReview.includes('11155111') && signers.evmReview.includes('EIP-1559') && signers.evmReview.includes('0x9858EfFD232B4033E47d90003D41EC34EcaEda94') && signers.evmReview.includes(evmSepoliaDigest),'EVM review shows network, sender and digest');
+    assert(signers.evmReview.includes('No extra data'),'empty calldata is named');
+    assert.equal(signers.evmSignEnabled,true);assert.equal(signers.evmRaw,evmSepoliaRaw,'EVM UI matches official Sepolia vector');assert(signers.evmHash.includes(evmSepoliaHash),'EVM UI shows official hash');assert(signers.evmStatus.includes('Nothing was sent'),'EVM signer says nothing was sent');
+    assert(signers.mainnetLockMessage.includes('locked'),'locked chain ID 1 is rejected');assert.equal(signers.mainnetLockedReview,true);assert.equal(signers.mainnetButtonEnabled,true);
+    assert(signers.eip155Review.includes(evmEip155Digest) && signers.eip155Review.includes('0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F'),'EVM EIP-155 review shows digest and sender');
+    assert.equal(signers.eip155Raw,evmEip155Raw,'EVM UI matches canonical EIP-155 raw transaction');assert(signers.eip155Hash.includes(evmEip155Hash),'EVM EIP-155 hash');
+    assert(signers.wifMessage.includes('WIF key is a Bitcoin format'),'EVM rejects WIF with a plain message');
+    assert.equal(signers.solSampleFirst,true,'Solana sample comes before review');assert.equal(signers.solMainnetDisabled,true,'Solana mainnet label starts disabled');
+    assert.equal(signers.feePayer,'HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk','Solana fee payer derives from key');
+    assert(signers.solReview.includes('HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk') && signers.solReview.includes('System transfer') && signers.solReview.includes('Message byte length150') && signers.solReview.includes('cannot look up or check a fresh blockhash'),'Solana review shows fields and blockhash limit');
+    assert.equal(signers.solSignEnabled,true);assert.equal(signers.solTransaction,solMainTransaction,'Solana UI matches official web3.js transaction');assert.equal(signers.solSignature,solMainSignature,'Solana UI matches official signature');assert(signers.solStatus.includes('Nothing was sent'),'Solana signer says nothing was sent');assert(signers.solCopy.includes(solMainSignature));
+    assert.equal(signers.solCleared,true,'Solana clear removes outputs');assert.equal(signers.storageUnchanged,true,'signers never write storage');assert.equal(signers.netCalls,0,'signers make no fetch, beacon or WebSocket calls');assert.deepEqual(signers.csp,[],'signer CSP clean');assert(!signers.evmReview.includes('[object Object]')&&!signers.solReview.includes('[object Object]'),'signing views render no [object Object]');
+    console.log('PASS EVM and Solana offline signers match official vectors without storage or network');
+
     // Protocol Lab: three live simulations render and interact locally.
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','simulators.html')).href});
     for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete' && document.getElementById('txSimHost').children.length>0 && document.getElementById('atomicSwapHost').children.length>0 && document.getElementById('dexSwapHost').children.length>0`))break;await pause(50);}
@@ -986,7 +1090,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
       document.getElementById('txShowMainnet').click();
       out.mainnetEnabled=[...document.querySelectorAll('option[data-mainnet]')].every(o=>!o.disabled);
       document.querySelector('[data-lab-group="txchain"][data-lab-tab="evm"]').click();
-      out.evmShown=!document.querySelector('[data-lab-panel="evm"]').hidden && document.querySelector('.lab-panel-note').textContent.includes('next phase');
+      out.evmShown=!document.querySelector('[data-lab-panel="evm"]').hidden && document.querySelector('.lab-panel-note').textContent.includes('later phase');
       document.querySelector('[data-lab-group="txchain"][data-lab-tab="sol"]').click();
       out.solShown=!document.querySelector('[data-lab-panel="sol"]').hidden;
       out.flow=document.querySelector('.tx-flow-diagram').textContent;
