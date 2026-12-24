@@ -4,10 +4,17 @@ This document exists so a reviewer does not have to reverse engineer the intent 
 before starting on the substance. It states what is in scope, what the tool is defending
 against, where the dependencies came from, and what has already been checked.
 
-KeySense is a static, single page HD wallet derivation tool. It turns a BIP39 mnemonic plus a
-derivation path into addresses and keys for several chains, and it teaches how that works. It
-does not store keys, does not sign transactions, and (in the default package) makes no network
-requests after load. The hosted package differs only by allowing Cloudflare Web Analytics if
+KeySense is a static browser learning app: a single-page HD derivation workbench
+(`index.html`) plus three separate lab pages. `wallet-lab.html` shows address formats and
+signs a local Bitcoin request offline; `transactions.html` composes signing requests,
+reviews signed transactions and can broadcast only after an explicit user action;
+`simulators.html` runs offline protocol simulations. The app turns a BIP39 mnemonic plus
+a derivation path into addresses and keys for several chains, and it teaches how that
+works. It does not store keys and does not create or manage wallets.
+
+The offline pages make no network requests after load. Transaction Lab has a strict
+allowlist of public RPC and fee hosts and contacts them only after a button click. The
+hosted package differs only by allowing Cloudflare Web Analytics on `index.html` if
 Cloudflare injects its beacon; that trust boundary is named below.
 
 ---
@@ -18,10 +25,11 @@ Cloudflare injects its beacon; that trust boundary is named below.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The entire UI, the CSP, and all page copy |
-| `src/*.js` (excluding `src/vendor/`) | All first-party logic: derivation, address encoding, entropy, UI |
+| `index.html` | Main UI, the CSP, and the main page copy |
+| `wallet-lab.html`, `transactions.html`, `simulators.html` | Separate lab pages and their CSPs |
+| `src/*.js` (excluding `src/vendor/`) | All first-party logic: derivation, address encoding, entropy, UI, shared navigation, transaction helpers and lab simulators |
 | `src/vendor/keysense-hashes.js` | Generated. In scope specifically for **build reproducibility**, see section 4 |
-| `test/`, `tools/` | The verification harness and the build script |
+| `test/`, `tools/` | The verification harness, build, packaging and release scripts |
 
 ### Out of scope, beyond confirming provenance
 
@@ -38,11 +46,9 @@ ethers". That is correct and expected.
 
 ### Explicit non-goals of the software
 
-- It never persists a key. `localStorage` holds one value, the theme preference.
-- It never signs a transaction or constructs one.
-- The default package makes no network requests at all after the page has loaded. The
-  `--hosted` package permits Cloudflare Web Analytics scripts and collection endpoints
-  so a Cloudflare-injected beacon can run; it injects no tracker itself.
+- It never persists a key. `localStorage` holds one value, the theme preference. Wallet Lab keeps a key only in page memory until cleared or the page is left.
+- It does not create or manage wallets, run a DEX, operate an atomic swap service or store funds. The offline Wallet Lab signs a local Bitcoin request; Transaction Lab only accepts and broadcasts already signed transactions; Protocol Lab uses dummy data.
+- The offline pages (`index.html`, `wallet-lab.html`, `simulators.html`) make no network requests after load and ship `connect-src 'none'`. `transactions.html` allows only its listed public RPC and fee hosts, only after a button click. The `--hosted` package adds Cloudflare Web Analytics allowances only to `index.html`; it injects no tracker itself and leaves the lab pages strict.
 
 ---
 
@@ -53,8 +59,9 @@ ethers". That is correct and expected.
 1. The mnemonic and optional BIP39 passphrase, typed or generated, held in DOM input values.
 2. The 512-bit BIP39 seed, transiently in memory during derivation.
 3. Derived private keys, WIF, and extended private keys, rendered into DOM text nodes and onto
-   the printable paper wallet.
-4. The clipboard, when the user copies any of the above.
+   the printable paper wallet. Wallet Lab also handles a disposable WIF or hex key in page memory.
+4. Signed raw transactions and public UTXO or fee data entered in Transaction Lab and Wallet Lab.
+5. The clipboard, when the user copies any of the above.
 
 ### In scope adversaries
 
@@ -63,7 +70,8 @@ ethers". That is correct and expected.
 | A malicious or compromised web host serving modified JS | Every dependency is same-origin and hash-published (section 4). There is no CDN, so there is no third party who can change the code without changing what the host serves. This does not defend against the host itself, which is stated plainly in section 5. |
 | Supply chain attack on a dependency | Exact version pins, npm tarball integrity hash for the one built file, SHA-384 for each copied file. |
 | DOM XSS through mnemonic, passphrase, or custom path input | CSP `script-src 'self'` with no `'unsafe-inline'` and no `'unsafe-eval'`. Sinks that take user input build DOM nodes rather than HTML strings. `escapeHtml` in `src/html-escape.js` for the remaining string-built HTML. |
-| Exfiltration after any script execution | In the default package CSP `connect-src 'none'` makes outbound connections structurally impossible. The hosted package allows Cloudflare Web Analytics origins so a Cloudflare-injected beacon can run; remote code in that page has access to wallet inputs and is an accepted trust dependency, documented in PRIVACY.md and SECURITY.md. |
+| Exfiltration after any script execution | In the offline pages, `connect-src 'none'` makes scripted outbound connections impossible. `transactions.html` limits scripted connections to the listed public RPC and fee hosts; it accepts no private key. The hosted package allows Cloudflare Web Analytics origins on `index.html` so a Cloudflare-injected beacon can run; remote code in that page has access to wallet inputs and is an accepted trust dependency, documented in PRIVACY.md and SECURITY.md. |
+| A malicious or inaccurate public provider | Transaction Lab warns that UTXO values, fee suggestions and acceptance are provider claims; the user reviews before signing and broadcasting. This is an inherent trust boundary, not fully solved by the page. |
 | Weak or predictable entropy | `crypto.getRandomValues` only. `Math.random` appears nowhere near key material. Rejection sampling for the simulated dice, so no modulo bias. The entropy lab refuses to mint a phrase claiming more bits than the input supplied. A one-time runtime canary (`src/secure-random.js`) checks that `crypto.getRandomValues` is not returning degenerate output before anything trusts it. |
 | A malicious browser extension patching `window.crypto.getRandomValues` before this page's own scripts run | Distinct from the DOM-access threat below: this needs no DOM read access at all, only to run first and silently substitute a weak or deterministic generator behind the same-looking API. This is the closest real analog to the July 2026 Coldcard firmware entropy failure, a silent substitution producing normal-looking output. The runtime canary above is a partial mitigation: it would catch an obviously degenerate substitute (constant or repeating output) but cannot prove a subtly weakened one is strong. Not fully mitigated, named here rather than left out. |
 | A user talked into pasting a hostile "seed phrase" | The mnemonic typo checker deliberately runs on *invalid* input, so it is the one place a mnemonic reaches the DOM without validation. It builds nodes, never markup. This was a live XSS before 2026-08-04 and is worth re-checking. |
@@ -95,6 +103,8 @@ Stated rather than left implied, because a reader should know where the line is:
 7. `src/entropy-generator.js`: the entropy pool, the mixing, and the minimum gate.
 8. `audit/reference/`: noble sources unbuilt, for reading against the bundle.
 9. `test/vectors.js`: every official-source vector carries a repository path and pinned commit.
+10. Lab and menu code: `src/site-nav.js`, `src/btc-tx.js`, `src/wallet-lab.js`, `src/tx-lab.js`,
+    `src/mock-chain-sim.js`, `src/tx-sim-lab.js`, `src/atomic-swap-lab.js` and `src/dex-swap-lab.js`.
 
 ---
 
@@ -206,11 +216,13 @@ So that effort is not duplicated.
   this tool until proven otherwise.
 - **The CSP is enforced, not merely present.** Verified by attempting a blocked cross-origin
   `fetch` and an inline `<script>` injection, both refused.
-- **Zero off-origin requests in the default package**, confirmed through
-  `performance.getEntriesByType("resource")`. The hosted package permits only the
-  Cloudflare Web Analytics origins listed in its generated CSP.
-- **`file://` works for every tab and every chain**, confirmed in headless Chrome with no CSP or
-  CORS errors.
+- **Zero off-origin requests in the offline pages**, confirmed through
+  `performance.getEntriesByType("resource")`. Transaction Lab contacts only its allowlisted
+  public hosts and only after a user button click. The hosted package permits only the
+  Cloudflare Web Analytics origins listed in its generated `index.html` CSP.
+- **`file://` works for every offline tab, lab page and chain**, confirmed in headless Chrome
+  with no CSP or CORS errors. Transaction Lab also loads from `file://`, but public RPC CORS
+  rules may block its broadcast requests.
 - **The simulated dice are unbiased.** 360,000 draws, six independent runs, chi-square 5.21,
   7.45, 2.91, 7.51, 9.13 and 6.84 against a 0.05 critical value of 11.07 at five degrees of
   freedom. Rejection sampling discards bytes at or above 252, since 256 is not a multiple of 6.

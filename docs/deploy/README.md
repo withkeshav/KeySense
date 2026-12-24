@@ -46,7 +46,8 @@ default, which caches `.js` and `.css` but never `.html`.
 Two changes fix it, and they are deliberately belt and braces:
 
 1. **`tools/stamp-assets.js`** rewrites every local script and stylesheet
-   reference in `index.html` and `test/self-test.html` with `?v=<first 8 hex of
+   reference in `index.html`, `test/self-test.html`, `wallet-lab.html`,
+   `transactions.html` and `simulators.html` with `?v=<first 8 hex of
    the file's sha256>`. When an asset changes, its URL changes, so an old copy
    sitting in a browser or at an edge is under a different address and cannot be
    reached. Run `npm run stamp` after touching any file under `src/`.
@@ -57,8 +58,8 @@ Two changes fix it, and they are deliberately belt and braces:
 2. **nginx sends a policy rather than nothing** (example: `nginx-keysense.conf`
    beside this file):
 
-   - `/index.html`: `no-cache`, which means revalidate, not "do not store". A 304
-     is cheap and a deploy is visible immediately.
+   - `*.html` (index and all lab pages): `no-cache`, which means revalidate, not
+     "do not store". A 304 is cheap and a deploy is visible immediately.
    - `/src/*.js` and `/src/*.css`: `public, max-age=31536000, immutable`. The
      `?v=<content hash>` stamp changes whenever the file changes, so the new page
      never asks for an old cached URL. `stamp-assets.js --check` in `npm test`

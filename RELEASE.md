@@ -45,7 +45,9 @@ are the ones you intend, then push a tag.
 ## Public artifact and privacy
 
 - `npm run package:site` creates a new public folder from `tools/site-files.json`.
-  The default package is tracker-free with `script-src 'self'` and `connect-src 'none'`.
+  The default package is tracker-free. The offline pages keep `script-src 'self'`
+  and `connect-src 'none'`; the separate Transaction Lab page has its own allowlisted
+  `connect-src` for public RPC and fee hosts.
   Use `npm run package:site -- /tmp/keysense-hosted --hosted` only for the hosted
   website, never for downloadable offline archives. The hosted package adds only
   the Cloudflare Web Analytics CSP origins; it injects no script tag and needs no

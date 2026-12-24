@@ -27,6 +27,10 @@ function base58Encode(bytes) {
   }
   var str = "";
   for (var k = 0; k < u8.length && u8[k] === 0; k++) str += ALPHABET[0];
+  /* When the whole input is zero the numeric part is still the initial [0]
+   * digit. Drop it so an n-byte all-zero input encodes to n "1" characters,
+   * not n + 1. Non-zero inputs already have a non-zero most significant digit. */
+  if (digits.length === 1 && digits[0] === 0) digits.pop();
   for (var m = digits.length - 1; m >= 0; m--) str += ALPHABET[digits[m]];
   return str;
 }

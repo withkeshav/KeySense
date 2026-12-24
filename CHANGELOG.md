@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.1 - 2026-12-24
+
+- Strengthen the offline Wallet Lab review: show every input (txid:vout, address,
+  value, type, sequence/RBF), version, locktime, RBF summary and output type, warn
+  that request input values cannot be verified offline, and reject duplicate
+  outpoints plus unsafe values or fields in `btcBuildTxFromRequest`.
+
+- Make Transaction Lab clear all broadcast confirmation checkboxes on every review
+  attempt, warn that mempool.space UTXO values and fee suggestions are provider
+  claims, and remove the unused `blockstream.info` host from its `connect-src`
+  allowlist. Keep its manual push-page links.
+
+- Fix `base58Encode` for all-zero input so an n-byte zero input encodes to n `1`
+  characters, including Solana all-zero signature display. Treat testnet WIF key
+  material as compatible with signet signing requests in Wallet Lab.
+
+- Harden release packaging local reference validation across single, double and
+  unquoted attributes; update the nginx example to revalidate every HTML page; and
+  add tests for the Base58 zero case, signet WIF signing, review fields,
+  confirmation reset ordering, Solana zero signature display, uncaught browser
+  errors and single-quoted unlisted release references.
+
+- Update `audit/AUDIT.md`, README, RELEASE, SECURITY, PRIVACY, wiki and deploy
+  documentation for the 1.2.0 lab pages and 1.2.1 fixes. Bump version to 1.2.1.
+
 ## 1.2.0 - 2026-12-24
 
 - Add the offline **Wallet Lab** (`wallet-lab.html`): address format lab from WIF or

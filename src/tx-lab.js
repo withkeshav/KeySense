@@ -319,6 +319,7 @@
         });
         var note = el('p', plan.inputType === 'p2sh-p2wpkh' ? 'P2SH is treated as a single-key wrapped SegWit address. The offline signer will refuse it if the key does not derive that exact P2SH address. Multisig and other scripts are not supported in v1.' : 'Copy this request into the offline Wallet Lab. The request has no private key and no signature.', 'hint');
         out.appendChild(note);
+        out.appendChild(el('p', 'UTXO values and fee suggestions came from mempool.space. Treat them as provider claims: verify them in an independent node or explorer before using real funds. The offline signer cannot verify input values.', 'hint'));
         setStatus('txBtcComposeStatus', 'Signing request built. Review it, then copy it to Wallet Lab to sign.', 'ok');
       } catch (err) {
         setStatus('txBtcComposeStatus', err.message || String(err), 'bad');
@@ -359,8 +360,8 @@
     netSel.addEventListener('change', function () { resetBtcBroadcast(); linksFor(netSel.value); });
     rawEl.addEventListener('input', resetBtcBroadcast);
     if ($('txBtcReviewBtn')) $('txBtcReviewBtn').addEventListener('click', function () {
+      resetBtcBroadcast();
       var out = $('txBtcReviewOut'); if (!out) return;
-      out.textContent = '';
       try {
         var raw = rawEl.value.trim();
         if (!raw) throw new Error('Paste a signed raw Bitcoin transaction first.');
@@ -465,9 +466,8 @@
       window.labCopyText(raw, function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy raw transaction'; }, 1200); }, function () { b.textContent = 'Copy failed'; });
     });
     if ($('txEvmReviewBtn')) $('txEvmReviewBtn').addEventListener('click', function () {
+      resetEvm();
       var out = $('txEvmReviewOut'); if (!out) return;
-      out.textContent = '';
-      resetEvmRawOnly();
       try {
         var raw = rawEl.value.trim();
         if (!raw) throw new Error('Paste a signed EVM raw transaction first.');
@@ -502,12 +502,6 @@
         setStatus('txEvmReviewStatus', err.message || String(err), 'bad');
       }
     });
-    function resetEvmRawOnly() {
-      evmState.review = null;
-      if ($('txEvmBroadcastBtn')) $('txEvmBroadcastBtn').disabled = true;
-      if ($('txEvmPushLinks')) $('txEvmPushLinks').textContent = '';
-      if ($('txEvmCopyRawBtn')) $('txEvmCopyRawBtn').disabled = true;
-    }
     if ($('txEvmBroadcastBtn')) $('txEvmBroadcastBtn').addEventListener('click', async function () {
       var review = evmState.review;
       if (!review) { setStatus('txEvmBroadcastStatus', 'Decode and confirm a transaction first.', 'bad'); return; }
@@ -579,9 +573,8 @@
       window.labCopyText(raw, function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy transaction'; }, 1200); }, function () { b.textContent = 'Copy failed'; });
     });
     if ($('txSolReviewBtn')) $('txSolReviewBtn').addEventListener('click', function () {
-      var out = $('txSolReviewOut'); out.textContent = '';
-      solState.review = null;
-      if ($('txSolBroadcastBtn')) $('txSolBroadcastBtn').disabled = true;
+      resetSol();
+      var out = $('txSolReviewOut'); if (!out) return;
       try {
         var decoded = decodeBase64ToBytes(rawEl.value);
         var bytes = decoded.bytes;

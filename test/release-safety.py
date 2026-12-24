@@ -38,6 +38,9 @@ with tempfile.TemporaryDirectory(prefix='keysense-release-') as temp:
     page.write_text(original_page + '<script src="./src/unreviewed.js"></script>')
     assert run('node', str(source / 'tools/package-site.js'), str(temp / 'unlisted')).returncode != 0
     assert not (temp / 'unlisted').exists()
+    page.write_text(original_page.replace('</head>', "<link rel='stylesheet' href='./src/unreviewed.css'>\n</head>"))
+    assert run('node', str(source / 'tools/package-site.js'), str(temp / 'unlisted-single')).returncode != 0
+    assert not (temp / 'unlisted-single').exists()
     page.write_text(original_page)
     # Default package is tracker-free and keeps the strict CSP.
     original_page = page.read_text()
@@ -57,7 +60,9 @@ with tempfile.TemporaryDirectory(prefix='keysense-release-') as temp:
     tx_html = (output / 'transactions.html').read_text()
     assert "default-src 'none';" in tx_html
     assert "script-src 'self';" in tx_html
-    assert 'connect-src https://mempool.space https://blockstream.info' in tx_html
+    assert 'connect-src https://mempool.space https://ethereum-rpc.publicnode.com https://ethereum-sepolia-rpc.publicnode.com https://api.mainnet-beta.solana.com https://api.devnet.solana.com;' in tx_html
+    assert 'connect-src https://mempool.space https://blockstream.info' not in tx_html
+    assert 'https://blockstream.info' not in tx_html
     for forbidden in ['stats.withkeshav.com', 'InsightFlare', 'unsafe-eval']:
         assert forbidden not in tx_html, forbidden
     for name in ['wallet-lab.html', 'transactions.html', 'simulators.html']:

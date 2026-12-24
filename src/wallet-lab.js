@@ -154,19 +154,31 @@
         var summary = document.createElement('div');
         summary.className = 'kv';
         addKv(summary, 'Network', req.network || 'mainnet', false);
+        addKv(summary, 'Version', String(built.version), false);
+        addKv(summary, 'Locktime', String(built.locktime), false);
+        var rbfSignals = built.inputs.filter(function (inp) { return inp.sequence < 0xfffffffe; }).length;
+        addKv(summary, 'RBF signal', rbfSignals ? 'yes on ' + rbfSignals + ' of ' + built.inputs.length + ' input(s)' : 'no', false);
         addKv(summary, 'Inputs', String(built.inputs.length), false);
-        addKv(summary, 'Outputs', String(built.outputs.length), false);
+        built.inputs.forEach(function (inp, idx) {
+          var row = document.createElement('div'); row.className = 'kv-row';
+          var k = document.createElement('strong'); k.textContent = 'Input ' + (idx + 1);
+          var v = document.createElement('span'); v.className = 'mono'; v.style.wordBreak = 'break-all';
+          var seq = '0x' + (inp.sequence >>> 0).toString(16).padStart(8, '0') + (inp.sequence < 0xfffffffe ? ' (RBF)' : '');
+          v.textContent = inp.value + ' sats from ' + inp.address + ' (' + inp.type + '), ' + inp.txid + ':' + inp.vout + ', sequence ' + seq;
+          row.appendChild(k); row.appendChild(v); summary.appendChild(row);
+        });
         addKv(summary, 'Input total', built.totalIn + ' sats (' + btcFormatSats(built.totalIn) + ')', false);
+        addKv(summary, 'Outputs', String(built.outputs.length), false);
         addKv(summary, 'Output total', built.totalOut + ' sats (' + btcFormatSats(built.totalOut) + ')', false);
         addKv(summary, 'Fee', built.fee + ' sats (' + btcFormatSats(built.fee) + ')', false);
         built.outputs.forEach(function (out, idx) {
           var row = document.createElement('div'); row.className = 'kv-row';
           var k = document.createElement('strong'); k.textContent = 'Output ' + (idx + 1);
-          var v = document.createElement('span'); v.className = 'mono'; v.textContent = out.value + ' sats to ' + out.address;
+          var v = document.createElement('span'); v.className = 'mono'; v.textContent = out.value + ' sats to ' + out.address + ' (' + out.type + ')';
           row.appendChild(k); row.appendChild(v); summary.appendChild(row);
         });
         reviewOut.appendChild(summary);
-        var note = document.createElement('p'); note.className = 'hint'; note.textContent = 'Check every output and the fee. Signing locally only signs these inputs and outputs; it does not broadcast.';
+        var note = document.createElement('p'); note.className = 'hint'; note.textContent = 'Check every input, output, locktime, RBF signal and fee. Input values come from the request; this offline page cannot verify them on chain. Signing locally only signs these inputs and outputs; it does not broadcast.';
         reviewOut.appendChild(note);
         reviewed = req;
         signBtn.disabled = false;
@@ -180,7 +192,11 @@
       try {
         if (!reviewed) throw new Error('Review the request first.');
         var parsed = btcParsePrivateKeyInput(keyEl.value);
-        if (parsed.network && reviewed.network && parsed.network !== reviewed.network) {
+        var compatibleNetwork = parsed.network && reviewed.network && (
+          parsed.network === reviewed.network ||
+          (parsed.network === 'testnet' && reviewed.network === 'signet')
+        );
+        if (parsed.network && reviewed.network && !compatibleNetwork) {
           throw new Error('The WIF network does not match the request network.');
         }
         if (parsed.network && !reviewed.network) reviewed.network = parsed.network;

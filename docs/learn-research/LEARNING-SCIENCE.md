@@ -2,15 +2,16 @@
 
 Status: evidence brief behind the Learn tab. It answers RQ3 of the Learn research
 and informs the reader-session protocol. Scope note: claims below about a
-zero-network or no-analytics page describe the default package and the reader-session
-page. The hosted package permits only Cloudflare Web Analytics if Cloudflare injects
-its beacon. Repo: `KeySense`, 2026-09-26.
+zero-network or no-analytics page describe the main index page in the default package and the
+reader-session page. The hosted package permits only Cloudflare Web Analytics on `index.html` if
+Cloudflare injects its beacon. The separate Transaction Lab uses an allowlisted public provider
+only on user action. Repo: `KeySense`, 2026-09-26.
 
 ## 1. Question and filter
 
 RQ3 asks two things: which learning techniques have real evidence, and which of
-them can a static, offline-default page actually deliver. The default package
-page ships a Content-Security-Policy with `connect-src 'none'`, makes zero
+them can a static, offline-default page actually deliver. The main index page in the default package
+ships a Content-Security-Policy with `connect-src 'none'`, makes zero
 network calls, and promises in `PRIVACY.md` that it collects nothing, with no
 analytics, no telemetry, and no accounts. It runs from `file://` with the network off, and its
 libraries are vendored with no CDN.

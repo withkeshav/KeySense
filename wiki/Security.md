@@ -4,7 +4,7 @@ Summary of `SECURITY.md`. Read the full file for hashes and commands.
 
 ## No network
 
-The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The main page, Wallet Lab and Protocol Lab contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The shared menu is local and makes no network requests. The in-app **Offline use and trust checks** card repeats the offline, verification and randomness limits. The separate Transaction Lab contacts allowlisted public RPC and explorer hosts only after a button click, accepts no private key or seed phrase, and requires confirmation before broadcast. See `SECURITY.md`.
+The app processes wallet inputs locally and does not upload them. Hosting receives normal page requests; external links open other services. The main page, Wallet Lab and Protocol Lab contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry. The shared menu is local and makes no network requests. The in-app **Offline use and trust checks** card repeats the offline, verification and randomness limits. The separate Transaction Lab contacts allowlisted public RPC and explorer hosts only after a button click, accepts no private key or seed phrase, and requires confirmation before broadcast. UTXO values and fee suggestions are provider data and are not independently verified. See `SECURITY.md`.
 
 ## CSP connect-src none
 

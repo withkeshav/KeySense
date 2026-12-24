@@ -26,7 +26,9 @@ transaction broadcast; a public Solana RPC for signed Solana transaction broadca
 external explorer pages you open. An address you fetch, your IP address and browser
 connection metadata are visible to mempool.space. A signed transaction you broadcast
 is public chain data and is visible to the selected RPC, explorer or network. Signed
-transactions are never broadcast automatically.
+transactions are never broadcast automatically. UTXO values and fee suggestions from
+mempool.space are provider data and are not independently verified; confirm them in an
+independent node or explorer before using real funds.
 
 The page restricts network connections with its content security policy. That is a
 layer of protection, not a guarantee: navigation, extensions, compromised software,

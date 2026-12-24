@@ -38,9 +38,10 @@ Two offline lessons on its own page:
   (P2WPKH) and Taproot (P2TR) addresses. Use the public test key or a disposable
   key only.
 - **Offline Signer**: paste a signing request JSON from Transaction Lab, review
-  the inputs, outputs and fee, then sign locally. The signed raw transaction
-  stays in the page until you copy it back to Transaction Lab. Nothing is sent
-  by Wallet Lab.
+  every input, output, locktime, RBF signal and fee, then sign locally. Input
+  values in the request cannot be verified offline, so confirm them against a node
+  or explorer before using real funds. The signed raw transaction stays in the page
+  until you copy it back to Transaction Lab. Nothing is sent by Wallet Lab.
 
 ## Transaction Lab
 
@@ -50,10 +51,15 @@ and broadcast a signed EVM raw transaction with a chain ID check, and validate
 and broadcast a signed Solana transaction. It does not decode EVM contract
 calldata or Solana instructions in this version.
 
+UTXO values and fee suggestions come from the selected public provider and are
+not independently verified. Confirm them in a node or explorer before using
+real funds.
+
 No private key or seed phrase belongs on this page. Copy the Bitcoin signing
 request into the offline Wallet Lab, sign there, then copy the signed raw
-transaction back for review. Broadcast buttons stay disabled until you confirm
-the destination, amounts, network and fee risk. A broadcast cannot be recalled.
+transaction back for review. Broadcast buttons stay disabled until you review
+the transaction and then confirm the destination, amounts, network and fee
+risk. Each new review clears the confirmation. A broadcast cannot be recalled.
 Testnet first.
 
 ## Protocol Lab

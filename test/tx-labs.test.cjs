@@ -191,6 +191,44 @@ const results = vm.runInContext(`(function () {
     eq(c.mempool.length, 1, "other stays pending");
   });
 
+  test("base58 encoding handles all-zero input and leading zeros", function () {
+    eq(base58Encode(new Uint8Array([])), "", "empty input");
+    eq(base58Encode(new Uint8Array([0])), "1", "one zero byte");
+    eq(base58Encode(new Uint8Array([0, 0])), "11", "two zero bytes");
+    eq(base58Encode(new Uint8Array([0, 1])), "12", "leading zero then one");
+    eq(base58Encode(new Uint8Array(32)), "1".repeat(32), "32 zero bytes");
+  });
+
+  test("signet requests accept testnet WIF key material", function () {
+    var hex = "0x" + "00".repeat(31) + "01";
+    var addr = btcAddressFromKey(hex, "testnet", 84, true);
+    var wif = btcDecodeWif("cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA");
+    eq(wif.network, "testnet", "testnet WIF network");
+    eq(wif.privateKeyHex, hex, "testnet WIF key");
+    var req = { network: "signet", inputs: [{ txid: "11".repeat(32), vout: 0, value: 100000, address: addr, type: "p2wpkh" }], outputs: [{ address: addr, value: 90000 }] };
+    var signed = btcSignTransaction(req, wif.privateKeyHex, { compressed: wif.compressed });
+    ok(signed.rawTx.length > 200, "signet transaction signed");
+    eq(btcParseRawTx(signed.rawTx).txid, signed.txid, "signet txid roundtrip");
+  });
+
+  test("signing requests reject duplicate inputs and unsafe fields", function () {
+    var hex = "0x" + "00".repeat(31) + "01";
+    var addr = btcAddressFormats(hex, "mainnet", true)[2].address;
+    var input = { txid: "11".repeat(32), vout: 0, value: 5000, address: addr, type: "p2wpkh" };
+    throws(function () {
+      btcBuildTxFromRequest({ network: "mainnet", inputs: [input, JSON.parse(JSON.stringify(input))], outputs: [{ address: addr, value: 4000 }] });
+    }, /duplicate/i);
+    throws(function () {
+      btcBuildTxFromRequest({ network: "mainnet", inputs: [input], outputs: [{ address: addr, value: 4000 }], locktime: -1 });
+    }, /locktime/i);
+    throws(function () {
+      btcBuildTxFromRequest({ network: "mainnet", inputs: [input], outputs: [{ address: addr, value: 4000 }], version: 4294967296 });
+    }, /version/i);
+    throws(function () {
+      btcBuildTxFromRequest({ network: "mainnet", inputs: [Object.assign({}, input, { vout: 4294967296 })], outputs: [{ address: addr, value: 4000 }] });
+    }, /vout/i);
+  });
+
   return out;
 })()`, ctx);
 

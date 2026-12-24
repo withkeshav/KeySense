@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://mempool.space https://blockstream.info https://ethereum-rpc.publicnode.com https://ethereum-sepolia-rpc.publicnode.com https://api.mainnet-beta.solana.com https://api.devnet.solana.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://mempool.space https://ethereum-rpc.publicnode.com https://ethereum-sepolia-rpc.publicnode.com https://api.mainnet-beta.solana.com https://api.devnet.solana.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="author" content="Keshav Maheshwari - https://www.withkeshav.com">
   <meta name="description" content="KeySense Transaction Lab: compose Bitcoin signing requests, review signed transactions and broadcast only when you choose.">
   <title>KeySense - Transaction Lab</title>
@@ -18,11 +18,11 @@
   <script defer src="./src/constants.js?v=7c6d1ce9"></script>
   <script defer src="./src/html-escape.js?v=bf756224"></script>
   <script defer src="./src/secure-random.js?v=7eb43414"></script>
-  <script defer src="./src/crypto-utils.js?v=f2ab2601"></script>
+  <script defer src="./src/crypto-utils.js?v=04763fcd"></script>
   <script defer src="./src/address-decoder.js?v=f4321f20"></script>
-  <script defer src="./src/btc-tx.js?v=3302d1b2"></script>
+  <script defer src="./src/btc-tx.js?v=fb452a74"></script>
   <script defer src="./src/labs-shell.js?v=66bfa3fa"></script>
-  <script defer src="./src/tx-lab.js?v=7f24416c"></script>
+  <script defer src="./src/tx-lab.js?v=f5a54d92"></script>
 </head>
 <body class="lab-page" data-lab-page="transactions">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -52,12 +52,12 @@
     </div>
 
     <div class="warning-box" style="margin-bottom:20px;">
-      <p><strong>Network and privacy notice:</strong> This page is separate from the offline KeySense pages. It contacts the selected public API only after you click a button. Addresses and signed transactions can reveal your address, IP address and transaction details to those providers. Use testnet or public examples first. Never type a private key or seed phrase here. Broadcasting is irreversible once a transaction is mined.</p>
+      <p><strong>Network and privacy notice:</strong> This page is separate from the offline KeySense pages. It contacts the selected public API only after you click a button. Addresses and signed transactions can reveal your address, IP address and transaction details to those providers. UTXO values and fee suggestions come from the selected provider and are not independently verified; confirm them in a node or explorer before using real funds. Use testnet or public examples first. Never type a private key or seed phrase here. Broadcasting is irreversible once a transaction is mined.</p>
     </div>
 
     <div class="card" id="btcCompose">
       <div class="card-title">Compose a Bitcoin signing request</div>
-      <p class="hint">Enter a public address you control (or the public example address), fetch its UTXOs from mempool.space, set the payment details, and produce a signing request. The request contains public data only and is signed in the offline Wallet Lab.</p>
+      <p class="hint">Enter a public address you control (or the public example address), fetch its UTXOs from mempool.space, set the payment details, and produce a signing request. UTXO values and fee suggestions are provider data, not verified chain facts. The request contains public data only and is signed in the offline Wallet Lab.</p>
       <div class="row">
         <div>
           <label for="txBtcNetwork">Network</label>

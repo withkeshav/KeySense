@@ -456,11 +456,17 @@ function btcBuildTxFromRequest(request, options) {
   var net = btcNetwork(request.network || "mainnet");
   if (!request.inputs || !request.inputs.length) throw new Error("Signing request has no inputs.");
   if (!request.outputs || !request.outputs.length) throw new Error("Signing request has no outputs.");
+  var version = request.version == null ? 2 : request.version;
+  if (!Number.isInteger(version) || version < 0 || version > 0xffffffff) throw new Error("Transaction version must be a whole uint32.");
+  var locktime = request.locktime == null ? 0 : request.locktime;
+  if (!Number.isInteger(locktime) || locktime < 0 || locktime > 0xffffffff) throw new Error("Locktime must be a whole uint32.");
   var totalIn = 0;
+  var seenOutpoints = {};
   var inputs = request.inputs.map(function (inp) {
     if (!/^[0-9a-fA-F]{64}$/.test(String(inp.txid || ""))) throw new Error("Input txid must be 64 hex characters.");
-    if (!Number.isInteger(inp.vout) || inp.vout < 0) throw new Error("Input vout must be a non-negative integer.");
-    if (!Number.isInteger(inp.value) || inp.value <= 0) throw new Error("Input value must be a positive integer in satoshis.");
+    if (!Number.isInteger(inp.vout) || inp.vout < 0 || inp.vout > 0xffffffff) throw new Error("Input vout must be a uint32.");
+    if (!Number.isSafeInteger(inp.value) || inp.value <= 0) throw new Error("Input value must be a positive safe integer in satoshis.");
+    if (inp.sequence != null && (!Number.isInteger(inp.sequence) || inp.sequence < 0 || inp.sequence > 0xffffffff)) throw new Error("Input sequence must be a uint32.");
     if (["p2pkh", "p2sh-p2wpkh", "p2wpkh"].indexOf(inp.type) === -1) throw new Error("Unsupported input type in this version: " + inp.type);
     var info = btcAddressInfo(inp.address, request.network || "mainnet");
     if (info.type === "p2sh" && inp.type === "p2sh-p2wpkh") {
@@ -470,9 +476,14 @@ function btcBuildTxFromRequest(request, options) {
     } else if (inp.type === "p2wpkh" && info.type !== "p2wpkh") {
       throw new Error("Input address type does not match p2wpkh.");
     }
+    var txid = String(inp.txid).toLowerCase();
+    var outpoint = txid + ":" + inp.vout;
+    if (seenOutpoints[outpoint]) throw new Error("Signing request contains duplicate input outpoint " + outpoint + ".");
+    seenOutpoints[outpoint] = true;
     totalIn += inp.value;
+    if (!Number.isSafeInteger(totalIn)) throw new Error("Total input value is too large.");
     return {
-      txid: String(inp.txid).toLowerCase(),
+      txid: txid,
       vout: inp.vout,
       sequence: inp.sequence == null ? (request.rbf ? 0xfffffffd : 0xffffffff) : inp.sequence,
       scriptSig: new Uint8Array(0),
@@ -484,15 +495,16 @@ function btcBuildTxFromRequest(request, options) {
   });
   var totalOut = 0;
   var outputs = request.outputs.map(function (out) {
-    if (!Number.isInteger(out.value) || out.value <= 0) throw new Error("Output value must be a positive integer in satoshis.");
+    if (!Number.isSafeInteger(out.value) || out.value <= 0) throw new Error("Output value must be a positive safe integer in satoshis.");
     var info = btcAddressInfo(out.address, request.network || "mainnet");
     totalOut += out.value;
-    return { value: out.value, scriptPubKey: btcHexToBytes(info.scriptPubKeyHex), address: out.address };
+    if (!Number.isSafeInteger(totalOut)) throw new Error("Total output value is too large.");
+    return { value: out.value, scriptPubKey: btcHexToBytes(info.scriptPubKeyHex), address: out.address, type: info.type };
   });
   if (totalOut >= totalIn) throw new Error("Outputs must leave a positive fee. Inputs: " + totalIn + " sats, outputs: " + totalOut + " sats.");
   return {
-    version: request.version || 2,
-    locktime: request.locktime || 0,
+    version: version,
+    locktime: locktime,
     inputs: inputs,
     outputs: outputs,
     totalIn: totalIn,

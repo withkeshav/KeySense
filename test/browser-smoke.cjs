@@ -531,12 +531,27 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     // Wallet Lab: offline address formats and local signing.
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
     for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'`))break;await pause(50);}
-    const wallet=await evaluate(`(()=>{document.getElementById('walletSampleBtn').click();document.getElementById('walletFormatBtn').click();const fmt=document.getElementById('walletFormatOut').textContent;document.getElementById('signSampleBtn').click();document.getElementById('signReviewBtn').click();const rev=document.getElementById('signReviewOut').textContent;const before=document.getElementById('signSignOut').value;document.getElementById('signSignBtn').click();return {fmt:fmt,rev:rev,before:before,raw:document.getElementById('signSignOut').value,status:document.getElementById('signStatus').textContent,csp:window.__cspViolations.slice()};})()`);
+    const wallet=await evaluate(`(()=>{document.getElementById('walletSampleBtn').click();document.getElementById('walletFormatBtn').click();const fmt=document.getElementById('walletFormatOut').textContent;document.getElementById('signSampleBtn').click();document.getElementById('signReviewBtn').click();const rev=document.getElementById('signReviewOut').textContent;const rows=[...document.querySelectorAll('#signReviewOut .kv-row')].map(r=>r.textContent);const before=document.getElementById('signSignOut').value;document.getElementById('signSignBtn').click();return {fmt:fmt,rev:rev,rows:rows,before:before,raw:document.getElementById('signSignOut').value,status:document.getElementById('signStatus').textContent,csp:window.__cspViolations.slice()};})()`);
     assert(wallet.fmt.includes('1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH') && wallet.fmt.includes('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'),'Wallet Lab derives key 1 formats');
     assert(wallet.rev.includes('Fee5000 sats') && wallet.before==='','Wallet Lab review shows fee and waits for sign');
+    assert(wallet.rows.some(r=>r.includes('Input 1') && r.includes('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4') && r.includes('150000 sats') && r.includes('sequence')),'Wallet Lab review shows input details and sequence');
+    assert(wallet.rows.some(r=>r.includes('Locktime') && r.includes('0')),'Wallet Lab review shows locktime');
+    assert(wallet.rows.some(r=>r.includes('RBF signal') && r.includes('yes')),'Wallet Lab review shows RBF signal');
+    assert(wallet.rows.some(r=>r.includes('Output 1') && r.includes('(p2wpkh)')),'Wallet Lab review shows output type');
+    assert(wallet.rev.includes('cannot verify them on chain'),'Wallet Lab review warns input values are unverified');
     assert(wallet.raw.startsWith('010000000001') && wallet.raw.length>200,'Wallet Lab signs sample offline');
     assert(wallet.status.includes('Nothing was sent'),'Wallet Lab states no network send');
     assert.deepEqual(wallet.csp,[],'Wallet Lab CSP clean');
+    const signet=await evaluate(`(()=>{
+      document.getElementById('signRequestInput').value=JSON.stringify({version:1,network:'signet',rbf:false,locktime:0,inputs:[{txid:'11'.repeat(32),vout:0,value:150000,address:'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',type:'p2wpkh'}],outputs:[{address:'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',value:145000}]});
+      document.getElementById('signRequestInput').dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('signKeyInput').value='cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA';
+      document.getElementById('signKeyInput').dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('signReviewBtn').click();
+      document.getElementById('signSignBtn').click();
+      return {status:document.getElementById('signStatus').textContent,rawLength:document.getElementById('signSignOut').value.length};
+    })()`);
+    assert(signet.status.includes('Signed locally') && signet.rawLength>200,'Wallet Lab signs signet request with testnet WIF');
     console.log('PASS Wallet Lab formats and offline signing');
 
     // Protocol Lab: three live simulations render and interact locally.
@@ -574,34 +589,58 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
       document.getElementById('txBtcBuildBtn').click();
       out.request=document.getElementById('txBtcRequestOut').value;
       out.composeStatus=document.getElementById('txBtcComposeStatus').textContent;
-      // EVM decode and chain match.
+      out.composeNote=document.getElementById('txBtcComposeOut').textContent;
+      // EVM decode and chain match. Pre-check confirmation to prove review clears it.
       const w=new ethers.Wallet('0x'+'11'.repeat(32));
       const raw=await w.signTransaction({type:2,chainId:11155111,nonce:1,to:'0x9858EfFD232B4033E47d90003D41EC34EcaEda94',value:ethers.utils.parseEther('0.001'),gasLimit:21000,maxFeePerGas:ethers.utils.parseUnits('20','gwei'),maxPriorityFeePerGas:ethers.utils.parseUnits('1','gwei')});
       document.getElementById('txEvmNetwork').value='sepolia';
       document.getElementById('txEvmRawInput').value=raw;
+      document.getElementById('txEvmConfirm').click();
       document.getElementById('txEvmReviewBtn').click();
       out.evmStatus=document.getElementById('txEvmReviewStatus').textContent;
       out.evmOut=document.getElementById('txEvmReviewOut').textContent;
+      out.evmConfirmAfterReview=document.getElementById('txEvmConfirm').checked;
       out.evmDisabledBefore=document.getElementById('txEvmBroadcastBtn').disabled;
       document.getElementById('txEvmConfirm').click();
       out.evmDisabledAfter=document.getElementById('txEvmBroadcastBtn').disabled;
-      // Bitcoin raw decode with a locally signed test transaction.
+      // Bitcoin raw decode with a locally signed test transaction. Pre-check confirmation too.
       const req={network:'mainnet',inputs:[{txid:'11'.repeat(32),vout:0,value:100000,address:'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',type:'p2wpkh'}],outputs:[{address:'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu',value:90000}]};
       const signed=btcSignTransaction(req,'0x'+'00'.repeat(31)+'01',{compressed:true});
       out.btcTxid=signed.txid;
       document.getElementById('txBtcBroadcastNetwork').value='mainnet';
       document.getElementById('txBtcRawInput').value=signed.rawTx;
+      document.getElementById('txBtcConfirm').click();
       document.getElementById('txBtcReviewBtn').click();
+      out.btcConfirmAfterReview=document.getElementById('txBtcConfirm').checked;
+      out.btcDisabledBefore=document.getElementById('txBtcBroadcastBtn').disabled;
       out.btcStatus=document.getElementById('txBtcReviewStatus').textContent;out.btcOut=document.getElementById('txBtcReviewOut').textContent;
+      // Solana review also clears a pre-checked confirmation.
+      const solBytes=new Uint8Array(66); solBytes[0]=1;
+      let solBin=''; for(const b of solBytes) solBin+=String.fromCharCode(b);
+      document.getElementById('txSolRawInput').value=btoa(solBin);
+      document.getElementById('txSolConfirm').click();
+      document.getElementById('txSolReviewBtn').click();
+      out.solStatus=document.getElementById('txSolReviewStatus').textContent;
+      out.solConfirmAfterReview=document.getElementById('txSolConfirm').checked;
+      out.solDisabledBefore=document.getElementById('txSolBroadcastBtn').disabled;
+      out.solOut=document.getElementById('txSolReviewOut').textContent;
       return out;
     })()`);
     assert(txLab.calls===2 && /Loaded 1 UTXO/.test(txLab.fetchStatus),'Transaction Lab mocked UTXO and fee fetch');
     assert(txLab.request.includes('"network": "testnet"') && txLab.request.includes('tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx'),'Transaction Lab builds testnet sweep request');
     assert(txLab.composeStatus.includes('Signing request built'),'Transaction Lab compose status');
+    assert(txLab.composeNote.includes('provider claims'),'Transaction Lab warns provider data is unverified');
     assert(txLab.evmStatus.includes('chain ID matched') && txLab.evmOut.includes('Ethereum Sepolia') && txLab.evmOut.includes('chain 11155111'),'EVM decode and chain ID check');
+    assert.equal(txLab.evmConfirmAfterReview,false,'EVM review clears pre-checked confirmation');
     assert.equal(txLab.evmDisabledBefore,true,'EVM broadcast disabled before confirmation');
     assert.equal(txLab.evmDisabledAfter,false,'EVM broadcast enabled after confirmation');
+    assert.equal(txLab.btcConfirmAfterReview,false,'Bitcoin review clears pre-checked confirmation');
+    assert.equal(txLab.btcDisabledBefore,true,'Bitcoin broadcast disabled after review before confirmation');
     assert(txLab.btcStatus.includes('Decoded locally') && txLab.btcOut.includes(txLab.btcTxid),'Bitcoin raw decode');
+    assert(txLab.solStatus.includes('Encoding validated') && txLab.solOut.includes('Signatures'),'Solana encoding review');
+    assert(txLab.solOut.includes('1'.repeat(64)) && !txLab.solOut.includes('1'.repeat(65)),'Solana all-zero signature encodes to 64 ones');
+    assert.equal(txLab.solConfirmAfterReview,false,'Solana review clears pre-checked confirmation');
+    assert.equal(txLab.solDisabledBefore,true,'Solana broadcast disabled before confirmation');
     assert.equal(await evaluate(`window.__cspViolations.length`),0,'Transaction Lab CSP clean');
     console.log('PASS Transaction Lab compose, EVM review and Bitcoin broadcast review');
 
@@ -695,6 +734,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     }
     assert.match(summary,/0 failed/,'browser vector suite: '+summary);
     console.log('PASS Chrome vector suite and Learn page at desktop/mobile widths');
+    assert.deepEqual(errors,[],mode+' uncaught errors after healthy checks');
    }
    if(healthy)assert.deepEqual(await evaluate('window.__cspViolations'),[],mode+' CSP violations');
    console.log('PASS Chrome '+mode+': Generate, vanity, mixed entropy, replay, no uncaught errors');

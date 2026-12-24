@@ -78,7 +78,7 @@ For testing and educational purposes only. Not a custodian or wallet provider. A
 
 ## Privacy
 
-The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free. The hosted site permits Cloudflare Web Analytics if Cloudflare injects its beacon, and hosting sees routine connection metadata. The Transaction Lab contacts allowlisted public providers only after a button click. See `PRIVACY.md` and [Security](Security.md).
+The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free. The hosted site permits Cloudflare Web Analytics if Cloudflare injects its beacon, and hosting sees routine connection metadata. The Transaction Lab contacts allowlisted public providers only after a button click. UTXO values and fee suggestions are provider data, not independently verified chain facts. See `PRIVACY.md` and [Security](Security.md).
 
 ## Participate
 

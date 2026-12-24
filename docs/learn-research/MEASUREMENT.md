@@ -8,9 +8,9 @@ English is not the target case.
 
 ## Why this exists
 
-The default package page ships `connect-src 'none'` and its privacy policy promises no analytics,
-so nothing about a reader can be measured server side there. The reader-session page below has no
-network at all. That is a design commitment, not an obstacle to route around.
+The main index page in the default package ships `connect-src 'none'` and its privacy policy
+promises no analytics, so nothing about a reader can be measured server side there. The
+reader-session page below has no network at all. That is a design commitment, not an obstacle to route around.
 It means comprehension has exactly two honest evidence sources:
 
 1. a real reader at the target level, watched while they use the page, scored on tasks;

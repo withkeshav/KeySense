@@ -9,8 +9,13 @@ const htmlPages = files.filter(name => /^[a-zA-Z0-9_-]+\.html$/.test(name));
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const pageName of htmlPages) {
   const pageHtml = fs.readFileSync(path.join(root, pageName), 'utf8');
-  for (const match of pageHtml.matchAll(/(?:src|href)="\.\/([^"?#]+)(?:[^"]*)"/g)) {
-    if (!files.includes(match[1])) throw new Error(pageName + ' references an unlisted release file: ' + match[1]);
+  // Check local src/href references in all quote styles. External links are left alone.
+  const refAttrRe = /\b(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  for (const match of pageHtml.matchAll(refAttrRe)) {
+    const ref = match[1] || match[2] || match[3] || '';
+    if (!ref.startsWith('./')) continue;
+    const local = ref.slice(2).split(/[?#]/)[0];
+    if (local && !files.includes(local)) throw new Error(pageName + ' references an unlisted release file: ' + local);
   }
   // Every executable script must be local. Catch quoted, unquoted and spaced forms;
   // remote scripts are never injected by this packager.

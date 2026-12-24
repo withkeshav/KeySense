@@ -79,7 +79,7 @@ Runs the full vector and lab suite in Node against the same `src/*.js` files the
 
 ## Privacy
 
-The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free and store only the theme preference in `localStorage`. The hosted index may receive Cloudflare Web Analytics if Cloudflare proxies the domain and injects its beacon; it adds no tracker tag of its own. Hosting processes request metadata. The Transaction Lab contacts mempool.space, a public EVM RPC, a public Solana RPC or external explorer links only after you click a button, so those providers see the address or signed transaction you submit. Clipboard tools, printing and compromised devices can expose inputs. See [PRIVACY.md](PRIVACY.md) for the full policy, including offline use.
+The offline pages, including the shared menu, do not upload wallet inputs. Default downloads are tracker-free and store only the theme preference in `localStorage`. The hosted index may receive Cloudflare Web Analytics if Cloudflare proxies the domain and injects its beacon; it adds no tracker tag of its own. Hosting processes request metadata. The Transaction Lab contacts mempool.space, a public EVM RPC, a public Solana RPC or external explorer links only after you click a button, so those providers see the address or signed transaction you submit. UTXO values and fee suggestions are provider data, not independently verified chain facts. Clipboard tools, printing and compromised devices can expose inputs. See [PRIVACY.md](PRIVACY.md) for the full policy, including offline use.
 
 ## Research
 
@@ -157,7 +157,9 @@ Made and maintained by <a href="https://www.withkeshav.com" target="_blank" rel=
 ### Hosted packaging
 
 Default: `npm run package:site -- /tmp/keysense-offline` produces a tracker-free
-public package with `script-src 'self'` and `connect-src 'none'`. For
+public package. The offline pages keep `script-src 'self'` and `connect-src 'none'`;
+`transactions.html` has its own narrow allowlist for the public RPC and fee hosts it
+uses on user action. For
 keysense.withkeshav.com only, use `npm run package:site -- /tmp/keysense-hosted --hosted`.
 That mode adds only the Cloudflare Web Analytics CSP allowances to `index.html`, needs no local
 settings file, and injects no script tag. Cloudflare can collect visit data only

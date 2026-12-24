@@ -18,11 +18,11 @@
   <script defer src="./src/constants.js?v=7c6d1ce9"></script>
   <script defer src="./src/html-escape.js?v=bf756224"></script>
   <script defer src="./src/secure-random.js?v=7eb43414"></script>
-  <script defer src="./src/crypto-utils.js?v=f2ab2601"></script>
+  <script defer src="./src/crypto-utils.js?v=04763fcd"></script>
   <script defer src="./src/address-decoder.js?v=f4321f20"></script>
-  <script defer src="./src/btc-tx.js?v=3302d1b2"></script>
+  <script defer src="./src/btc-tx.js?v=fb452a74"></script>
   <script defer src="./src/labs-shell.js?v=66bfa3fa"></script>
-  <script defer src="./src/wallet-lab.js?v=7ed8914c"></script>
+  <script defer src="./src/wallet-lab.js?v=19c61f09"></script>
 </head>
 <body class="lab-page" data-lab-page="wallet">
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -75,7 +75,7 @@
 
     <div class="card" id="offlineSigner">
       <div class="card-title">Offline Signer</div>
-      <p class="hint">Paste a signing request from the Transaction Lab, review its inputs, outputs and fee, then sign locally. The signed raw transaction is produced in this page and is never sent anywhere. You can copy it back to the Transaction Lab when you choose to broadcast.</p>
+      <p class="hint">Paste a signing request from the Transaction Lab, review every input, output, locktime, RBF signal and fee, then sign locally. Input values in the request cannot be verified offline. The signed raw transaction is produced in this page and is never sent anywhere. You can copy it back to the Transaction Lab when you choose to broadcast.</p>
       <div class="split">
         <div class="panel">
           <h3>1. Signing request</h3>
