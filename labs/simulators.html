@@ -9,11 +9,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="../src/styles.css?v=22a5d799">
-  <link rel="stylesheet" href="../src/layout.css?v=fb6faec5">
+  <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
+  <link rel="stylesheet" href="../src/layout.css?v=d706def1">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
-  <script defer src="../src/site-nav.js?v=82019088"></script>
+  <script defer src="../src/site-nav.js?v=c28b1d97"></script>
   <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
   <script defer src="../src/constants.js?v=7c6d1ce9"></script>
   <script defer src="../src/html-escape.js?v=bf756224"></script>
@@ -36,7 +36,7 @@
       <nav class="app-nav" aria-label="KeySense">
         <ul class="nav-fallback">
           <li><a href="../index.html">KeySense home</a></li>
-          <li><a href="./wallet-lab.html">Wallet Lab</a></li>
+          <li><a href="./wallet-lab.html">Address and Signing Lab</a></li>
           <li><a href="./transactions.html">Transaction Lab</a></li>
           <li><a href="./simulators.html">Simulators</a></li>
         </ul>
@@ -52,6 +52,8 @@
       </div>
       <p class="lab-heading-tools"><span class="lab-badge offline">Offline page</span></p>
     </div>
+
+    <p class="page-safety-line">Offline dummy data only. Nothing here creates a wallet, signs a transaction or touches a network.</p>
 
     <div class="warning-box" style="margin-bottom:20px;">
       <p><strong>Simulation only.</strong> These are local teaching models with invented data. They do not create a wallet, sign a transaction, broadcast, trade, run a real atomic swap or execute a DEX swap. The rules are simplified for learning; real protocols have more edge cases.</p>

@@ -43,14 +43,14 @@
   <meta name="twitter:image:alt" content="KeySense - Wallet Learning and Key Tools">
 
   <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="./src/styles.css?v=22a5d799">
-  <link rel="stylesheet" href="./src/layout.css?v=fb6faec5">
+  <link rel="stylesheet" href="./src/styles.css?v=54e28bcb">
+  <link rel="stylesheet" href="./src/layout.css?v=d706def1">
 
   <!-- The site menu is defined once in src/site-nav.js and rendered on this page
        and on every lab page, so all of them show the same groups and items.
        It is loaded first so the menu and the saved theme are in place before
        the heavier libraries below have arrived. -->
-  <script defer src="./src/site-nav.js?v=82019088"></script>
+  <script defer src="./src/site-nav.js?v=c28b1d97"></script>
 
   <!-- Libraries are served from this site, not a CDN. That keeps the number of
        parties who can alter key generation down to one, makes the page work with
@@ -87,8 +87,8 @@
   <script defer src="./src/path-recovery.js?v=52c4fc1e"></script>
   <script defer src="./src/tree-inspector.js?v=c21741ca"></script>
   <script defer src="./src/paper-wallet.js?v=8707864a"></script>
-  <script defer src="./src/ui.js?v=3a4610d9"></script>
-  <script defer src="./src/main.js?v=7e924c78"></script>
+  <script defer src="./src/ui.js?v=7eaacd6a"></script>
+  <script defer src="./src/main.js?v=d148141b"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -114,7 +114,7 @@
          pages reachable, because those pages can be read without scripts. -->
     <nav class="app-nav" aria-label="KeySense">
       <ul class="nav-fallback">
-        <li><a href="./labs/wallet-lab.html">Wallet Lab</a></li>
+        <li><a href="./labs/wallet-lab.html">Address and Signing Lab</a></li>
         <li><a href="./labs/transactions.html">Transaction Lab</a></li>
         <li><a href="./labs/simulators.html">Simulators</a></li>
       </ul>
@@ -132,8 +132,11 @@
     <!-- Sticky seed bar: always visible on scroll, display-only. The seed is the center of everything below.
          Hide masks the phrase so it cannot be read over your shoulder; Clear empties it along with all derived results. -->
     <div class="seed-bar" id="seedBar">
-      <span class="seed-bar-label">Seed phrase</span>
-      <code class="seed-bar-value seed-bar-empty" id="seedBarValue">No seed phrase generated - click Generate on Seed to address</code>
+      <span class="seed-bar-label">Your practice seed</span>
+      <div class="seed-bar-info">
+        <code class="seed-bar-value seed-bar-empty" id="seedBarValue">No practice seed yet - click Generate on Seed to address</code>
+        <span class="seed-bar-note">Stays on this page. Opening a lab clears it.</span>
+      </div>
       <div class="seed-bar-actions">
         <button type="button" id="seedBarToggle" class="seed-bar-btn" disabled>Hide</button>
         <button type="button" id="seedBarClear" class="seed-bar-btn" disabled>Clear</button>
@@ -144,8 +147,67 @@
 
     <main class="tab-panels" id="mainContent" tabindex="-1">
 
+      <!-- START HERE -->
+      <div class="tab-content" data-content="start" role="tabpanel">
+        <div class="panel-heading start-heading">
+          <p class="eyebrow">Start here</p>
+          <h2>Learn wallets without risking one.</h2>
+          <p>Choose one path below. Every example is public, and all calculations stay in your browser.</p>
+        </div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
+        <div class="start-grid">
+          <a class="start-card" href="#wallet-course">
+            <span class="start-kicker">I am new</span>
+            <strong>Start with the basics</strong>
+            <span>Read the wallet course, then follow one seed through How it works.</span>
+          </a>
+          <a class="start-card" href="#home">
+            <span class="start-kicker">I want to try a tool</span>
+            <strong>Turn a practice seed into an address</strong>
+            <span>Generate a disposable seed phrase, pick a chain and see the address.</span>
+          </a>
+          <a class="start-card" href="#wallet-empty">
+            <span class="start-kicker">I am checking something</span>
+            <strong>My wallet looks empty</strong>
+            <span>Check path style, passphrase, last word and address index, or go to recovery practice.</span>
+          </a>
+        </div>
+
+        <div class="start-columns">
+          <section class="card">
+            <div class="card-title">What to learn first</div>
+            <ol class="start-order">
+              <li><a href="#wallet-course">Wallet basics</a>: what a wallet is and who can spend.</li>
+              <li><a href="#key-paths">Seed safety</a>: how 12 words become keys.</li>
+              <li><a href="#wallet-empty">Restore and passphrase</a>: why the same words can open a different wallet.</li>
+              <li><a href="#wallet-course">Read a transaction</a>: inputs, outputs and fees.</li>
+              <li><a href="./labs/wallet-lab.html#offlineSigner">Sign and approve</a>: review before you sign.</li>
+              <li><a href="./labs/transactions.html">Send</a>: testnet first and check every field.</li>
+              <li><a href="#scam-drills">Scams</a>: spot the offer behind the request.</li>
+              <li><a href="#about">Chain labs</a>: offline practice and clear network limits.</li>
+            </ol>
+          </section>
+          <section class="card">
+            <div class="card-title">Passphrase vs password</div>
+            <p class="start-takeaway">A password logs you into an account. A BIP39 passphrase opens a different wallet from the same seed phrase.</p>
+            <p class="hint">There is no reset and no error if you type it differently. A changed passphrase produces a valid empty wallet. Try it in <a href="#key-paths">How it works</a>.</p>
+          </section>
+        </div>
+
+        <section class="card" id="startTrust">
+          <div class="card-title">Trust and verification</div>
+          <ul class="start-trust-list">
+            <li><strong>Works offline.</strong> The main page and the offline labs make no network requests. Libraries are served from this site, not a CDN.</li>
+            <li><strong>Your practice seed stays on this page.</strong> It is never stored. Opening a lab clears it.</li>
+            <li><strong>Check the code.</strong> <a href="#about">About and verification</a> lists the libraries and limits. <a href="#key-paths" id="startVerifyLink">Open the live verification checks</a>.</li>
+            <li><strong>KeySense cannot protect a compromised device.</strong> A browser extension, copied data or a tampered copy can still mislead you. Use a trusted device for anything real.</li>
+          </ul>
+        </section>
+      </div>
+
       <div class="tab-content" data-content="course" role="tabpanel">
         <div id="walletCourse">
+          <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on any web page.</p>
           <div id="courseOverview">
             <div class="course-intro">
               <div><p class="eyebrow">A field guide to crypto wallets</p><h2 id="courseTitle">Understand the wallet.<br>Own the decisions.</h2><p class="course-lead">From your first key to complex custody. Learn how wallets work, test your reasoning, and know where every tool stops.</p><button type="button" id="courseStart" class="btn-primary">Start with the foundations <span aria-hidden="true">→</span></button></div>
@@ -161,6 +223,7 @@
       <!-- DERIVE -->
       <div class="tab-content active" data-content="derive" role="tabpanel">
         <div class="panel-heading"><p class="eyebrow">Seed to address</p><h2>Turn 12 words into an address.</h2><p>Make a practice seed, pick a chain, see the address. All calculations stay in this browser.</p><p class="hint" style="margin-top:8px;">New here? <a href="#" id="homeStartCourse" style="color:var(--accent);font-weight:600;">Start with the Wallet course</a> &middot; <a href="#" id="homeTrustLink" style="color:var(--accent);font-weight:600;">Offline use and verification</a></p></div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
         <div class="card">
           <div class="card-title">
             <span>Step 1: Seed phrase</span>
@@ -209,9 +272,6 @@
               <button type="button" class="secret-toggle" data-secret-toggle="bip39Pass" aria-label="Show passphrase" aria-pressed="false">Show</button>
             </div>
             <p class="hint" style="margin-top:6px;">Optional extra password. Change it and you get a different wallet, with no error. Any string is valid; there is no wrong passphrase, only wrong <em>remembering</em>. If you lose it, you lose the wallet permanently.</p>
-          </div>
-          <div class="warning-box" style="margin-top:12px;">
-            <p><strong>Security:</strong> The app does not upload wallet inputs. Browser extensions, copied data and print systems can expose them. Offline use does not make a compromised device safe. Use disposable examples only.</p>
           </div>
 
           <!-- Accordion: Physical entropy lab (your own randomness) - hidden unless Expert mode is on -->
@@ -322,7 +382,7 @@
 
         <div class="card">
           <div class="card-title">Step 2: Pick a chain or wallet</div>
-          <p class="hint" style="margin-bottom:12px;">Don't know which derivation path to use? Just pick any preset that matches your chain. The path is a template you can customize below. To understand what each path segment does, visit the <strong>Key paths</strong> tab or the <strong>Blockchain Guide</strong> tab.</p>
+          <p class="hint" style="margin-bottom:12px;">Don't know which derivation path to use? Just pick any preset that matches your chain. The path is a template you can customize below. To understand what each path segment does, visit <strong>How it works</strong> or <strong>Chain reference</strong>.</p>
           <div class="preset-grid">
             <button type="button" class="btn-preset" data-preset="eth"><span class="preset-name">Ethereum (MetaMask)</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
             <button type="button" class="btn-preset" data-preset="btc-native"><span class="preset-name">Bitcoin (Native SegWit)</span><span class="preset-path">m/84'/0'/0'/0/0</span></button>
@@ -492,7 +552,9 @@
             <div class="output-value" id="solanaSecret64">—</div>
             <p class="hint" id="solanaKeyHint" style="margin-top: 8px;"></p>
           </div>
-            <p class="hint"><strong>How encoding works here:</strong> All BIP32 keys via <code style="font-family:var(--mono);font-size:0.92em;">ethers.js</code> (loaded once as UMD). <strong>EVM / Tron:</strong> ethers Wallet + Keccak-256. <strong>Bitcoin-family (0/2/3):</strong> pure JS using only ethers primitives - <code style="font-family:var(--mono)">sha256</code>, <code style="font-family:var(--mono)">ripemd160</code>, <code style="font-family:var(--mono)">computePublicKey</code> + inline Bech32 - no bitcoinjs-lib, no CDN class bugs. <strong>Ed25519 chains (501/784/637):</strong> SLIP-0010 implemented inline on ethers' HMAC-SHA512, plus the TweetNaCl global. Nothing here needs a secure context or a server, so every tab works from <code style="font-family:var(--mono)">file://</code> with the network off.</p>
+            <details class="developer-box"><summary>For developers</summary>
+              <p class="hint"><strong>How encoding works here:</strong> All BIP32 keys via <code style="font-family:var(--mono);font-size:0.92em;">ethers.js</code> (loaded once as UMD). <strong>EVM / Tron:</strong> ethers Wallet + Keccak-256. <strong>Bitcoin-family (0/2/3):</strong> pure JS using only ethers primitives - <code style="font-family:var(--mono)">sha256</code>, <code style="font-family:var(--mono)">ripemd160</code>, <code style="font-family:var(--mono)">computePublicKey</code> + inline Bech32 - no bitcoinjs-lib, no CDN class bugs. <strong>Ed25519 chains (501/784/637):</strong> SLIP-0010 implemented inline on ethers' HMAC-SHA512, plus the TweetNaCl global. Nothing here needs a secure context or a server, so every tab works from <code style="font-family:var(--mono)">file://</code> with the network off.</p>
+            </details>
           <div class="action-buttons" style="margin-top:14px;">
             <button type="button" id="printWalletBtn" class="btn-secondary" disabled>Print example backup</button>
           </div>
@@ -502,6 +564,7 @@
       <!-- VANITY -->
       <div class="tab-content" data-content="vanity" role="tabpanel">
         <div class="panel-heading"><p class="eyebrow">Vanity Lab</p><h2>A pattern is not protection.</h2><p>Explore the work needed to find an address prefix. Use only disposable examples.</p></div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on any web page.</p>
         <div class="card">
           <div class="card-title">
             <span>Vanity address miner</span>
@@ -668,23 +731,8 @@
 
       <!-- GUIDE -->
       <div class="tab-content" data-content="guide" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Reference</p><h2>Different chains. Different rules.</h2><p>Compare formats and supported paths before drawing conclusions from an address.</p></div>
-        <div class="card">
-          <div class="card-title">What this toolkit does</div>
-          <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Seed to address holds seed and path controls, example printing and the Physical entropy lab. Key paths shows the derivation steps and tree inspector. Advanced practice offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only. Address and Signing Lab, Transaction Lab and Simulators are linked in the sidebar for transaction and security lessons.</p>
-          <p class="hint" style="margin-bottom: 0;"><strong>Stack:</strong> <code style="font-family:var(--mono);font-size:0.92em;">ethers v5</code> (BIP32 + UTXO crypto); <code style="font-family:var(--mono);font-size:0.92em;">tweetnacl</code> + inline SLIP-0010 (Solana, Sui, Aptos); <code style="font-family:var(--mono);font-size:0.92em;">qrcode</code>; <code style="font-family:var(--mono);font-size:0.92em;">@noble/hashes</code> (BLAKE2b for Sui, SHA3-256 for Aptos). UTXO chains use zero extra libraries - pure inline Bech32 + ethers primitives. Theme stored in <code style="font-family:var(--mono);font-size:0.92em;">localStorage</code>. All libraries live in <code style="font-family:var(--mono);font-size:0.92em;">src/vendor/</code> and are served from this site. The hosted release may load Cloudflare Web Analytics; downloaded copies do not. To run it air-gapped, clone the repository and open the page with any local server.</p>
-        </div>
-        <div class="card">
-          <div class="card-title">What the main toolkit does not do</div>
-          <p class="hint" style="margin-bottom:0;">The Seed to address and Key paths pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./labs/wallet-lab.html" style="color:var(--accent);font-weight:600;">Address and Signing Lab</a> works offline for address formats and local signing; <a href="./labs/transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./labs/simulators.html" style="color:var(--accent);font-weight:600;">Simulators</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
-        </div>
-        <div class="card" id="trustOffline">
-          <div class="card-title">Offline use and trust checks</div>
-          <p class="hint">Keep the complete folder together and open <code>index.html</code> in a browser. The page works with the network off, including Solana, Sui and Aptos. The hosted package adds CSP allowances for Cloudflare Web Analytics; Cloudflare can collect visit data only if its zone injects the beacon. Default downloads stay tracker-free.</p>
-          <p class="hint" style="margin-top:8px;">Key paths recomputes official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser with the same code as Seed to address. <a href="#" id="openVerifyFromTrust" style="color:var(--accent);font-weight:600;">Open the live verification checks</a>.</p>
-          <p class="hint" style="margin-top:8px;"><strong>Randomness:</strong> Simple mode uses the browser CSPRNG. The Physical entropy lab mixes typed dice or coin flips with a fresh browser salt by default. Reproducible mode uses typed input alone. The saved salt field replays a mixed seed from the same rolls and salt.</p>
-          <p class="hint" style="margin-top:8px;"><strong>What this page cannot prove:</strong> a compromised device, browser extension or tampered copy can still mislead you. Check the code or hashes and use a trusted device for anything real. See <a href="./SECURITY.md" style="color:var(--accent);font-weight:600;">SECURITY.md</a> and <a href="./PRIVACY.md" style="color:var(--accent);font-weight:600;">PRIVACY.md</a>.</p>
-        </div>
+        <div class="panel-heading"><p class="eyebrow">Learn</p><h2>Chain reference</h2><p>Compare formats and supported paths before drawing conclusions from an address.</p></div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
         <div class="card" id="addressDecoder">
           <div class="card-title">Check a public address</div>
           <p class="hint" style="margin-bottom:12px;">Paste a public address to see its format, network, prefix and checksum result. This runs locally. It does not look up balances, owners or transactions.</p>
@@ -747,7 +795,8 @@
 
       <!-- LEARN -->
       <div class="tab-content" data-content="learn" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Key paths</p><h2>From seed to address.</h2><p>Six live lessons reveal what changes at each step. Use the wallet course for the wider picture.</p></div>
+        <div class="panel-heading"><p class="eyebrow">Try</p><h2>How it works</h2><p>Six live lessons reveal what changes at each step. Use the wallet course for the wider picture.</p></div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
 
         <!-- Interactive Learning Path -->
         <div class="card">
@@ -1001,7 +1050,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
             <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--border);">
               <h3 class="learn-heading" style="margin-top:0;">Check your understanding</h3>
               <details class="quiz-item"><summary>In m/84'/0'/0'/0/0, what does the 84 tell you?</summary><p class="hint">The purpose: native segwit (bech32, bc1q...). 44 is legacy, 49 is wrapped segwit, 86 is taproot.</p></details>
-              <details class="quiz-item"><summary>Your words are correct but the restored wallet shows zero balance. What are the first two suspects?</summary><p class="hint">A different derivation path (purpose, account, or a wallet's non-standard default) or a passphrase you forgot setting. Try the Path recovery tool on the Advanced practice tab.</p></details>
+              <details class="quiz-item"><summary>Your words are correct but the restored wallet shows zero balance. What are the first two suspects?</summary><p class="hint">A different derivation path (purpose, account, or a wallet's non-standard default) or a passphrase you forgot setting. Try the Path recovery tool in Recovery.</p></details>
               <details class="quiz-item"><summary>What changes in the path when you switch from account 0 to account 1, and what stays the same?</summary><p class="hint">Only the account segment moves from 0' to 1'; purpose, coin type, change and index stay put. One segment of difference selects a fully separate wallet branch with its own addresses.</p></details>
             </div>
           </div>
@@ -1311,7 +1360,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
              there is one place to keep correct. -->
         <div class="card">
           <div class="card-title">Hardened vs normal derivation</div>
-          <p class="hint" style="margin-bottom: 0;">Taught in step 4 of Key paths, with a live comparison on your own seed. Not repeated here.</p>
+          <p class="hint" style="margin-bottom: 0;">Taught in step 4 of How it works, with a live comparison on your own seed. Not repeated here.</p>
         </div>
 
         <!-- Reference: Common scenarios -->
@@ -1349,16 +1398,6 @@ Child keys: CKD(parent, index) - child private key + child chain code
           </ul>
         </div>
 
-        <!-- 3e: threat-model scenario cards -->
-        <div class="card">
-          <div class="card-title">What is the real offer?</div>
-          <p class="hint" style="margin-bottom:12px;">Every scam around seed phrases is a version of one trick: getting you to expose the words. Read each scenario, decide what is really being asked, then open it to compare.</p>
-          <details class="quiz-item"><summary>A stranger in a forum offers to "verify your recovery phrase is safe" using their professional tool.</summary><p class="hint">The offer is: give me your words. There is nothing to verify - a valid phrase is valid. Whoever receives it owns the wallet within minutes.</p></details>
-          <details class="quiz-item"><summary>"Wallet support" asks you to read your 12 words aloud to "restore your account after suspicious activity".</summary><p class="hint">No legitimate support channel, ever, asks for the words. The words are not a credential you present; they are the wallet itself. The "suspicious activity" is this conversation.</p></details>
-          <details class="quiz-item"><summary>A site asks you to type your seed phrase to "check whether your wallet is affected by the latest RNG bug".</summary><p class="hint">A phrase already generated cannot be checked for bugs by looking at it - the risk lived in the device that made it, at creation time. Typing it anywhere simply hands it over.</p></details>
-          <details class="quiz-item"><summary>An airdrop form says "connect your wallet by entering your seed phrase".</summary><p class="hint">Connecting a wallet never involves the phrase - signatures and approvals expose nothing reusable. Any input field asking for it is a drain attempt, however professional the page looks.</p></details>
-        </div>
-
         <!-- 3d: glossary -->
         <div class="card">
           <div class="card-title">Plain-language glossary</div>
@@ -1385,7 +1424,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <details class="quiz-item"><summary>Why exactly 2048 words?</summary><p class="hint">2048 is 2<sup>11</sup>, so each word encodes exactly 11 bits with no waste. 12 words x 11 bits = 132 bits = 128 entropy + 4 checksum.</p></details>
           <details class="quiz-item"><summary>Are 12 words enough, or do I need 24?</summary><p class="hint">128 bits of entropy is already beyond any brute-force horizon; 24 words (256 bits) mainly help when you trust the phrase to survive partial exposure or want headroom against future attacks.</p></details>
           <details class="quiz-item"><summary>Can two different seeds ever produce the same address?</summary><p class="hint">Mathematically possible, practically impossible: the space of seeds is so much larger than the space of addresses that a collision has never occurred by chance.</p></details>
-          <details class="quiz-item"><summary>Why does my restored wallet show an empty balance?</summary><p class="hint">Usually a different derivation path (try the Path recovery tool on the Advanced practice tab) or a passphrase set long ago and forgotten. The funds are almost certainly fine.</p></details>
+          <details class="quiz-item"><summary>Why does my restored wallet show an empty balance?</summary><p class="hint">Usually a different derivation path (try the Path recovery tool in Recovery) or a passphrase set long ago and forgotten. The funds are almost certainly fine.</p></details>
           <details class="quiz-item"><summary>What does the last word do that is special?</summary><p class="hint">It carries the checksum: in a 12-word phrase its last 4 bits are computed from all 128 entropy bits, so it is not freely choosable.</p></details>
           <details class="quiz-item"><summary>Is the passphrase stored or recoverable anywhere?</summary><p class="hint">No. It only selects which branch of the tree exists. Forget it and that wallet is unreachable with today's technology, by design.</p></details>
         </div>
@@ -1422,18 +1461,148 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <div class="card-title">Try it yourself</div>
           <ul class="list-plain">
             <li><strong style="color:var(--accent);">Visualize the tree</strong> - click "Build tree from current seed" above to see every derivation branch and click nodes to derive keys.</li>
-            <li><strong style="color:var(--accent);">Find a lost path</strong> - on the Advanced practice tab, use "Path recovery" to scan 12 common wallet paths and match a known address back to its derivation.</li>
+            <li><strong style="color:var(--accent);">Find a lost path</strong> - in Recovery, use "Path recovery" to scan 12 common wallet paths and match a known address back to its derivation.</li>
             <li><strong style="color:var(--accent);">Bring your own entropy</strong> - in Seed to address, turn on Own randomness to open "Physical entropy lab". There you type your own dice rolls, so the seed does not depend on your computer alone.</li>
           </ul>
         </div>
       </div>
 
+
+      <!-- WALLET LOOKS EMPTY -->
+      <div class="tab-content" data-content="empty" role="tabpanel">
+        <div class="panel-heading">
+          <p class="eyebrow">Try</p>
+          <h2>Wallet looks empty?</h2>
+          <p>Check the common reasons a restored wallet shows zero. This runs locally and never checks balances.</p>
+        </div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on any web page.</p>
+        <div class="card">
+          <div class="card-title">Run a quick diagnostic</div>
+          <div class="diagnostic-grid">
+            <div>
+              <label for="emptyChain">Which network or coin?</label>
+              <select id="emptyChain">
+                <option value="eth">Ethereum or EVM</option>
+                <option value="btc">Bitcoin</option>
+                <option value="sol">Solana</option>
+                <option value="other">Another chain</option>
+              </select>
+            </div>
+            <div>
+              <label for="emptyWallet">Which wallet are you restoring in?</label>
+              <select id="emptyWallet">
+                <option value="metamask">MetaMask</option>
+                <option value="ledger">Ledger Live</option>
+                <option value="phantom">Phantom</option>
+                <option value="other">Another wallet</option>
+              </select>
+            </div>
+            <div>
+              <label for="emptyIndex">Address index</label>
+              <input id="emptyIndex" type="number" min="0" max="100" value="0">
+            </div>
+          </div>
+          <div class="diag-checks">
+            <label><input type="checkbox" id="emptyPass"> I used a passphrase I may not remember exactly</label>
+            <label><input type="checkbox" id="emptyWord"> I changed or guessed the last word</label>
+            <label><input type="checkbox" id="emptyPath"> I changed the address type or account path</label>
+          </div>
+          <div class="action-buttons"><button type="button" id="emptyCheckBtn" class="btn-primary">Show likely causes</button></div>
+          <div id="emptyCheckOut" class="diagnostic-out" role="status"></div>
+          <p class="hint" style="margin-top:12px;">These are common causes, not proof that funds exist. No page here checks balances or recovers a wallet.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Compare path styles</div>
+          <p class="hint">Wallets can default to different paths from the same seed phrase. Compare the common styles below, then check your wallet docs.</p>
+          <div class="table-scroll">
+            <table class="guide-table path-compare-table">
+              <thead><tr><th>Wallet style</th><th>Chain</th><th>Common path</th><th>What to check</th></tr></thead>
+              <tbody>
+                <tr><td>MetaMask</td><td>Ethereum / EVM</td><td><code>m/44'/60'/0'/0/0</code></td><td>Account 0 and address index 0.</td></tr>
+                <tr><td>Ledger Live</td><td>Ethereum</td><td><code>m/44'/60'/0'/0/0</code></td><td>Check if a passphrase was used.</td></tr>
+                <tr><td>Ledger Live</td><td>Bitcoin</td><td><code>m/84'/0'/0'/0/0</code></td><td>Native SegWit is common. Older accounts can use purpose 44 or 49.</td></tr>
+                <tr><td>Phantom / Solflare</td><td>Solana</td><td><code>m/44'/501'/0'/0'</code></td><td>Solana paths are fully hardened. Check the account and index.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" style="margin-top:10px;">Need exact paths? Open <a href="#key-paths">How it works</a> or <a href="#blockchain-guide">Chain reference</a>. Recovery practice is in <a href="#advanced-practice">Recovery</a>.</p>
+        </div>
+      </div>
+
+      <!-- SCAM DRILLS -->
+      <div class="tab-content" data-content="scams" role="tabpanel">
+        <div class="panel-heading">
+          <p class="eyebrow">Practise</p>
+          <h2>Scam drills</h2>
+          <p>Read the request, decide what it really asks for, then open the answer.</p>
+        </div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on any web page.</p>
+        <div class="card">
+          <div class="card-title">What is the real offer?</div>
+          <p class="hint" style="margin-bottom:12px;">Every scam around seed phrases is a version of one trick: getting you to expose the words. Read each scenario, decide what is really being asked, then open it to compare.</p>
+          <details class="quiz-item"><summary>A stranger in a forum offers to "verify your recovery phrase is safe" using their professional tool.</summary><p class="hint">The offer is: give me your words. There is nothing to verify - a valid phrase is valid. Whoever receives it owns the wallet within minutes.</p></details>
+          <details class="quiz-item"><summary>"Wallet support" asks you to read your 12 words aloud to "restore your account after suspicious activity".</summary><p class="hint">No legitimate support channel, ever, asks for the words. The words are not a credential you present; they are the wallet itself. The "suspicious activity" is this conversation.</p></details>
+          <details class="quiz-item"><summary>A site asks you to type your seed phrase to "check whether your wallet is affected by the latest RNG bug".</summary><p class="hint">A phrase already generated cannot be checked for bugs by looking at it - the risk lived in the device that made it, at creation time. Typing it anywhere simply hands it over.</p></details>
+          <details class="quiz-item"><summary>An airdrop form says "connect your wallet by entering your seed phrase".</summary><p class="hint">Connecting a wallet never involves the phrase - signatures and approvals expose nothing reusable. Any input field asking for it is a drain attempt, however professional the page looks.</p></details>
+        </div>
+        <div class="card" id="addressPoisonDrill">
+          <div class="card-title">Address poisoning: check the middle</div>
+          <p class="hint">An attacker sends a tiny transfer from a lookalike address with the same first and last characters. Compare the address you expect with one someone sent you.</p>
+          <label for="poisonExpected">Address you expect</label>
+          <input id="poisonExpected" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0x... or bc1q..." style="margin-top:6px;font-family:var(--mono);font-size:13px;">
+          <label for="poisonReceived">Address you received</label>
+          <input id="poisonReceived" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0x... or bc1q..." style="margin-top:6px;font-family:var(--mono);font-size:13px;">
+          <div class="action-buttons" style="margin-top:10px;"><button type="button" id="poisonCheckBtn" class="btn-secondary">Compare addresses</button></div>
+          <div id="poisonOut" class="diagnostic-out" role="status"></div>
+          <p class="hint" style="margin-top:12px;">This check runs in your browser and makes no network request. It compares text only. Always check the full address or use an address book.</p>
+        </div>
+        <div class="start-columns">
+          <section class="card">
+            <div class="card-title">Fake token with a real-looking symbol</div>
+            <p class="start-takeaway">The ticker and logo can be copied. The contract address or mint is the identity.</p>
+            <p class="hint">A token can use the same name and symbol as a known one. Check the full contract address or mint from an independent source before you swap or approve it.</p>
+          </section>
+          <section class="card">
+            <div class="card-title">A signature request that drains a wallet</div>
+            <p class="start-takeaway">A blind signature can grant spending permission without asking for your seed phrase.</p>
+            <p class="hint">Read what the request grants, who receives permission and for how much. If you cannot read it, do not sign it. Revoke old approvals you do not need.</p>
+          </section>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="tab-content" data-content="about" role="tabpanel">
+        <div class="panel-heading">
+          <p class="eyebrow">About</p>
+          <h2>About KeySense</h2>
+          <p>What this toolkit does, what it does not do, and how to check it.</p>
+        </div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on any web page.</p>
+        <div class="card">
+          <div class="card-title">What this toolkit does</div>
+          <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Seed to address holds seed and path controls, example printing and the Physical entropy lab. How it works shows the derivation steps and tree inspector. Recovery offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only. Address and Signing Lab, Transaction Lab and Simulators are linked in the sidebar for transaction and security lessons.</p>
+          <details class="developer-box"><summary>For developers</summary>
+          <p class="hint" style="margin:10px 0 0;"><strong>Stack:</strong> <code style="font-family:var(--mono);font-size:0.92em;">ethers v5</code> (BIP32 + UTXO crypto); <code style="font-family:var(--mono);font-size:0.92em;">tweetnacl</code> + inline SLIP-0010 (Solana, Sui, Aptos); <code style="font-family:var(--mono);font-size:0.92em;">qrcode</code>; <code style="font-family:var(--mono);font-size:0.92em;">@noble/hashes</code> (BLAKE2b for Sui, SHA3-256 for Aptos). UTXO chains use zero extra libraries - pure inline Bech32 + ethers primitives. Theme stored in <code style="font-family:var(--mono);font-size:0.92em;">localStorage</code>. All libraries live in <code style="font-family:var(--mono);font-size:0.92em;">src/vendor/</code> and are served from this site. The hosted release may load Cloudflare Web Analytics; downloaded copies do not. To run it air-gapped, clone the repository and open the page with any local server.</p>
+          </details>
+
+        </div>
+        <div class="card">
+          <div class="card-title">What the main toolkit does not do</div>
+          <p class="hint" style="margin-bottom:0;">The Seed to address and How it works pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./labs/wallet-lab.html" style="color:var(--accent);font-weight:600;">Address and Signing Lab</a> works offline for address formats and local signing; <a href="./labs/transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./labs/simulators.html" style="color:var(--accent);font-weight:600;">Simulators</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
+        </div>
+        <div class="card" id="trustOffline">
+          <div class="card-title">Offline use and trust checks</div>
+          <p class="hint">Keep the complete folder together and open <code>index.html</code> in a browser. The page works with the network off, including Solana, Sui and Aptos. The hosted package adds CSP allowances for Cloudflare Web Analytics; Cloudflare can collect visit data only if its zone injects the beacon. Default downloads stay tracker-free.</p>
+          <p class="hint" style="margin-top:8px;">How it works recomputes official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser with the same code as Seed to address. <a href="#" id="openVerifyFromTrust" style="color:var(--accent);font-weight:600;">Open the live verification checks</a>.</p>
+          <p class="hint" style="margin-top:8px;"><strong>Randomness:</strong> With Own randomness off, seeds use the browser CSPRNG. The Physical entropy lab mixes typed dice or coin flips with a fresh browser salt by default. Reproducible mode uses typed input alone. The saved salt field replays a mixed seed from the same rolls and salt.</p>
+          <p class="hint" style="margin-top:8px;"><strong>What this page cannot prove:</strong> a compromised device, browser extension or tampered copy can still mislead you. Check the code or hashes and use a trusted device for anything real. See <a href="./SECURITY.md" style="color:var(--accent);font-weight:600;">SECURITY.md</a> and <a href="./PRIVACY.md" style="color:var(--accent);font-weight:600;">PRIVACY.md</a>.</p>
+        </div>
+      </div>
       <!-- ADVANCED PRACTICE -->
       <div class="tab-content" data-content="experiments" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Advanced practice</p><h2>Practise wallet recovery</h2><p>Study candidates and common paths. These helpers are not a full wallet recovery service.</p></div>
-        <div class="warning-box" style="margin-bottom:16px;">
-          <p><strong>Advanced practice, disposable examples only.</strong> The typo, missing-word and path helpers use the words and passphrase from Seed to address. The restore practice cards use a fixed public phrase instead. None of these helpers checks balances, proves ownership or guarantees recovery. Never enter a real wallet backup. No accounts, scores or saved progress.</p>
-        </div>
+        <div class="panel-heading"><p class="eyebrow">Practise</p><h2>Recovery</h2><p>Study candidates and common paths. These helpers are not a full wallet recovery service.</p></div>
+        <p class="page-safety-line">Public examples only. Never enter a real seed phrase or private key on this site or any web page.</p>
+        <p class="hint">The typo, missing-word and path helpers use the words and passphrase from Seed to address. The restore practice cards use a fixed public phrase instead. None of these helpers checks balances, proves ownership or guarantees recovery.</p>
 
         <!-- Mnemonic diagnostics -->
         <div class="card">

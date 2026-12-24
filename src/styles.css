@@ -279,6 +279,24 @@
       font-family: var(--font);
       font-size: 12px;
     }
+
+    .seed-bar-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .seed-bar-info .seed-bar-value {
+      flex: none;
+    }
+
+    .seed-bar-note {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
     .seed-bar-value.seed-bar-masked {
       -webkit-text-security: disc;
       user-select: none;
@@ -972,6 +990,8 @@
       }
       input[type="text"],
       input[type="number"],
+      input[type="password"],
+      input[type="search"],
       textarea,
       select {
         font-size: 13px;

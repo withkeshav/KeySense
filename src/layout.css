@@ -7,7 +7,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg-page: #f4f6f8; --surface: #fff; --surface-elevated: #fff;
-  --text: #111b26; --text-muted: #556473; --text-subtle: #556473;
+  --text: #111b26; --text-muted: #475569; --text-subtle: #475569;
   --border: #d2dae2; --border-strong: #a9b7c5; --code-bg: #edf1f4;
   --accent: #1d4ed8; --accent-hover: #173fae; --accent-soft: #e6edff;
   --success: #176b4d; --warning: #80500f; --error: #9f2424;
@@ -16,7 +16,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg-page: #0c1116; --surface: #111820; --surface-elevated: #17212b;
-  --text: #e8eef5; --text-muted: #9aa8b8; --text-subtle: #9aa8b8;
+  --text: #e8eef5; --text-muted: #b6c2d1; --text-subtle: #b6c2d1;
   --border: #273341; --border-strong: #405062; --code-bg: #17212b;
   --accent: #86b0ff; --accent-hover: #a5c4ff; --accent-soft: #172947;
   --success: #7cd6b3; --warning: #f0c27f; --error: #ff9c9c;
@@ -36,7 +36,13 @@ body { padding: 0; font-size: 16px; line-height: 1.6; }
 .app-sidebar header > div:last-child { flex-direction: row !important; align-items: center !important; flex-wrap: wrap; margin-top: 24px; gap: 10px !important; }
 .offline-badge { padding: 5px 8px; font-size: 10px; background: var(--code-bg); border-color: var(--border); color: var(--text-muted); }
 .offline-badge::before { display: none; }
-.theme-toggle { min-height: 36px; padding: 6px 10px; border-radius: 4px; font-size: 11px; }
+.theme-toggle { min-height: 36px; padding: 6px 10px; border-radius: 4px; font-size: 11px; gap: 6px; }
+.header-side { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.theme-icon { display: inline-flex; align-items: center; }
+.theme-icon svg { display: block; }
+[data-theme="light"] .theme-icon-moon { display: none; }
+[data-theme="dark"] .theme-icon-sun { display: none; }
+.offline-badge.online-badge { color: var(--warning); border-color: var(--warning); background: var(--warning-bg); }
 
 /* Site menu. One definition, in src/site-nav.js, renders the same groups and
    items on index.html and on every lab page. A view of index.html is a button
@@ -53,7 +59,8 @@ body { padding: 0; font-size: 16px; line-height: 1.6; }
 .nav-menu, .nav-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
 .nav-list { list-style: none; }
 .nav-section-label { display: block; margin: 0 12px 6px; color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
-.nav-section-label:not(:first-child) { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.nav-group + .nav-group { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.nav-subgroup-label { display: block; margin: 10px 12px 4px; color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; line-height: 1.4; text-transform: uppercase; }
 .nav-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--text-muted); font-family: var(--font); font-size: 14px; font-weight: 500; line-height: 1.35; text-align: left; text-decoration: none; white-space: normal; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; }
 .nav-item:hover { background: var(--code-bg); color: var(--text); }
 .tab.active, .nav-item[aria-current="page"], .nav-item[aria-current="page"]:hover { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: none; }
@@ -72,8 +79,11 @@ body { padding: 0; font-size: 16px; line-height: 1.6; }
 .panel-heading h2, .panel-heading h1 { font-family: var(--editorial); font-size: clamp(30px, 3vw, 46px); font-weight: 500; line-height: 1.15; margin: 12px 0; letter-spacing: -.025em; }
 .panel-heading > p:last-child { max-width: 70ch; color: var(--text-muted); }
 .eyebrow { font-family: var(--mono); text-transform: uppercase; font-size: 11px; letter-spacing: .1em; color: var(--accent); }
-.seed-bar { position: relative; top: auto; box-shadow: none; margin: 0 0 24px; border-color: var(--border-strong); background: var(--surface); }
-body[data-view="course"] .seed-bar, body[data-view="guide"] .seed-bar { display: none; }
+.seed-bar { display: none; position: sticky; top: 12px; z-index: 100; box-shadow: none; margin: 0 0 24px; border-color: var(--border-strong); background: var(--surface); }
+body[data-view="derive"] .seed-bar, body[data-view="learn"] .seed-bar, body[data-view="experiments"] .seed-bar { display: flex; }
+.seed-bar-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.seed-bar-info .seed-bar-value { flex: none; }
+.seed-bar-note { font-size: 11px; line-height: 1.35; color: var(--text-muted); }
 .card { padding: 26px; box-shadow: none; border: 1px solid var(--border); margin-bottom: 22px; }
 .card-title { font-size: 16px; letter-spacing: 0; text-transform: none; }
 .hint { font-size: 14px; line-height: 1.65; }
@@ -214,3 +224,44 @@ body > footer { margin-left: var(--rail-width); border-top: 1px solid var(--bord
 .lesson-case ol, .lesson-case ul { padding-left: 24px; }
 .lesson-case h4 { margin-top: 20px; }
 @media (max-width: 760px) { .lesson-case { padding: 18px; } }
+
+
+/* Phase 2 shared shell: Start here, diagnostic, safety line and developer notes. */
+.page-safety-line {
+  margin: 0 0 20px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--warning);
+  border-radius: 4px;
+  background: var(--warning-bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.start-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.start-card { display: flex; flex-direction: column; gap: 8px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; transition: border-color .15s, background-color .15s; }
+.start-card:hover, .start-card:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.start-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.start-card strong { font-family: var(--editorial); font-size: 24px; font-weight: 500; line-height: 1.15; }
+.start-card > span:last-child { color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.start-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.start-order { padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 8px; color: var(--text-muted); font-size: 14px; }
+.start-order a, .start-trust-list a, .diagnostic-out a { color: var(--accent); font-weight: 600; }
+.start-takeaway { margin: 0 0 8px; color: var(--text); font-weight: 700; }
+.start-trust-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; color: var(--text-muted); font-size: 14px; }
+.start-trust-list strong { color: var(--text); }
+.diagnostic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.diag-checks { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.diag-checks label { display: flex; align-items: flex-start; gap: 8px; font-weight: 500; }
+.diag-checks input { margin-top: 4px; }
+.diagnostic-out { margin-top: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--code-bg); color: var(--text); font-size: 14px; }
+.diagnostic-out:empty { display: none; }
+.diagnostic-out ul { margin: 8px 0 0; padding-left: 20px; }
+.diagnostic-out strong { color: var(--text); }
+.table-scroll { overflow-x: auto; }
+.developer-box { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--code-bg); }
+.developer-box summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.developer-box summary:focus-visible { outline: 2px solid var(--viz-public); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .header-side { flex-direction: row !important; align-items: center !important; }
+}

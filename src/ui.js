@@ -70,9 +70,12 @@ function initTabs() {
   window.addEventListener("hashchange", followAddress);
   window.addEventListener("popstate", followAddress);
   /* A link with a fragment opens its view at once. Without one the page opens
-   * its default view and the address bar is left as it is. */
+   * its default view (Start here) and the address bar is left as it is. */
   const linked = nav ? nav.tabForHash(location.hash) : "";
-  const initial = tabs.find(tab => tab.getAttribute("data-tab") === linked) || tabs[0];
+  const defaultName = nav ? nav.DEFAULT_VIEW : "";
+  const initial = tabs.find(tab => tab.getAttribute("data-tab") === linked)
+    || tabs.find(tab => tab.getAttribute("data-tab") === defaultName)
+    || tabs[0];
   if (initial) activate(initial);
 }
 

@@ -22,33 +22,47 @@
   'use strict';
 
   /* The view that opens when index.html has no fragment. */
-  var DEFAULT_VIEW = 'derive';
+  var DEFAULT_VIEW = 'start';
   /* Same stored key as src/constants.js. It is repeated here because this file
    * is loaded first, before that file exists. */
   var THEME_KEY = 'hd-tool-theme';
   var SMALL_SCREEN = '(max-width: 760px)';
 
   var GROUPS = [
-    { id: 'tools', label: 'Tools' },
-    { id: 'learning', label: 'Learning' },
-    { id: 'labs', label: 'Labs' }
+    { id: 'start', label: 'Start here' },
+    { id: 'learn', label: 'Learn' },
+    { id: 'try', label: 'Try' },
+    { id: 'labs', label: 'Labs' },
+    { id: 'practise', label: 'Practise' }
   ];
+  var SUBGROUPS = {
+    addresses: 'Addresses',
+    sign: 'Sign and send'
+  };
+  var HASH_ALIASES = { 'start-here': 'start', 'recovery': 'experiments' };
 
   /* An item with a hash is a view inside index.html. Its id matches the
    * data-tab and data-content values on that page. An item with a page is its
-   * own document, and its id matches data-lab-page on that page. Lab pages
-   * live in labs/; index.html and the lab pages share this one menu. */
+   * own document or anchored tab, and its id matches data-lab-page on that page.
+   * Lab pages live in labs/; index.html and the lab pages share this one menu.
+   * Addresses and Sign and send are labels only; they always link to the
+   * separate offline or network page, never to a combined page. */
   var ITEMS = [
-    { id: 'derive', label: 'Seed to address', group: 'tools', hash: 'home' },
-    { id: 'learn', label: 'Key paths', group: 'tools', hash: 'key-paths' },
-    { id: 'experiments', label: 'Advanced practice', group: 'tools', hash: 'advanced-practice' },
-    { id: 'course', label: 'Wallet course', group: 'learning', hash: 'wallet-course' },
-    { id: 'guide', label: 'Blockchain guide', group: 'learning', hash: 'blockchain-guide' },
-    { id: 'vanity', label: 'Vanity Lab', group: 'labs', hash: 'vanity' },
-    { id: 'brain', label: 'Brain Wallet Lab', group: 'labs', hash: 'brain' },
-    { id: 'wallet', label: 'Wallet Lab', group: 'labs', page: 'labs/wallet-lab.html' },
-    { id: 'transactions', label: 'Transaction Lab', group: 'labs', page: 'labs/transactions.html' },
-    { id: 'simulators', label: 'Simulators', group: 'labs', page: 'labs/simulators.html' }
+    { id: 'start', label: 'Guided path', group: 'start', hash: 'start' },
+    { id: 'about', label: 'About and verification', group: 'start', hash: 'about' },
+    { id: 'course', label: 'Wallet course', group: 'learn', hash: 'wallet-course' },
+    { id: 'guide', label: 'Chain reference', group: 'learn', hash: 'blockchain-guide' },
+    { id: 'derive', label: 'Seed to address', group: 'try', hash: 'home' },
+    { id: 'learn', label: 'How it works', group: 'try', hash: 'key-paths' },
+    { id: 'empty', label: 'Wallet looks empty?', group: 'try', hash: 'wallet-empty' },
+    { id: 'wallet', label: 'Address and Signing Lab', group: 'labs', subgroup: 'addresses', page: 'labs/wallet-lab.html' },
+    { id: 'vanity', label: 'Vanity Lab', group: 'labs', subgroup: 'addresses', hash: 'vanity' },
+    { id: 'brain', label: 'Brain Wallet Lab', group: 'labs', subgroup: 'addresses', hash: 'brain' },
+    { id: 'signer', label: 'Offline signer', group: 'labs', subgroup: 'sign', page: 'labs/wallet-lab.html#offlineSigner' },
+    { id: 'transactions', label: 'Transaction Lab', group: 'labs', subgroup: 'sign', page: 'labs/transactions.html' },
+    { id: 'simulators', label: 'Simulators', group: 'labs', page: 'labs/simulators.html' },
+    { id: 'experiments', label: 'Recovery', group: 'practise', hash: 'advanced-practice' },
+    { id: 'scams', label: 'Scam drills', group: 'practise', hash: 'scam-drills' }
   ];
   ITEMS.forEach(function (item) {
     item.href = item.hash ? './index.html#' + item.hash : './' + item.page;
@@ -79,6 +93,7 @@
   var api = {
     DEFAULT_VIEW: DEFAULT_VIEW,
     groups: function () { return copy(GROUPS); },
+    subgroups: function () { return copy(SUBGROUPS); },
     items: function () { return copy(ITEMS); },
     item: function (id) { var found = findItem(id); return found ? copy(found) : null; },
     groupOf: function (id) { var found = findItem(id); return found ? found.group : ''; },
@@ -96,6 +111,7 @@
     tabForHash: function (hash) {
       var name = String(hash == null ? '' : hash).replace(/^#/, '');
       if (name === '') return DEFAULT_VIEW;
+      if (HASH_ALIASES[name]) return HASH_ALIASES[name];
       for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].hash === name) return ITEMS[i].id;
       return '';
     }
@@ -139,6 +155,41 @@
   function labelId(groupId) { return 'nav' + groupId.charAt(0).toUpperCase() + groupId.slice(1); }
   function smallScreen() { return window.matchMedia(SMALL_SCREEN).matches; }
 
+  function themeIcon(kind) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var shape = document.createElementNS(ns, 'path');
+    shape.setAttribute('fill', 'none');
+    shape.setAttribute('stroke', 'currentColor');
+    shape.setAttribute('stroke-width', '1.6');
+    shape.setAttribute('stroke-linecap', 'round');
+    shape.setAttribute('stroke-linejoin', 'round');
+    if (kind === 'sun') {
+      shape.setAttribute('d', 'M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.8 3.8l1 1M11.2 11.2l1 1M12.2 3.8l-1 1M4.8 11.2l-1 1');
+      var circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', '8'); circle.setAttribute('cy', '8'); circle.setAttribute('r', '2.6');
+      circle.setAttribute('fill', 'none'); circle.setAttribute('stroke', 'currentColor'); circle.setAttribute('stroke-width', '1.6');
+      svg.appendChild(circle);
+    } else {
+      shape.setAttribute('d', 'M12.8 9.7A5.2 5.2 0 0 1 6.3 3.2 5.2 5.2 0 1 0 12.8 9.7Z');
+    }
+    svg.appendChild(shape);
+    return svg;
+  }
+  function addThemeIcons(button) {
+    if (!button || button.querySelector('.theme-icon')) return;
+    var sun = el('span', 'theme-icon theme-icon-sun');
+    sun.appendChild(themeIcon('sun'));
+    var moon = el('span', 'theme-icon theme-icon-moon');
+    moon.appendChild(themeIcon('moon'));
+    button.insertBefore(sun, button.firstChild);
+    button.insertBefore(moon, sun.nextSibling);
+  }
   function buildThemeToggle() {
     var button = el('button', 'theme-toggle');
     button.type = 'button';
@@ -146,11 +197,12 @@
     button.setAttribute('aria-label', 'Toggle light and dark theme');
     button.appendChild(el('span', 'thumb')).setAttribute('aria-hidden', 'true');
     button.appendChild(el('span', null, 'Light')).id = 'themeLabel';
+    addThemeIcons(button);
     return button;
   }
-  /* Brand block for the lab pages. index.html keeps its own because it also
-   * carries the offline badge. */
-  function buildHeader() {
+  /* Shared brand block for the lab pages. They now carry the same creator
+   * credit, page boundary badge and theme control as index.html. */
+  function buildHeader(pageId) {
     var header = el('header');
     var main = el('div', 'header-main');
     var title = el('p', 'brand-title');
@@ -161,10 +213,32 @@
     title.appendChild(home);
     main.appendChild(title);
     main.appendChild(el('div', 'subtitle', 'Wallets, understood.'));
-    var tools = el('div', 'header-tools');
-    tools.appendChild(buildThemeToggle());
+    var creator = el('div', 'creator', 'Created by ');
+    var link = el('a');
+    link.href = 'https://www.withkeshav.com';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.title = 'Keshav Maheshwari';
+    link.style.color = 'var(--accent)';
+    link.style.textDecoration = 'none';
+    link.appendChild(el('strong', null, 'Keshav Maheshwari'));
+    creator.appendChild(link);
+    main.appendChild(creator);
+    var side = el('div', 'header-side');
+    var badge = el('a', 'offline-badge' + (pageId === 'transactions' ? ' online-badge' : ''));
+    badge.href = '../index.html#about';
+    badge.style.textDecoration = 'none';
+    if (pageId === 'transactions') {
+      badge.title = 'This page contacts a public provider only after you click a button.';
+      badge.textContent = '● Online only on click';
+    } else {
+      badge.title = 'This page works offline and makes no network requests.';
+      badge.textContent = '● Offline page';
+    }
+    side.appendChild(badge);
+    side.appendChild(buildThemeToggle());
     header.appendChild(main);
-    header.appendChild(tools);
+    header.appendChild(side);
     return header;
   }
 
@@ -222,35 +296,30 @@
     var inline = pageId === 'index';
     var menu = el('div', 'nav-menu');
     menu.id = 'sectionNavigation';
-    var views = el('div', 'nav-list nav-views');
-    var pages = el('ul', 'nav-list nav-pages');
-    if (inline) {
-      views.setAttribute('role', 'tablist');
-      views.setAttribute('aria-label', 'KeySense views');
-      views.setAttribute('aria-orientation', 'vertical');
-      pages.setAttribute('aria-labelledby', labelId('labs'));
-    }
     GROUPS.forEach(function (group) {
+      var groupBox = el('div', 'nav-group');
       var label = el(inline ? 'span' : 'p', 'nav-section-label', group.label);
       label.id = labelId(group.id);
-      if (inline) label.setAttribute('role', 'presentation');
-      views.appendChild(label);
-      var target = views;
-      if (!inline) {
-        target = el('ul', 'nav-list nav-items');
-        target.setAttribute('aria-labelledby', label.id);
-        views.appendChild(target);
-      }
+      groupBox.appendChild(label);
+      var list = el(inline ? 'div' : 'ul', 'nav-list');
+      list.setAttribute('aria-labelledby', label.id);
+      var lastSubgroup = null;
       ITEMS.forEach(function (item) {
         if (item.group !== group.id) return;
-        /* On index.html the views sit in one tab list and the separate pages
-         * follow it as links. On a lab page every destination is a link. */
-        if (inline && item.page) { pages.appendChild(listRow(buildLink(item, pageId))); return; }
-        target.appendChild(inline ? buildTab(item) : listRow(buildLink(item, pageId)));
+        if (item.subgroup && item.subgroup !== lastSubgroup) {
+          var sub = el('span', 'nav-subgroup-label', SUBGROUPS[item.subgroup] || '');
+          sub.setAttribute('role', 'presentation');
+          list.appendChild(sub);
+        }
+        lastSubgroup = item.subgroup || null;
+        var row;
+        if (inline) row = item.hash ? buildTab(item) : buildLink(item, pageId);
+        else row = listRow(buildLink(item, pageId));
+        list.appendChild(row);
       });
+      groupBox.appendChild(list);
+      menu.appendChild(groupBox);
     });
-    menu.appendChild(views);
-    if (inline) menu.appendChild(pages);
     return menu;
   }
 
@@ -318,6 +387,8 @@
     var name = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', name);
     setText('themeLabel', name === 'light' ? 'Light' : 'Dark');
+    var button = document.getElementById('themeToggle');
+    if (button) button.setAttribute('aria-label', name === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
     try { localStorage.setItem(THEME_KEY, name); } catch (_) {}
   }
   function initTheme() {
@@ -327,8 +398,9 @@
       if (saved === 'light' || saved === 'dark') theme = saved;
       else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
     } catch (_) {}
-    applyTheme(theme);
     var button = document.getElementById('themeToggle');
+    addThemeIcons(button);
+    applyTheme(theme);
     if (!button || button.getAttribute('data-theme-ready') === 'true') return;
     button.setAttribute('data-theme-ready', 'true');
     button.addEventListener('click', function () {
@@ -338,15 +410,24 @@
   api.applyTheme = applyTheme;
   api.initTheme = initTheme;
 
+  function currentPageItem(pageId, hash) {
+    if (pageId === 'wallet' && (hash === '#offlineSigner' || hash === '#signer')) return 'signer';
+    return pageId;
+  }
+
   function boot() {
     var pageId = document.body.getAttribute('data-lab-page') || 'index';
     var nav = document.querySelector('nav.app-nav');
     if (nav) {
       var sidebar = nav.closest('.app-sidebar');
-      if (sidebar && !sidebar.querySelector('header')) sidebar.insertBefore(buildHeader(), sidebar.firstChild);
+      if (sidebar && !sidebar.querySelector('header')) sidebar.insertBefore(buildHeader(pageId), sidebar.firstChild);
       render(nav, pageId);
       wire(nav, pageId);
-      setCurrent(nav, pageId === 'index' ? api.tabForHash(location.hash) : pageId);
+      var id = pageId === 'index' ? api.tabForHash(location.hash) : currentPageItem(pageId, location.hash);
+      setCurrent(nav, id);
+      if (pageId !== 'index') {
+        window.addEventListener('hashchange', function () { setCurrent(nav, currentPageItem(pageId, location.hash)); });
+      }
     }
     initTheme();
   }

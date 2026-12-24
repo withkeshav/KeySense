@@ -39,7 +39,7 @@
             seedBarValue.textContent = v;
             seedBarValue.classList.remove("seed-bar-empty");
           } else {
-            seedBarValue.textContent = "No seed phrase generated - click Generate on Seed to address";
+            seedBarValue.textContent = "No practice seed yet - click Generate on Seed to address";
             seedBarValue.classList.add("seed-bar-empty");
             seedBarValue.classList.remove("seed-bar-masked");
           }
@@ -1740,18 +1740,21 @@
         var offlineBadgeLink = document.getElementById("offlineBadgeLink");
         if (offlineBadgeLink) offlineBadgeLink.addEventListener("click", function (e) {
           e.preventDefault();
-          openTabAndScroll("guide", "trustOffline");
+          openTabAndScroll("about", "trustOffline");
         });
         var homeTrustLink = document.getElementById("homeTrustLink");
         if (homeTrustLink) homeTrustLink.addEventListener("click", function (e) {
           e.preventDefault();
-          openTabAndScroll("guide", "trustOffline");
+          openTabAndScroll("about", "trustOffline");
         });
-        var openVerifyFromTrust = document.getElementById("openVerifyFromTrust");
-        if (openVerifyFromTrust) openVerifyFromTrust.addEventListener("click", function (e) {
-          e.preventDefault();
+        function openVerifyChecks(e) {
+          if (e) e.preventDefault();
           openTabAndScroll("learn", "verifyCard");
-        });
+        }
+        var openVerifyFromTrust = document.getElementById("openVerifyFromTrust");
+        if (openVerifyFromTrust) openVerifyFromTrust.addEventListener("click", openVerifyChecks);
+        var startVerifyLink = document.getElementById("startVerifyLink");
+        if (startVerifyLink) startVerifyLink.addEventListener("click", openVerifyChecks);
 
         var addressDecoderInput = document.getElementById("addressDecoderInput");
         var addressDecoderBtn = document.getElementById("addressDecoderBtn");
@@ -2403,5 +2406,123 @@
           var host = document.getElementById("learnCompareHost");
           if (host) host.scrollIntoView({ behavior: "smooth", block: "center" });
         });
+
+        /* ── SEED LEAVING WARNING ─────────────────────────────────────────
+         * Only a page that actually holds a practice seed warns. Moving
+         * between in-page views keeps the seed, so only document navigation
+         * prompts. The seed is never written to storage. */
+        document.addEventListener("click", function (event) {
+          var anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+          if (!anchor) return;
+          var href = anchor.getAttribute("href");
+          if (!href || href.charAt(0) === "#") return;
+          var url;
+          try { url = new URL(href, location.href); } catch (_) { return; }
+          if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) return;
+          var seedInput = document.getElementById("mnemonic");
+          if (!seedInput || !seedInput.value.trim()) return;
+          if (!window.confirm("Your practice seed stays on this page and is cleared when you leave. Continue?")) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }, true);
+
+        /* ── WALLET LOOKS EMPTY DIAGNOSTIC ──────────────────────────────── */
+        (function initEmptyDiagnostic() {
+          var btn = document.getElementById("emptyCheckBtn");
+          var out = document.getElementById("emptyCheckOut");
+          if (!btn || !out) return;
+          btn.addEventListener("click", function () {
+            var chainEl = document.getElementById("emptyChain");
+            var walletEl = document.getElementById("emptyWallet");
+            var indexEl = document.getElementById("emptyIndex");
+            var chain = chainEl ? chainEl.value : "eth";
+            var wallet = walletEl ? walletEl.value : "other";
+            var indexVal = indexEl ? parseInt(indexEl.value, 10) : 0;
+            if (isNaN(indexVal) || indexVal < 0) indexVal = 0;
+            var passEl = document.getElementById("emptyPass");
+            var wordEl = document.getElementById("emptyWord");
+            var pathEl = document.getElementById("emptyPath");
+            var causes = [];
+            if (passEl && passEl.checked) causes.push(["Passphrase may differ", "The same seed phrase with a different passphrase opens a different valid wallet. There is no error message. Try the passphrase you recorded, including spaces and capital letters."]);
+            if (wordEl && wordEl.checked) causes.push(["Last word or word order", "A changed last word or reordered words can fail the checksum or open a different empty wallet. Compare every word and its order against your backup."]);
+            if (pathEl && pathEl.checked) causes.push(["Address type or path may differ", "Check purpose, coin type, account and address index. Compare the path styles above and check your wallet's documentation."]);
+            if (indexVal > 0) causes.push(["Address index is above zero", "Some wallets show account 0 index 0 by default. Check the original wallet's address index (" + indexVal + ")."]);
+            if (chain === "sol" && (wallet === "metamask" || wallet === "ledger")) causes.push(["Solana path style", "Solana uses Ed25519 keys and fully hardened paths. Phantom-style wallets commonly use m/44'/501'/0'/0'. Check the path your wallet uses."]);
+            if (chain === "sol" && wallet === "phantom") causes.push(["Solana account or index", "Confirm you are on the Solana network and check the account and index. Solana paths are fully hardened."]);
+            if (chain === "eth" && wallet === "phantom") causes.push(["Wrong network or wallet", "Phantom is mainly a Solana wallet. For an EVM address, check it in an EVM wallet with coin type 60."]);
+            if (chain === "btc" && wallet === "metamask") causes.push(["Bitcoin address type", "MetaMask does not manage a native Bitcoin wallet. Use a Bitcoin wallet and check whether it expects purpose 44, 49, 84 or 86."]);
+            if (!causes.length) causes.push(["Check the network and seed", "Confirm you selected the right network or coin and entered the right seed phrase. If they match, check the address index and your wallet's documentation."]);
+            out.textContent = "";
+            var heading = document.createElement("p");
+            heading.style.margin = "0";
+            heading.style.fontWeight = "700";
+            heading.textContent = "Likely causes to check:";
+            out.appendChild(heading);
+            var list = document.createElement("ul");
+            causes.forEach(function (pair) {
+              var li = document.createElement("li");
+              var strong = document.createElement("strong");
+              strong.textContent = pair[0] + ": ";
+              li.appendChild(strong);
+              li.appendChild(document.createTextNode(pair[1]));
+              list.appendChild(li);
+            });
+            out.appendChild(list);
+            var next = document.createElement("p");
+            next.className = "hint";
+            next.style.margin = "10px 0 0";
+            next.appendChild(document.createTextNode("Try the restore cards in "));
+            var recoveryLink = document.createElement("a");
+            recoveryLink.href = "#advanced-practice";
+            recoveryLink.textContent = "Recovery";
+            next.appendChild(recoveryLink);
+            next.appendChild(document.createTextNode(" with a public test phrase."));
+            out.appendChild(next);
+          });
+        })();
+
+        /* ── ADDRESS POISONING MINI DRILL ───────────────────────────────── */
+        (function initPoisonCheck() {
+          var btn = document.getElementById("poisonCheckBtn");
+          var out = document.getElementById("poisonOut");
+          if (!btn || !out) return;
+          btn.addEventListener("click", function () {
+            var expectedEl = document.getElementById("poisonExpected");
+            var receivedEl = document.getElementById("poisonReceived");
+            var expected = expectedEl ? expectedEl.value.trim() : "";
+            var received = receivedEl ? receivedEl.value.trim() : "";
+            out.textContent = "";
+            if (!expected || !received) {
+              out.textContent = "Enter both addresses to compare them.";
+              return;
+            }
+            var e = expected.toLowerCase();
+            var r = received.toLowerCase();
+            if (e === r) {
+              out.textContent = "Same address, ignoring letter case. Still check the full address against your own record or address book.";
+              return;
+            }
+            var n = Math.min(e.length, r.length);
+            var prefix = 0;
+            while (prefix < n && e.charAt(prefix) === r.charAt(prefix)) prefix++;
+            var suffix = 0;
+            while (suffix < n - prefix && e.charAt(e.length - 1 - suffix) === r.charAt(r.length - 1 - suffix)) suffix++;
+            if (prefix >= 4 && suffix >= 4) {
+              var p = document.createElement("p");
+              p.style.margin = "0";
+              p.style.fontWeight = "700";
+              p.style.color = "var(--error)";
+              p.textContent = "Lookalike ends, different middle.";
+              out.appendChild(p);
+              var detail = document.createElement("p");
+              detail.style.margin = "6px 0 0";
+              detail.textContent = "Both addresses start with " + expected.slice(0, prefix) + " and end with " + expected.slice(expected.length - suffix) + ". The middle differs. This is the pattern used in address poisoning. Do not use the received address. Check the full address or use an address book.";
+              out.appendChild(detail);
+            } else {
+              out.textContent = "The addresses differ. Check the full address against your own record or address book before sending anything.";
+            }
+          });
+        })();
       });
     })();

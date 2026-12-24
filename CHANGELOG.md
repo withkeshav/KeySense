@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Phase 2 navigation and shell: add the default Start here view (`#start`), the
+  Start here / Learn / Try / Labs / Practise menu, a shared lab sidebar with
+  creator line, page boundary badge and sun/moon theme icons, the seed bar on
+  only the three seed views with a leave warning when a seed exists, a
+  "Wallet looks empty?" diagnostic, an address-poisoning drill, and About and
+  developer notes in a closed box.
+
 - Phase 1 UI and copy repairs: fix the Key paths diagram labels and step 1 flow,
   restore the Brain Wallet warning and seed phrase wording, style both passphrase
   fields with show/hide controls, separate the Own randomness and Advanced path tools

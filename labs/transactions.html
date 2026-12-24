@@ -9,11 +9,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="../src/styles.css?v=22a5d799">
-  <link rel="stylesheet" href="../src/layout.css?v=fb6faec5">
+  <link rel="stylesheet" href="../src/styles.css?v=54e28bcb">
+  <link rel="stylesheet" href="../src/layout.css?v=d706def1">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
-  <script defer src="../src/site-nav.js?v=82019088"></script>
+  <script defer src="../src/site-nav.js?v=c28b1d97"></script>
   <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
   <script defer src="../src/constants.js?v=7c6d1ce9"></script>
   <script defer src="../src/html-escape.js?v=bf756224"></script>
@@ -34,7 +34,7 @@
       <nav class="app-nav" aria-label="KeySense">
         <ul class="nav-fallback">
           <li><a href="../index.html">KeySense home</a></li>
-          <li><a href="./wallet-lab.html">Wallet Lab</a></li>
+          <li><a href="./wallet-lab.html">Address and Signing Lab</a></li>
           <li><a href="./transactions.html">Transaction Lab</a></li>
           <li><a href="./simulators.html">Simulators</a></li>
         </ul>
@@ -50,6 +50,8 @@
       </div>
       <p class="lab-heading-tools"><span class="lab-badge online">Goes online only when you click</span></p>
     </div>
+
+    <p class="page-safety-line">Public examples only. Never enter a seed phrase or private key. This page goes online only when you click.</p>
 
     <div class="warning-box" style="margin-bottom:20px;">
       <p><strong>Network and privacy notice:</strong> This page is separate from the offline KeySense pages. It contacts the selected public API only after you click a button. Addresses and signed transactions can reveal your address, IP address and transaction details to those providers. UTXO values and fee suggestions come from the selected provider and are not independently verified; confirm them in a node or explorer before using real funds. Use testnet or public examples first. Never type a private key or seed phrase here. Broadcasting is irreversible once a transaction is mined.</p>

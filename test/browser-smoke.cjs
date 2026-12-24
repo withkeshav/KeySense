@@ -70,8 +70,8 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
       staleRng: /instead of the browser's RNG|hash becomes your seed|does not depend on this machine|becomes the entropy/i.test(document.body.textContent),
       entropyCopy: document.getElementById('entropyBody').textContent + ' ' + document.getElementById('entropyHeader').textContent
     })`);
-    assert.equal(ui.label,'Seed phrase',mode+' sticky bar label');
-    assert.equal(ui.placeholder,'No seed phrase generated - click Generate on Seed to address',mode+' sticky bar placeholder');
+    assert.equal(ui.label,'Your practice seed',mode+' sticky bar label');
+    assert.equal(ui.placeholder,'No practice seed yet - click Generate on Seed to address',mode+' sticky bar placeholder');
     assert.equal(ui.prompts,6,mode+' Predict first prompt count');
     assert.equal(ui.emptyDetails,0,mode+' empty details count');
     assert.equal(ui.needsHttps,false,mode+' no false Needs HTTPS copy');
@@ -478,10 +478,10 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     assert(decoder.sol.includes('Solana address') && decoder.sol.includes('no checksum'),'decoder Solana');
     assert(decoder.bad.includes('Bech32 checksum does not match'),'decoder invalid checksum');
     assert(decoder.wif.includes('WIF private key'),'decoder warns on a WIF private key');
-    assert.equal(decoder.viewAfterTrust,'guide','Home trust link opens guide');
-    assert.equal(decoder.viewAfterBadge,'guide','Header offline badge opens guide');
+    assert.equal(decoder.viewAfterTrust,'about','Home trust link opens About');
+    assert.equal(decoder.viewAfterBadge,'about','Header offline badge opens About');
     // Verification link goes to the existing Learn checks.
-    await evaluate(`document.querySelector('[data-tab="guide"]').click();document.getElementById('openVerifyFromTrust').click()`);
+    await evaluate(`document.querySelector('[data-tab="about"]').click();document.getElementById('openVerifyFromTrust').click()`);
     for(let i=0;i<100;i++){if(await evaluate(`document.body.dataset.view==='learn' && document.getElementById('learnVerifyHost').textContent.includes('PASS')`))break;await pause(30);}
     assert.equal(await evaluate(`document.body.dataset.view`),'learn','verification link opens Learn');
     assert((await evaluate(`document.getElementById('learnVerifyHost').textContent`)).includes('PASS'),'verification checks render from trust link');
@@ -650,6 +650,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
     const p1=await evaluate(`(async()=>{
       const out={};
+      document.querySelector('[data-tab="derive"]').click();
       const pass=document.getElementById('bip39Pass');
       const field=pass.closest('.secret-field');
       const btn=document.querySelector('[data-secret-toggle="bip39Pass"]');
@@ -700,24 +701,117 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     assert(p1.toggleLabels.includes('Own randomness') && p1.toggleLabels.includes('Advanced path tools') && !p1.toggleLabels.some(t=>/^Expert mode$/.test(t)),'two switches have separate names');
     assert.equal(p1.hintBefore,'none','randomness hint hidden until its switch is on');assert.equal(p1.hintOn,'block');assert.equal(p1.hintOff,'none');
     assert(p1.wordButtons[0].includes('first 11 words') && p1.wordButtons[1].includes('first 23 words'),'word finder buttons state which words they use');
-    assert.equal(p1.advancedTitle,'Practise wallet recovery','Advanced practice title');
+    assert.equal(p1.advancedTitle,'Recovery','Recovery view title');
     assert(p1.brainWarning.includes('Never use this, or any web page, for a real wallet.'),'Brain Wallet warning copy');
     assert(p1.quizWrong.text.startsWith('Not correct. ') && p1.quizWrong.correct==='false' && p1.quizWrong.correctMarked && p1.quizWrong.wrongMarked && p1.quizWrong.tag==='Correct answer','quiz marks a wrong answer and the right option');
     assert(p1.quizRight.text.startsWith('Correct. ') && p1.quizRight.correct==='true' && p1.quizRight.wrongGone,'quiz confirms a correct answer');
     assert(p1.step4.includes("m/84'/0'/0'/0/0") && p1.step4.includes("m/84'/0'/0'/0/0'") && !p1.step4.includes("/501'"),'hardened comparison always uses a Bitcoin path even with Solana loaded');
     console.log('PASS Phase 1 visible bugs, passphrase controls, quiz feedback and copy checks');
 
+    // Phase 2: Start here default, locked menu, shared shell, seed warning and diagnostic.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
+    const p2=await evaluate(`(async()=>{
+      const out={};
+      out.defaultView=document.body.dataset.view;
+      out.hash=location.hash;
+      out.startActive=document.querySelector('.tab[data-tab="start"]').classList.contains('active');
+      out.seedBarDisplay=getComputedStyle(document.getElementById('seedBar')).display;
+      out.startCards=[...document.querySelectorAll('.start-card')].map(a=>a.getAttribute('href'));
+      out.startKickers=[...document.querySelectorAll('.start-card .start-kicker')].map(x=>x.textContent.trim());
+      out.startTrust=!!document.getElementById('startTrust');
+      out.aboutTrust=!!document.querySelector('[data-content="about"] #trustOffline');
+      out.devDetails=[...document.querySelectorAll('details.developer-box')].map(d=>({open:d.open,text:d.textContent.slice(0,80)}));
+      out.groups=[...document.querySelectorAll('nav.app-nav .nav-section-label')].map(x=>x.textContent.trim());
+      out.subgroups=[...document.querySelectorAll('nav.app-nav .nav-subgroup-label')].map(x=>x.textContent.trim());
+      out.themeIcons=!!document.querySelector('#themeToggle .theme-icon-sun')&&!!document.querySelector('#themeToggle .theme-icon-moon');
+      window.KeySenseNav.applyTheme('light');
+      out.themeLight={sun:getComputedStyle(document.querySelector('.theme-icon-sun')).display,moon:getComputedStyle(document.querySelector('.theme-icon-moon')).display};
+      const views={};
+      for(const tab of ['start','derive','learn','experiments','course','guide','empty','scams','about','vanity','brain']){
+        document.querySelector('.tab[data-tab="'+tab+'"]').click();
+        views[tab]=getComputedStyle(document.getElementById('seedBar')).display;
+      }
+      out.seedBarViews=views;
+      document.querySelector('[data-tab="empty"]').click();
+      document.getElementById('emptyChain').value='sol';
+      document.getElementById('emptyWallet').value='ledger';
+      document.getElementById('emptyPass').checked=true;
+      document.getElementById('emptyIndex').value='2';
+      document.getElementById('emptyCheckBtn').click();
+      out.diag=document.getElementById('emptyCheckOut').textContent;
+      document.querySelector('[data-tab="scams"]').click();
+      document.getElementById('poisonExpected').value='0xAbCd1111111111111111111111111111EfGh';
+      document.getElementById('poisonReceived').value='0xAbCd2222222222222222222222222222EfGh';
+      document.getElementById('poisonCheckBtn').click();
+      out.poison=document.getElementById('poisonOut').textContent;
+      document.querySelector('[data-tab="start"]').click();
+      const calls=[];const realConfirm=window.confirm;window.confirm=(msg)=>{calls.push(msg);return false;};
+      const labLink=document.querySelector('nav.app-nav a.nav-item[data-nav="transactions"]');
+      const stopNav=event=>event.preventDefault();labLink.addEventListener('click',stopNav);
+      labLink.click();
+      out.confirmNoSeed=calls.slice();
+      const mn=document.getElementById('mnemonic');const oldMn=mn.value;
+      mn.value='abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+      mn.dispatchEvent(new Event('input',{bubbles:true}));
+      labLink.click();
+      out.confirmWithSeed=calls.slice();
+      out.stayedAfterCancel=location.pathname.endsWith('/index.html');
+      labLink.removeEventListener('click',stopNav);
+      mn.value=oldMn;mn.dispatchEvent(new Event('input',{bubbles:true}));
+      window.confirm=realConfirm;
+      return out;
+    })()`);
+    assert.equal(p2.defaultView,'start','no hash opens Start here');
+    assert.equal(p2.startActive,true,'Start here tab is active by default');
+    assert.equal(p2.seedBarDisplay,'none','seed bar hidden on Start here');
+    assert.deepEqual(p2.startCards,['#wallet-course','#home','#wallet-empty'],'three Start here choices link to their destinations');
+    assert.deepEqual(p2.startKickers,['I am new','I want to try a tool','I am checking something'],'Start here choices use the review wording');
+    assert.equal(p2.startTrust,true,'Start here has a trust and verification panel');
+    assert.equal(p2.aboutTrust,true,'About holds the trusted offline notes');
+    assert(p2.devDetails.length>=2 && p2.devDetails.every(d=>!d.open),'developer notes are closed by default');
+    assert(p2.devDetails.some(d=>d.text.includes('Stack')) && p2.devDetails.some(d=>d.text.includes('How encoding works')),'developer boxes hold the toolkit stack and encoding notes');
+    assert.deepEqual(p2.groups,['Start here','Learn','Try','Labs','Practise'],'locked menu groups and order');
+    assert.deepEqual(p2.subgroups,['Addresses','Sign and send'],'Addresses and Sign and send are menu groupings only');
+    assert.equal(p2.themeIcons,true,'theme switch has sun and moon icons');
+    assert.notEqual(p2.themeLight.sun,'none');assert.equal(p2.themeLight.moon,'none','light theme shows the sun icon only');
+    for(const tab of ['start','course','guide','empty','scams','about','vanity','brain']) assert.equal(p2.seedBarViews[tab],'none',tab+' hides the practice seed bar');
+    for(const tab of ['derive','learn','experiments']) assert.equal(p2.seedBarViews[tab],'flex',tab+' shows the practice seed bar');
+    assert(p2.diag.includes('Passphrase may differ') && p2.diag.includes('Solana path style') && p2.diag.includes('Address index is above zero'),'empty-wallet diagnostic lists likely causes');
+    assert(p2.poison.includes('Lookalike ends, different middle.') && p2.poison.includes('Do not use the received address'),'address poisoning drill detects a lookalike');
+    assert.deepEqual(p2.confirmNoSeed,[],'no seed leave warning when no seed exists');
+    assert.equal(p2.confirmWithSeed.length,1);assert(p2.confirmWithSeed[0].includes('practice seed'),'leave warning names the practice seed');assert.equal(p2.stayedAfterCancel,true,'cancelled leave warning keeps the page');
+    // Existing hash still opens its view, and lab pages share the same shell.
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'#home'});
+    for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && document.body.dataset.view==='derive'`))break;await pause(50);}
+    assert.equal(await evaluate(`document.body.dataset.view`),'derive','legacy #home hash still opens Seed to address');
+    for(const [file,active,badge] of [
+      ['labs/wallet-lab.html','Address and Signing Lab','Offline page'],
+      ['labs/transactions.html','Transaction Lab','Online only on click'],
+      ['labs/simulators.html','Simulators','Offline page']
+    ]){
+      await send('Page.navigate',{url:pathToFileURL(path.join(root,file)).href});
+      for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
+      const shell=await evaluate(`(()=>{const h=document.querySelector('.app-sidebar header');const active=[...document.querySelectorAll('nav.app-nav .nav-item')].filter(x=>x.getAttribute('aria-current')==='page').map(x=>x.textContent.trim());const icon=document.querySelector('#themeToggle .theme-icon-sun');return {creator:h?h.textContent.includes('Created by Keshav Maheshwari'):false,badge:h?h.querySelector('.offline-badge')?.textContent||'':'',icon:!!icon,active:active,groups:[...document.querySelectorAll('nav.app-nav .nav-section-label')].map(x=>x.textContent.trim())};})()`);
+      assert.equal(shell.creator,true,file+' shares creator line');
+      assert(shell.badge.includes(badge),file+' shows its page boundary badge');
+      assert.equal(shell.icon,true,file+' shares theme icons');
+      assert.deepEqual(shell.active,[active],file+' active menu label');
+      assert.deepEqual(shell.groups,['Start here','Learn','Try','Labs','Practise'],file+' shares locked menu groups');
+    }
+    console.log('PASS Phase 2 Start here, locked menu, shared shell, seed warning and diagnostic');
+
     // Unified menu across the main page and all three lab pages.
-    const expectedGroups=['Tools','Learning','Labs'];
-    const expectedItems=['Seed to address','Key paths','Advanced practice','Wallet course','Blockchain guide','Vanity Lab','Brain Wallet Lab','Wallet Lab','Transaction Lab','Simulators'];
+    const expectedGroups=['Start here','Learn','Try','Labs','Practise'];
+    const expectedItems=['Guided path','About and verification','Wallet course','Chain reference','Seed to address','How it works','Wallet looks empty?','Address and Signing Lab','Vanity Lab','Brain Wallet Lab','Offline signer','Transaction Lab','Simulators','Recovery','Scam drills'];
     async function navSnapshot(url){
       await send('Page.navigate',{url});
       for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
       return await evaluate(`(()=>{const nav=document.querySelector('nav.app-nav');const items=[...nav.querySelectorAll('.nav-item')];return {groups:[...nav.querySelectorAll('.nav-section-label')].map(x=>x.textContent.trim()),items:items.map(x=>x.textContent.trim()),active:items.filter(x=>x.getAttribute('aria-current')==='page'||x.classList.contains('active')).map(x=>x.textContent.trim()),csp:window.__cspViolations.slice()};})()`);
     }
     for(const [name,active,url] of [
-      ['index.html','Seed to address',pathToFileURL(path.join(root,'index.html')).href],
-      ['labs/wallet-lab.html','Wallet Lab',pathToFileURL(path.join(root,'labs','wallet-lab.html')).href],
+      ['index.html','Guided path',pathToFileURL(path.join(root,'index.html')).href],
+      ['labs/wallet-lab.html','Address and Signing Lab',pathToFileURL(path.join(root,'labs','wallet-lab.html')).href],
       ['labs/transactions.html','Transaction Lab',pathToFileURL(path.join(root,'labs','transactions.html')).href],
       ['labs/simulators.html','Simulators',pathToFileURL(path.join(root,'labs','simulators.html')).href]
     ]){
@@ -777,7 +871,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     assert.equal(mobile.closed.expanded,'false','lab mobile Escape closes menu');
     assert.equal(mobile.closed.display,'none','lab mobile menu hidden after Escape');
     assert.equal(mobile.toggleDisplay,'flex','lab mobile menu toggle visible');
-    assert.equal(mobile.current,'Wallet Lab','lab mobile current label');
+    assert.equal(mobile.current,'Address and Signing Lab','lab mobile current label');
     assert.equal(mobile.category,'Labs','lab mobile current group');
     assert.notEqual(mobile.themeAfter,mobile.themeBefore,'lab theme toggle changes theme');
     assert.equal(mobile.stored,mobile.themeAfter,'lab theme toggle stores preference');
@@ -795,14 +889,14 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href});
     for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
     const guardViews=[];
-    for(const [tab,label] of [['derive','Seed to address'],['learn','Key paths'],['experiments','Advanced practice'],['course','Wallet course'],['guide','Blockchain guide'],['vanity','Vanity Lab'],['brain','Brain Wallet Lab']]){
+    for(const [tab,label] of [['start','Start here'],['about','About'],['derive','Seed to address'],['learn','How it works'],['empty','Wallet looks empty?'],['scams','Scam drills'],['experiments','Recovery'],['course','Wallet course'],['guide','Chain reference'],['vanity','Vanity Lab'],['brain','Brain Wallet Lab']]){
       await evaluate(`document.querySelector('[data-tab="${tab}"]').click()`);
       if(tab==='learn')for(let i=0;i<160;i++){if(await evaluate(`document.getElementById('learnChainGrid').textContent.trim().length>0`))break;await pause(30);}
       await checkNoObjectObject(label);guardViews.push(label);
       if(tab==='learn'){
         for(let step=1;step<=6;step++){
           await evaluate(`document.querySelector('.learn-step[data-step="${step}"]').click()`);
-          await checkNoObjectObject('Key paths step '+step);guardViews.push('Key paths step '+step);
+          await checkNoObjectObject('How it works step '+step);guardViews.push('How it works step '+step);
         }
       }
     }
@@ -816,7 +910,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
       for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('nav.app-nav .nav-menu')`))break;await pause(50);}
       await checkNoObjectObject(label);guardViews.push(label);
     }
-    assert(guardViews.length>=36,'object guard covered every main view, Learn step, course lesson and lab');
+    assert(guardViews.length>=40,'object guard covered every main view, Learn step, course lesson and lab');
     console.log('PASS rendered views contain no [object Object] ('+guardViews.length+' views, steps and lessons)');
 
     const selfTest=pathToFileURL(path.join(root,'test/self-test.html')).href;
