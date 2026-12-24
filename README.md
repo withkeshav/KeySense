@@ -34,7 +34,15 @@ The same menu appears on the main page and on the three separate lab pages. Ever
 - **Transaction Lab** - Separate online-action page. Compose a Bitcoin signing request from public UTXOs, review and broadcast a signed Bitcoin transaction, review and broadcast a signed EVM transaction with chain ID check, or validate and broadcast a signed Solana transaction. It never accepts a private key or seed phrase and broadcasts only after explicit confirmation.
 - **Protocol Lab** - Offline live simulators using dummy data: sweep, send and replace-by-fee on a mock chain, atomic swap with hashlock and timelock, and a DEX AMM with approvals, slippage, deadlines, MEV and fake-token risks.
 
-The lab pages share the same menu and theme setting as the main page. Vanity Lab and Brain Wallet Lab open as tabs on the main page; Wallet Lab, Transaction Lab and Protocol Lab open their own pages. A link from a lab page to an in-page tab opens that tab directly.
+The lab pages share the same menu and theme setting as the main page. Vanity Lab and Brain Wallet Lab open as tabs on the main page; Wallet Lab, Transaction Lab and Protocol Lab open their own pages under `labs/`. A link from a lab page to an in-page tab opens that tab directly.
+
+## Repository layout and separate lab pages
+
+- `index.html` is the main workbench at the repository root.
+- `labs/` holds the three separate lab documents: `labs/wallet-lab.html`, `labs/transactions.html` and `labs/simulators.html`.
+- `src/` holds shared code and styles, `test/` holds the test suites, `tools/` holds build and release scripts, `assets/` holds public images, and `docs/`, `audit/` and `wiki/` hold documentation.
+
+The lab pages are separate HTML documents on purpose, not one merged page. A Content Security Policy applies to one document at a time. `labs/transactions.html` is the only page with a network allowlist; `index.html`, `labs/wallet-lab.html` and `labs/simulators.html` keep `connect-src 'none'`. Merging the labs into `index.html` would force the network permission onto the offline signer and simulator pages. They still behave as one site because `src/site-nav.js` renders the same Tools, Learning and Labs menu, and `src/styles.css`, `src/layout.css` and `src/labs.css` share one design system. Every lab page is directly linkable and works from `file://`.
 
 ## Quick Start (Local)
 
@@ -158,7 +166,7 @@ Made and maintained by <a href="https://www.withkeshav.com" target="_blank" rel=
 
 Default: `npm run package:site -- /tmp/keysense-offline` produces a tracker-free
 public package. The offline pages keep `script-src 'self'` and `connect-src 'none'`;
-`transactions.html` has its own narrow allowlist for the public RPC and fee hosts it
+`labs/transactions.html` has its own narrow allowlist for the public RPC and fee hosts it
 uses on user action. For
 keysense.withkeshav.com only, use `npm run package:site -- /tmp/keysense-hosted --hosted`.
 That mode adds only the Cloudflare Web Analytics CSP allowances to `index.html`, needs no local

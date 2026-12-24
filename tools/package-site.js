@@ -5,24 +5,28 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const files = require('./site-files.json');
 // A new page asset must be deliberately added to the public manifest.
-const htmlPages = files.filter(name => /^[a-zA-Z0-9_-]+\.html$/.test(name));
+const htmlPages = files.filter(name => /^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.html$/.test(name));
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const pageName of htmlPages) {
   const pageHtml = fs.readFileSync(path.join(root, pageName), 'utf8');
-  // Check local src/href references in all quote styles. External links are left alone.
+  const pageDir = path.posix.dirname(pageName) === '.' ? '' : path.posix.dirname(pageName);
+  // Check local src/href references in all quote styles, resolved relative to this page.
   const refAttrRe = /\b(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
   for (const match of pageHtml.matchAll(refAttrRe)) {
     const ref = match[1] || match[2] || match[3] || '';
-    if (!ref.startsWith('./')) continue;
-    const local = ref.slice(2).split(/[?#]/)[0];
-    if (local && !files.includes(local)) throw new Error(pageName + ' references an unlisted release file: ' + local);
+    if (!ref.startsWith('./') && !ref.startsWith('../')) continue;
+    const local = ref.split(/[?#]/)[0];
+    const resolved = path.posix.normalize(path.posix.join(pageDir, local));
+    if (resolved.startsWith('..') || !files.includes(resolved)) {
+      throw new Error(pageName + ' references an unlisted release file: ' + local);
+    }
   }
   // Every executable script must be local. Catch quoted, unquoted and spaced forms;
   // remote scripts are never injected by this packager.
   const scriptSrcRe = /<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
   for (const match of pageHtml.matchAll(scriptSrcRe)) {
     const src = match[1] || match[2] || match[3] || '';
-    if (!src.startsWith('./')) {
+    if (!src.startsWith('./') && !src.startsWith('../')) {
       throw new Error(pageName + ' references a non-local script source: ' + src);
     }
   }

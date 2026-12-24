@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0 - 2026-12-24
+
+- Reorganize the repository root: move the separate lab pages into `labs/`
+  (`labs/wallet-lab.html`, `labs/transactions.html`, `labs/simulators.html`) and
+  the social-card images into `assets/`. Keep `index.html` at the root. Update the
+  shared menu to use relative links from root and lab pages, and update asset
+  stamping, packaging, dev preview, release checks, browser tests and docs for the
+  nested layout. Each lab keeps its own CSP and network boundary. This release also
+  packages the 1.2.0 lab suite and 1.2.1 audit fixes.
+
+- Refresh README repository layout and the privacy, security and disclaimer wording
+  for the provider-data boundary. Update deploy caching guidance, wiki pages and
+  repository metadata for the cleaner public layout.
+
 ## 1.2.1 - 2026-12-24
 
 - Strengthen the offline Wallet Lab review: show every input (txid:vout, address,

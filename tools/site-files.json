@@ -3,10 +3,12 @@
   "LICENSE",
   "PRIVACY.md",
   "SECURITY.md",
+  "assets/og-image.png",
+  "assets/og-image.svg",
   "index.html",
-  "og-image.png",
-  "og-image.svg",
-  "simulators.html",
+  "labs/simulators.html",
+  "labs/transactions.html",
+  "labs/wallet-lab.html",
   "src/address-decoder.js",
   "src/address-service.js",
   "src/atomic-swap-lab.js",
@@ -52,7 +54,5 @@
   "src/vendor/qrcode-1.5.1.min.js",
   "src/vendor/tweetnacl-1.0.3-nacl-fast.min.js",
   "src/viz-tokens.css",
-  "src/wallet-lab.js",
-  "transactions.html",
-  "wallet-lab.html"
+  "src/wallet-lab.js"
 ]

@@ -4,7 +4,7 @@ The app processes wallet inputs locally and does not upload them. Copying, print
 
 ## Network activity
 
-The app loads its own files. The main `index.html`, `wallet-lab.html` and `simulators.html` pages make no network requests and do not make background wallet-data requests. External source links open other sites. Hosting may produce its own security reports.
+The app loads its own files. The main `index.html`, `labs/wallet-lab.html` and `labs/simulators.html` pages make no network requests and do not make background wallet-data requests. External source links open other sites. Hosting may produce its own security reports.
 
 In the default tracker-free package, every library is vendored into `src/vendor/` and served from the same origin as the page, so nothing is fetched from a CDN or any other third party. The shared navigation in `src/site-nav.js` and the offline pages contain no `fetch`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`, and no analytics or telemetry of any kind. Once those pages have loaded you can disconnect the network entirely and everything in them still works, on every tab and every chain.
 
@@ -12,7 +12,7 @@ The offline pages ship a Content-Security-Policy that includes `connect-src 'non
 
 ### Transaction Lab
 
-`transactions.html` is the one network-capable page. Its Content-Security-Policy allows scripted connections only to `mempool.space`, `ethereum-rpc.publicnode.com`, `ethereum-sepolia-rpc.publicnode.com`, `api.mainnet-beta.solana.com` and `api.devnet.solana.com`. The page also contains ordinary links to blockstream.info push pages, which open by navigation rather than a scripted connection. It accepts no private key or seed phrase field. Signing happens only on the separate offline `wallet-lab.html` page; a user can copy a signing request there and copy the signed raw transaction back. Requests to fetch UTXOs, fees or broadcast a transaction happen only after a button click and confirmation for broadcast.
+`labs/transactions.html` is the one network-capable page. Its Content-Security-Policy allows scripted connections only to `mempool.space`, `ethereum-rpc.publicnode.com`, `ethereum-sepolia-rpc.publicnode.com`, `api.mainnet-beta.solana.com` and `api.devnet.solana.com`. The page also contains ordinary links to blockstream.info push pages, which open by navigation rather than a scripted connection. It accepts no private key or seed phrase field. Signing happens only on the separate offline `labs/wallet-lab.html` page; a user can copy a signing request there and copy the signed raw transaction back. Requests to fetch UTXOs, fees or broadcast a transaction happen only after a button click and confirmation for broadcast.
 
 UTXO values and fee suggestions from mempool.space are provider data, not independently verified chain facts. A provider can be wrong or malicious about values as well as acceptance. Confirm UTXO values and fees against an independent node or explorer before using real funds, and testnet first.
 

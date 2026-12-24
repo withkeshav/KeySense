@@ -36,8 +36,8 @@ section opens navigation on small screens; larger screens show the sidebar.
 - Protocol Lab: offline sweep, send, RBF, atomic swap and DEX simulators
 
 Vanity Lab and Brain Wallet Lab open as tabs on the main page. Wallet Lab,
-Transaction Lab and Protocol Lab open their own pages and keep the same menu.
-A link from a lab page to an in-page tab opens that tab directly.
+Transaction Lab and Protocol Lab open their own pages under `labs/` and keep the
+same menu. A link from a lab page to an in-page tab opens that tab directly.
 
 The header **Offline capable** badge and the Home **Offline use and verification**
 link open the offline and trust checks card. The Key paths tab recomputes the official

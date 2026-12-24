@@ -26,7 +26,9 @@ keys. Transaction Lab accepts only already signed transactions, can broadcast th
 on request to a public RPC or explorer, and cannot undo or recall a broadcast. A
 txid, signature or accepted RPC response is not confirmation, ownership, safety or
 success. Public RPCs and explorers have their own terms, privacy practices and
-failures. Protocol Lab uses dummy data for sweep, send, replace-by-fee, atomic swap
+failures. UTXO values and fee suggestions from a public provider are provider data
+and may be wrong; verify them in an independent node or explorer before using real
+funds. Protocol Lab uses dummy data for sweep, send, replace-by-fee, atomic swap
 and DEX simulations; it does not execute a real swap, operate a DEX, run an atomic
 swap service or model every edge case. KeySense does not create or manage wallets,
 custody funds or check balances.

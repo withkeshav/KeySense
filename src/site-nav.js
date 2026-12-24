@@ -36,7 +36,8 @@
 
   /* An item with a hash is a view inside index.html. Its id matches the
    * data-tab and data-content values on that page. An item with a page is its
-   * own document, and its id matches data-lab-page on that page. */
+   * own document, and its id matches data-lab-page on that page. Lab pages
+   * live in labs/; index.html and the lab pages share this one menu. */
   var ITEMS = [
     { id: 'derive', label: 'Home', group: 'tools', hash: 'home' },
     { id: 'learn', label: 'Key paths', group: 'tools', hash: 'key-paths' },
@@ -45,13 +46,23 @@
     { id: 'guide', label: 'Blockchain guide', group: 'learning', hash: 'blockchain-guide' },
     { id: 'vanity', label: 'Vanity Lab', group: 'labs', hash: 'vanity' },
     { id: 'brain', label: 'Brain Wallet Lab', group: 'labs', hash: 'brain' },
-    { id: 'wallet', label: 'Wallet Lab', group: 'labs', page: 'wallet-lab.html' },
-    { id: 'transactions', label: 'Transaction Lab', group: 'labs', page: 'transactions.html' },
-    { id: 'simulators', label: 'Protocol Lab', group: 'labs', page: 'simulators.html' }
+    { id: 'wallet', label: 'Wallet Lab', group: 'labs', page: 'labs/wallet-lab.html' },
+    { id: 'transactions', label: 'Transaction Lab', group: 'labs', page: 'labs/transactions.html' },
+    { id: 'simulators', label: 'Protocol Lab', group: 'labs', page: 'labs/simulators.html' }
   ];
   ITEMS.forEach(function (item) {
     item.href = item.hash ? './index.html#' + item.hash : './' + item.page;
   });
+
+  function hrefFor(item, pageId) {
+    if (!item) return '';
+    if (item.hash) return (pageId === 'index' ? './index.html' : '../index.html') + '#' + item.hash;
+    if (item.page) {
+      if (pageId === 'index') return './' + item.page;
+      return './' + item.page.slice(item.page.lastIndexOf('/') + 1);
+    }
+    return '';
+  }
 
   /* ---- Pure helpers ------------------------------------------------------ */
 
@@ -72,6 +83,7 @@
     item: function (id) { var found = findItem(id); return found ? copy(found) : null; },
     groupOf: function (id) { var found = findItem(id); return found ? found.group : ''; },
     groupLabel: groupLabel,
+    hrefFor: function (id, pageId) { return hrefFor(findItem(id), pageId || 'index'); },
     /* The address bar fragment for a view, such as '#key-paths'. Empty for a
      * separate page or an unknown id. */
     hashForTab: function (id) {
@@ -143,7 +155,7 @@
     var main = el('div', 'header-main');
     var title = el('p', 'brand-title');
     var home = el('a');
-    home.href = './index.html';
+    home.href = '../index.html';
     home.appendChild(el('span', 'accent', 'Key'));
     home.appendChild(document.createTextNode('Sense'));
     title.appendChild(home);
@@ -191,9 +203,9 @@
     button.appendChild(el('span', 'nav-item-label', item.label));
     return button;
   }
-  function buildLink(item) {
+  function buildLink(item, pageId) {
     var link = el('a', 'nav-item');
-    link.href = item.href;
+    link.href = hrefFor(item, pageId);
     link.setAttribute('data-nav', item.id);
     link.appendChild(el('span', 'nav-item-label', item.label));
     /* A trailing arrow marks the items that open their own page. */
@@ -233,8 +245,8 @@
         if (item.group !== group.id) return;
         /* On index.html the views sit in one tab list and the separate pages
          * follow it as links. On a lab page every destination is a link. */
-        if (inline && item.page) { pages.appendChild(listRow(buildLink(item))); return; }
-        target.appendChild(inline ? buildTab(item) : listRow(buildLink(item)));
+        if (inline && item.page) { pages.appendChild(listRow(buildLink(item, pageId))); return; }
+        target.appendChild(inline ? buildTab(item) : listRow(buildLink(item, pageId)));
       });
     });
     menu.appendChild(views);

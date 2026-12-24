@@ -1,10 +1,10 @@
 # Labs
 
 The **Labs** group is part of the same Tools, Learning and Labs menu that
-appears on the main page and on the separate lab pages. Vanity Lab and Brain
-Wallet Lab are tabs on the main page. Wallet Lab, Transaction Lab and Protocol
-Lab are separate pages with the same menu, theme setting and mobile collapse.
-Menu links to in-page tabs open the matching tab directly.
+appears on the main page and on the separate lab pages under `labs/`. Vanity Lab
+and Brain Wallet Lab are tabs on the main page. Wallet Lab, Transaction Lab and
+Protocol Lab are separate pages with the same menu, theme setting and mobile
+collapse. Menu links to in-page tabs open the matching tab directly.
 
 ## Offline and network boundary
 

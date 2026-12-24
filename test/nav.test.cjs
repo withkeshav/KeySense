@@ -58,11 +58,16 @@ Object.keys(viewHashes).forEach(function (id) {
   assert.strictEqual(nav.tabForHash("#" + viewHashes[id]), id, id + " hash resolves");
   assert.strictEqual(nav.item(id).href, "./index.html#" + viewHashes[id], id + " href");
 });
-const pageIds = { wallet: "./wallet-lab.html", transactions: "./transactions.html", simulators: "./simulators.html" };
+const pageIds = { wallet: "./labs/wallet-lab.html", transactions: "./labs/transactions.html", simulators: "./labs/simulators.html" };
 Object.keys(pageIds).forEach(function (id) {
   assert.strictEqual(nav.hashForTab(id), "", id + " is a separate page");
   assert.strictEqual(nav.item(id).href, pageIds[id], id + " page href");
 });
+assert.strictEqual(nav.hrefFor("wallet", "index"), "./labs/wallet-lab.html", "index page link into labs folder");
+assert.strictEqual(nav.hrefFor("wallet", "wallet"), "./wallet-lab.html", "lab sibling link");
+assert.strictEqual(nav.hrefFor("transactions", "wallet"), "./transactions.html", "lab sibling Transaction link");
+assert.strictEqual(nav.hrefFor("derive", "index"), "./index.html#home", "index hash link from index");
+assert.strictEqual(nav.hrefFor("derive", "wallet"), "../index.html#home", "index hash link from lab page");
 assert.strictEqual(nav.tabForHash(""), "derive", "empty hash opens Home");
 assert.strictEqual(nav.tabForHash("#"), "derive", "bare hash opens Home");
 assert.strictEqual(nav.tabForHash("#mainContent"), "", "unknown anchor leaves view alone");

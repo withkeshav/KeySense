@@ -529,7 +529,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     console.log('PASS Path Puzzle offline card');
 
     // Wallet Lab: offline address formats and local signing.
-    await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','wallet-lab.html')).href});
     for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'`))break;await pause(50);}
     const wallet=await evaluate(`(()=>{document.getElementById('walletSampleBtn').click();document.getElementById('walletFormatBtn').click();const fmt=document.getElementById('walletFormatOut').textContent;document.getElementById('signSampleBtn').click();document.getElementById('signReviewBtn').click();const rev=document.getElementById('signReviewOut').textContent;const rows=[...document.querySelectorAll('#signReviewOut .kv-row')].map(r=>r.textContent);const before=document.getElementById('signSignOut').value;document.getElementById('signSignBtn').click();return {fmt:fmt,rev:rev,rows:rows,before:before,raw:document.getElementById('signSignOut').value,status:document.getElementById('signStatus').textContent,csp:window.__cspViolations.slice()};})()`);
     assert(wallet.fmt.includes('1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH') && wallet.fmt.includes('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'),'Wallet Lab derives key 1 formats');
@@ -555,7 +555,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     console.log('PASS Wallet Lab formats and offline signing');
 
     // Protocol Lab: three live simulations render and interact locally.
-    await send('Page.navigate',{url:pathToFileURL(path.join(root,'simulators.html')).href});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','simulators.html')).href});
     for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete' && document.getElementById('txSimHost').children.length>0 && document.getElementById('atomicSwapHost').children.length>0 && document.getElementById('dexSwapHost').children.length>0`))break;await pause(50);}
     const sim=await evaluate(`(()=>{const tx=document.getElementById('txSimHost');const btns=[...tx.querySelectorAll('button')];const broadcast=btns.find(b=>b.textContent.includes('Broadcast'));broadcast.click();const mine=btns.find(b=>b.textContent.includes('Mine mock block'));mine.click();const atomic=document.getElementById('atomicSwapHost');const dex=document.getElementById('dexSwapHost');return {tx:tx.textContent,atomic:atomic.textContent,dex:dex.textContent,csp:window.__cspViolations.slice(),errors:window.__errs||[]};})()`);
     assert(sim.tx.includes('SIMTX') && /Mempool|mempool/.test(sim.tx),'Sweep/RBF simulator runs');
@@ -565,7 +565,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     console.log('PASS Protocol Lab local simulators');
 
     // Transaction Lab: Bitcoin request flow with mocked fetch, raw decoders and chain check.
-    await send('Page.navigate',{url:pathToFileURL(path.join(root,'transactions.html')).href});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','transactions.html')).href});
     for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'`))break;await pause(50);}
     const txLab=await evaluate(`(async()=>{
       const out={};
@@ -654,9 +654,9 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     }
     for(const [name,active,url] of [
       ['index.html','Home',pathToFileURL(path.join(root,'index.html')).href],
-      ['wallet-lab.html','Wallet Lab',pathToFileURL(path.join(root,'wallet-lab.html')).href],
-      ['transactions.html','Transaction Lab',pathToFileURL(path.join(root,'transactions.html')).href],
-      ['simulators.html','Protocol Lab',pathToFileURL(path.join(root,'simulators.html')).href]
+      ['labs/wallet-lab.html','Wallet Lab',pathToFileURL(path.join(root,'labs','wallet-lab.html')).href],
+      ['labs/transactions.html','Transaction Lab',pathToFileURL(path.join(root,'labs','transactions.html')).href],
+      ['labs/simulators.html','Protocol Lab',pathToFileURL(path.join(root,'labs','simulators.html')).href]
     ]){
       const snap=await navSnapshot(url);
       assert.deepEqual(snap.groups,expectedGroups,name+' unified menu groups');
@@ -667,7 +667,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     console.log('PASS unified menu on main page and all three lab pages');
 
     // A lab page link opens an in-page tab, and tab clicks keep the hash in step.
-    await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','wallet-lab.html')).href});
     for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.querySelector('a.nav-item[data-nav="vanity"]')`))break;await pause(50);}
     await evaluate(`document.querySelector('a.nav-item[data-nav="vanity"]').click()`);
     for(let i=0;i<120;i++){if(await evaluate(`location.hash==='#vanity' && document.body.dataset.view==='vanity' && document.querySelector('.tab[data-tab="vanity"]').classList.contains('active')`))break;await pause(50);}
@@ -687,7 +687,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 
     // Mobile menu and shared theme on a lab page.
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
-    await send('Page.navigate',{url:pathToFileURL(path.join(root,'wallet-lab.html')).href});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'labs','wallet-lab.html')).href});
     for(let i=0;i<120;i++){if(await evaluate(`document.readyState==='complete' && !!document.getElementById('mobileNavToggle')`))break;await pause(50);}
     const mobile=await evaluate(`(()=>{
       const toggle=document.getElementById('mobileNavToggle');

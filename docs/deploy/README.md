@@ -46,8 +46,8 @@ default, which caches `.js` and `.css` but never `.html`.
 Two changes fix it, and they are deliberately belt and braces:
 
 1. **`tools/stamp-assets.js`** rewrites every local script and stylesheet
-   reference in `index.html`, `test/self-test.html`, `wallet-lab.html`,
-   `transactions.html` and `simulators.html` with `?v=<first 8 hex of
+   reference in `index.html`, `test/self-test.html`, `labs/wallet-lab.html`,
+   `labs/transactions.html` and `labs/simulators.html` with `?v=<first 8 hex of
    the file's sha256>`. When an asset changes, its URL changes, so an old copy
    sitting in a browser or at an edge is under a different address and cannot be
    reached. Run `npm run stamp` after touching any file under `src/`.

@@ -5,10 +5,10 @@ before starting on the substance. It states what is in scope, what the tool is d
 against, where the dependencies came from, and what has already been checked.
 
 KeySense is a static browser learning app: a single-page HD derivation workbench
-(`index.html`) plus three separate lab pages. `wallet-lab.html` shows address formats and
-signs a local Bitcoin request offline; `transactions.html` composes signing requests,
+(`index.html`) plus three separate lab pages. `labs/wallet-lab.html` shows address formats and
+signs a local Bitcoin request offline; `labs/transactions.html` composes signing requests,
 reviews signed transactions and can broadcast only after an explicit user action;
-`simulators.html` runs offline protocol simulations. The app turns a BIP39 mnemonic plus
+`labs/simulators.html` runs offline protocol simulations. The app turns a BIP39 mnemonic plus
 a derivation path into addresses and keys for several chains, and it teaches how that
 works. It does not store keys and does not create or manage wallets.
 
@@ -26,7 +26,7 @@ Cloudflare injects its beacon; that trust boundary is named below.
 | Path | What it is |
 |---|---|
 | `index.html` | Main UI, the CSP, and the main page copy |
-| `wallet-lab.html`, `transactions.html`, `simulators.html` | Separate lab pages and their CSPs |
+| `labs/wallet-lab.html`, `labs/transactions.html`, `labs/simulators.html` | Separate lab pages and their CSPs |
 | `src/*.js` (excluding `src/vendor/`) | All first-party logic: derivation, address encoding, entropy, UI, shared navigation, transaction helpers and lab simulators |
 | `src/vendor/keysense-hashes.js` | Generated. In scope specifically for **build reproducibility**, see section 4 |
 | `test/`, `tools/` | The verification harness, build, packaging and release scripts |
@@ -48,7 +48,7 @@ ethers". That is correct and expected.
 
 - It never persists a key. `localStorage` holds one value, the theme preference. Wallet Lab keeps a key only in page memory until cleared or the page is left.
 - It does not create or manage wallets, run a DEX, operate an atomic swap service or store funds. The offline Wallet Lab signs a local Bitcoin request; Transaction Lab only accepts and broadcasts already signed transactions; Protocol Lab uses dummy data.
-- The offline pages (`index.html`, `wallet-lab.html`, `simulators.html`) make no network requests after load and ship `connect-src 'none'`. `transactions.html` allows only its listed public RPC and fee hosts, only after a button click. The `--hosted` package adds Cloudflare Web Analytics allowances only to `index.html`; it injects no tracker itself and leaves the lab pages strict.
+- The offline pages (`index.html`, `labs/wallet-lab.html`, `labs/simulators.html`) make no network requests after load and ship `connect-src 'none'`. `labs/transactions.html` allows only its listed public RPC and fee hosts, only after a button click. The `--hosted` package adds Cloudflare Web Analytics allowances only to `index.html`; it injects no tracker itself and leaves the lab pages strict.
 
 ---
 
@@ -70,7 +70,7 @@ ethers". That is correct and expected.
 | A malicious or compromised web host serving modified JS | Every dependency is same-origin and hash-published (section 4). There is no CDN, so there is no third party who can change the code without changing what the host serves. This does not defend against the host itself, which is stated plainly in section 5. |
 | Supply chain attack on a dependency | Exact version pins, npm tarball integrity hash for the one built file, SHA-384 for each copied file. |
 | DOM XSS through mnemonic, passphrase, or custom path input | CSP `script-src 'self'` with no `'unsafe-inline'` and no `'unsafe-eval'`. Sinks that take user input build DOM nodes rather than HTML strings. `escapeHtml` in `src/html-escape.js` for the remaining string-built HTML. |
-| Exfiltration after any script execution | In the offline pages, `connect-src 'none'` makes scripted outbound connections impossible. `transactions.html` limits scripted connections to the listed public RPC and fee hosts; it accepts no private key. The hosted package allows Cloudflare Web Analytics origins on `index.html` so a Cloudflare-injected beacon can run; remote code in that page has access to wallet inputs and is an accepted trust dependency, documented in PRIVACY.md and SECURITY.md. |
+| Exfiltration after any script execution | In the offline pages, `connect-src 'none'` makes scripted outbound connections impossible. `labs/transactions.html` limits scripted connections to the listed public RPC and fee hosts; it accepts no private key. The hosted package allows Cloudflare Web Analytics origins on `index.html` so a Cloudflare-injected beacon can run; remote code in that page has access to wallet inputs and is an accepted trust dependency, documented in PRIVACY.md and SECURITY.md. |
 | A malicious or inaccurate public provider | Transaction Lab warns that UTXO values, fee suggestions and acceptance are provider claims; the user reviews before signing and broadcasting. This is an inherent trust boundary, not fully solved by the page. |
 | Weak or predictable entropy | `crypto.getRandomValues` only. `Math.random` appears nowhere near key material. Rejection sampling for the simulated dice, so no modulo bias. The entropy lab refuses to mint a phrase claiming more bits than the input supplied. A one-time runtime canary (`src/secure-random.js`) checks that `crypto.getRandomValues` is not returning degenerate output before anything trusts it. |
 | A malicious browser extension patching `window.crypto.getRandomValues` before this page's own scripts run | Distinct from the DOM-access threat below: this needs no DOM read access at all, only to run first and silently substitute a weak or deterministic generator behind the same-looking API. This is the closest real analog to the July 2026 Coldcard firmware entropy failure, a silent substitution producing normal-looking output. The runtime canary above is a partial mitigation: it would catch an obviously degenerate substitute (constant or repeating output) but cannot prove a subtly weakened one is strong. Not fully mitigated, named here rather than left out. |

@@ -23,15 +23,15 @@
   <!-- Open Graph / Social Cards.
        og:image points at a PNG, not the SVG source: Facebook, LinkedIn, Slack and X
        do not rasterize SVG for link previews, so an svg og:image silently shows no
-       thumbnail at all rather than a broken one. og-image.svg is kept as the editable
-       source; og-image.png (rendered from it at exactly 1200x630) is what every crawler
+       thumbnail at all rather than a broken one. assets/og-image.svg is kept as the editable
+       source; assets/og-image.png (rendered from it at exactly 1200x630) is what every crawler
        actually shows. Both must be re-pushed together if the design changes. -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://keysense.withkeshav.com/">
   <meta property="og:site_name" content="KeySense">
   <meta property="og:title" content="KeySense - Wallet Learning and Key Tools">
   <meta property="og:description" content="Crypto key math is confusing, but we make it simple and understandable. Multi-chain HD derivation, vanity miner, brain wallet entropy lab, all offline in your browser.">
-  <meta property="og:image" content="https://keysense.withkeshav.com/og-image.png">
+  <meta property="og:image" content="https://keysense.withkeshav.com/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
@@ -39,7 +39,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="KeySense - Wallet Learning and Key Tools">
   <meta name="twitter:description" content="Crypto key math is confusing, but we make it simple and understandable. Multi-chain HD derivation, vanity miner, brain wallet entropy lab, all offline in your browser.">
-  <meta name="twitter:image" content="https://keysense.withkeshav.com/og-image.png">
+  <meta name="twitter:image" content="https://keysense.withkeshav.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="KeySense - Wallet Learning and Key Tools">
 
   <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
@@ -50,7 +50,7 @@
        and on every lab page, so all of them show the same groups and items.
        It is loaded first so the menu and the saved theme are in place before
        the heavier libraries below have arrived. -->
-  <script defer src="./src/site-nav.js?v=481a7728"></script>
+  <script defer src="./src/site-nav.js?v=fade55c7"></script>
 
   <!-- Libraries are served from this site, not a CDN. That keeps the number of
        parties who can alter key generation down to one, makes the page work with
@@ -114,9 +114,9 @@
          pages reachable, because those pages can be read without scripts. -->
     <nav class="app-nav" aria-label="KeySense">
       <ul class="nav-fallback">
-        <li><a href="./wallet-lab.html">Wallet Lab</a></li>
-        <li><a href="./transactions.html">Transaction Lab</a></li>
-        <li><a href="./simulators.html">Protocol Lab</a></li>
+        <li><a href="./labs/wallet-lab.html">Wallet Lab</a></li>
+        <li><a href="./labs/transactions.html">Transaction Lab</a></li>
+        <li><a href="./labs/simulators.html">Protocol Lab</a></li>
       </ul>
     </nav>
     <div class="sidebar-note"><p class="eyebrow">Learn · inspect · explain</p><p>Understand the rules.<br>Question the result.</p><p class="hint">Public examples only.<br>Never enter a real wallet backup.</p></div>
@@ -670,7 +670,7 @@
         </div>
         <div class="card">
           <div class="card-title">What the main toolkit does not do</div>
-          <p class="hint" style="margin-bottom:0;">The Home and Learn pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./wallet-lab.html" style="color:var(--accent);font-weight:600;">Wallet Lab</a> works offline for address formats and local signing; <a href="./transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./simulators.html" style="color:var(--accent);font-weight:600;">Protocol Lab</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
+          <p class="hint" style="margin-bottom:0;">The Home and Learn pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./labs/wallet-lab.html" style="color:var(--accent);font-weight:600;">Wallet Lab</a> works offline for address formats and local signing; <a href="./labs/transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./labs/simulators.html" style="color:var(--accent);font-weight:600;">Protocol Lab</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
         </div>
         <div class="card" id="trustOffline">
           <div class="card-title">Offline use and trust checks</div>
