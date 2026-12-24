@@ -427,6 +427,8 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="password"],
+    input[type="search"],
     textarea,
     select {
       width: 100%;
@@ -661,6 +663,39 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       transition: box-shadow var(--transition);
+    }
+
+    .qr-wrap:empty { display: none; }
+
+    .secret-field {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .secret-field input {
+      flex: 1;
+      min-width: 0;
+      margin-top: 0;
+    }
+
+    .secret-toggle {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secret-toggle:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .qr-wrap:hover {

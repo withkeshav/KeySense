@@ -65,13 +65,36 @@
       form.appendChild(node('h3', 'Check your reasoning')); form.appendChild(fieldset);
       const submit = node('button', 'Check answer', 'btn-primary'); submit.type = 'submit'; form.appendChild(submit);
       const feedback = node('p', '', 'course-feedback'); feedback.setAttribute('role', 'status'); form.appendChild(feedback);
+      const answerLabels = Array.from(form.querySelectorAll('.course-answer'));
+      function clearAnswerMarks() {
+        answerLabels.forEach(label => {
+          label.classList.remove('is-correct', 'is-wrong');
+          const tag = label.querySelector('.course-answer-tag');
+          if (tag) tag.remove();
+        });
+      }
+      function markAnswer(label, kind, text) {
+        if (!label) return;
+        label.classList.add(kind === 'correct' ? 'is-correct' : 'is-wrong');
+        label.appendChild(node('span', text, 'course-answer-tag'));
+      }
       form.addEventListener('submit', event => {
         event.preventDefault();
+        clearAnswerMarks();
         const selected = form.querySelector('input:checked');
-        feedback.textContent = selected ? data.feedback[Number(selected.value)] : 'Choose an answer first.';
-        feedback.dataset.correct = selected ? String(Number(selected.value) === data.answer) : '';
+        if (!selected) {
+          feedback.textContent = 'Choose an answer first.';
+          delete feedback.dataset.correct;
+          return;
+        }
+        const picked = Number(selected.value);
+        const correct = picked === data.answer;
+        feedback.textContent = (correct ? 'Correct. ' : 'Not correct. ') + data.feedback[picked];
+        feedback.dataset.correct = String(correct);
+        markAnswer(answerLabels[data.answer], 'correct', 'Correct answer');
+        if (!correct) markAnswer(answerLabels[picked], 'wrong', 'Your answer');
       });
-      form.addEventListener('change', () => { feedback.textContent = ''; delete feedback.dataset.correct; });
+      form.addEventListener('change', () => { feedback.textContent = ''; delete feedback.dataset.correct; clearAnswerMarks(); });
       lesson.appendChild(form);
       if (data.caseStudy) {
         const study = data.caseStudy;

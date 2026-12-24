@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Phase 1 UI and copy repairs: fix the Key paths diagram labels and step 1 flow,
+  restore the Brain Wallet warning and seed phrase wording, style both passphrase
+  fields with show/hide controls, separate the Own randomness and Advanced path tools
+  switches, hide an empty QR box, always use a Bitcoin path for the hardened
+  comparison, mark course quiz answers and label the word finders as using the
+  first 11 or 23 words. Add a browser guard that fails if any rendered view shows
+  `[object Object]`.
+
 ## 1.3.0 - 2026-12-24
 
 - Reorganize the repository root: move the separate lab pages into `labs/`

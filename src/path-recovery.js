@@ -38,7 +38,7 @@ async function scanPathsForAddress(mnemonic, passphrase, targetAddress, context,
     if (detected) wl = detected.wordlist;
   }
   if (!mnemonic || !ethers.utils.isValidMnemonic(mnemonic, wl || undefined)) {
-    throw new Error("Enter a valid BIP39 mnemonic");
+    throw new Error("Enter a valid BIP39 seed phrase");
   }
   if (!targetAddress || !String(targetAddress).trim()) {
     throw new Error("Enter a target address to search for");

@@ -9,11 +9,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="../src/styles.css?v=abc4e44e">
-  <link rel="stylesheet" href="../src/layout.css?v=8c5ee44f">
+  <link rel="stylesheet" href="../src/styles.css?v=22a5d799">
+  <link rel="stylesheet" href="../src/layout.css?v=fb6faec5">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
-  <script defer src="../src/site-nav.js?v=fade55c7"></script>
+  <script defer src="../src/site-nav.js?v=82019088"></script>
   <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
   <script defer src="../src/constants.js?v=7c6d1ce9"></script>
   <script defer src="../src/html-escape.js?v=bf756224"></script>
@@ -36,7 +36,7 @@
           <li><a href="../index.html">KeySense home</a></li>
           <li><a href="./wallet-lab.html">Wallet Lab</a></li>
           <li><a href="./transactions.html">Transaction Lab</a></li>
-          <li><a href="./simulators.html">Protocol Lab</a></li>
+          <li><a href="./simulators.html">Simulators</a></li>
         </ul>
       </nav>
     </aside>
@@ -46,9 +46,9 @@
       <div class="lab-heading-copy">
         <p class="eyebrow">Labs</p>
         <h1>Transaction Lab</h1>
-        <p>Compose a Bitcoin signing request from public UTXO data, review signed transactions, and broadcast only when you choose. No private key or seed phrase belongs on this page. Signing happens in the offline Wallet Lab.</p>
+        <p>Compose a Bitcoin signing request from public UTXO data, review signed transactions, and broadcast only when you choose. No private key or seed phrase belongs on this page. Signing happens in the offline Address and Signing Lab.</p>
       </div>
-      <p class="lab-heading-tools"><span class="lab-badge online">Network on action</span></p>
+      <p class="lab-heading-tools"><span class="lab-badge online">Goes online only when you click</span></p>
     </div>
 
     <div class="warning-box" style="margin-bottom:20px;">
@@ -57,7 +57,7 @@
 
     <div class="card" id="btcCompose">
       <div class="card-title">Compose a Bitcoin signing request</div>
-      <p class="hint">Enter a public address you control (or the public example address), fetch its UTXOs from mempool.space, set the payment details, and produce a signing request. UTXO values and fee suggestions are provider data, not verified chain facts. The request contains public data only and is signed in the offline Wallet Lab.</p>
+      <p class="hint">Enter a public address you control (or the public example address), fetch its UTXOs from mempool.space, set the payment details, and produce a signing request. UTXO values and fee suggestions are provider data, not verified chain facts. The request contains public data only and is signed in the offline Address and Signing Lab.</p>
       <div class="row">
         <div>
           <label for="txBtcNetwork">Network</label>
@@ -107,7 +107,7 @@
       <div id="txBtcComposeOut"></div>
       <label for="txBtcRequestOut" style="margin-top:10px;">Signing request (public data only)</label>
       <textarea id="txBtcRequestOut" rows="10" readonly autocomplete="off" spellcheck="false" placeholder="The JSON request appears after you build it."></textarea>
-      <p class="hint">Open Wallet Lab, paste this request into the Offline Signer, review it, sign with the matching key, then copy the signed raw transaction back into the Broadcast section below.</p>
+      <p class="hint">Open Address and Signing Lab, paste this request into the Offline Signer, review it, sign with the matching key, then copy the signed raw transaction back into the Broadcast section below.</p>
     </div>
 
     <div class="card" id="btcBroadcast">

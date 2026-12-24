@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="author" content="Keshav Maheshwari - https://www.withkeshav.com">
-  <meta name="description" content="KeySense Wallet Lab: offline address format explanations and local Bitcoin signing practice.">
-  <title>KeySense - Wallet Lab</title>
+  <meta name="description" content="KeySense Address and Signing Lab: offline address format explanations and local Bitcoin signing practice.">
+  <title>KeySense - Address and Signing Lab</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="../src/styles.css?v=abc4e44e">
-  <link rel="stylesheet" href="../src/layout.css?v=8c5ee44f">
+  <link rel="stylesheet" href="../src/styles.css?v=22a5d799">
+  <link rel="stylesheet" href="../src/layout.css?v=fb6faec5">
   <link rel="stylesheet" href="../src/labs.css?v=04b03ea1">
   <!-- The site menu is shared with index.html and comes from src/site-nav.js. -->
-  <script defer src="../src/site-nav.js?v=fade55c7"></script>
+  <script defer src="../src/site-nav.js?v=82019088"></script>
   <script defer src="../src/vendor/ethers-5.8.0.umd.min.js?v=755f1f8a"></script>
   <script defer src="../src/constants.js?v=7c6d1ce9"></script>
   <script defer src="../src/html-escape.js?v=bf756224"></script>
@@ -36,7 +36,7 @@
           <li><a href="../index.html">KeySense home</a></li>
           <li><a href="./wallet-lab.html">Wallet Lab</a></li>
           <li><a href="./transactions.html">Transaction Lab</a></li>
-          <li><a href="./simulators.html">Protocol Lab</a></li>
+          <li><a href="./simulators.html">Simulators</a></li>
         </ul>
       </nav>
     </aside>
@@ -45,14 +45,14 @@
     <div class="panel-heading lab-heading">
       <div class="lab-heading-copy">
         <p class="eyebrow">Labs</p>
-        <h1>Wallet Format and Signing Lab</h1>
+        <h1>Address and Signing Lab</h1>
         <p>Learn how one Bitcoin key becomes several address formats, and how an offline signer checks a transaction before signing. Everything on this page is local and works with the network off.</p>
       </div>
       <p class="lab-heading-tools"><span class="lab-badge offline">Offline page</span></p>
     </div>
 
     <div class="card" id="addressFormatLab">
-      <div class="card-title">Address Format Lab</div>
+      <div class="card-title">Address formats</div>
       <p class="hint">A single Bitcoin private key can be shown in several address formats. Learn how WIF, compressed keys, legacy, SegWit and Taproot encodings differ. This is a lesson, not a wallet manager: nothing is saved and no account is created.</p>
       <div class="warning-box" style="margin-top:12px;"><p><strong>Public examples only.</strong> Never paste a real wallet private key into a webpage. Use the public test key button or a disposable key. The input stays in this page's memory until you clear the page.</p></div>
       <label for="walletNetwork">Network</label>

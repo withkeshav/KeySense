@@ -39,7 +39,7 @@
             seedBarValue.textContent = v;
             seedBarValue.classList.remove("seed-bar-empty");
           } else {
-            seedBarValue.textContent = "No mnemonic generated - click Generate on Home";
+            seedBarValue.textContent = "No seed phrase generated - click Generate on Seed to address";
             seedBarValue.classList.add("seed-bar-empty");
             seedBarValue.classList.remove("seed-bar-masked");
           }
@@ -438,7 +438,7 @@
 
           var mnemonic = mnemonicInput.value.trim();
           if (!mnemonic) {
-            showFeatureError(errorDiv, "Derive", "Enter a BIP39 mnemonic.", { userInput: true });
+            showFeatureError(errorDiv, "Derive", "Enter a BIP39 seed phrase.", { userInput: true });
             loadingDiv.style.display = "none";
             addrSpan.textContent = "—";
             pkSpan.textContent = "—";
@@ -453,7 +453,7 @@
           try {
             var langInfo = detectMnemonicLanguageInfo(mnemonic, false);
             if (!langInfo) {
-              showFeatureError(errorDiv, "Derive", "Invalid BIP39 mnemonic (check words, language and checksum).", { userInput: true });
+              showFeatureError(errorDiv, "Derive", "Invalid BIP39 seed phrase (check words, language and checksum).", { userInput: true });
               loadingDiv.style.display = "none";
               addrSpan.textContent = "—";
               pkSpan.textContent = "—";
@@ -721,7 +721,7 @@
               var mnemonic = mnemonicInput.value.trim();
               var batchLangInfo = mnemonic ? detectMnemonicLanguageInfo(mnemonic, false) : null;
               if (!mnemonic || !batchLangInfo) {
-                showFeatureError(errEl, "Dev batch", "Enter a valid mnemonic first.", { userInput: true });
+                showFeatureError(errEl, "Dev batch", "Enter a valid seed phrase first.", { userInput: true });
                 return;
               }
               var from = parseInt(document.getElementById("devBatchFrom").value, 10);
@@ -1059,7 +1059,7 @@
         }
         /* Wrap clipboard writes with toast feedback where copy buttons exist.
          * Kept minimal: any element with data-copy attribute gets a click handler. */
-        var COPY_PLACEHOLDERS = ["", "\u2014", "Run Derive to generate", "Deriving\u2026"];
+        var COPY_PLACEHOLDERS = ["", "\u2014", "Pick a chain above to see the address", "Deriving\u2026"];
         document.querySelectorAll("[data-copy]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             function copyFailed() {
@@ -1116,8 +1116,10 @@
             setAccordion(entropyHeader, entropyBody, openEnt);
           }
         }
+        var ownRandomnessHint = document.getElementById("ownRandomnessHint");
         if (expertModeToggle) {
           expertModeToggle.addEventListener("change", function () {
+            if (ownRandomnessHint) ownRandomnessHint.style.display = expertModeToggle.checked ? "block" : "none";
             if (entropyAccord) {
               entropyAccord.style.display = expertModeToggle.checked ? "" : "none";
               if (!expertModeToggle.checked) {
@@ -1146,13 +1148,13 @@
 
         if (typoCheckBtn) typoCheckBtn.addEventListener("click", function () {
           var mn = mnemonicInput.value.trim();
-          if (!mn) { if (typoSuggestOut) { typoSuggestOut.style.display = "block"; typoSuggestOut.innerHTML = '<p class="hint">Enter a mnemonic first.</p>'; } return; }
+          if (!mn) { if (typoSuggestOut) { typoSuggestOut.style.display = "block"; typoSuggestOut.innerHTML = '<p class="hint">Enter a seed phrase first.</p>'; } return; }
           detectMnemonicLanguageInfo(mn, true);
           var res = suggestMnemonicFixes(mn, currentLang());
           if (!typoSuggestOut) return;
           typoSuggestOut.style.display = "block";
           if (res.isValid) {
-            typoSuggestOut.innerHTML = '<p class="hint" style="color:var(--success);">Mnemonic is valid.</p>';
+            typoSuggestOut.innerHTML = '<p class="hint" style="color:var(--success);">Seed phrase is valid.</p>';
             return;
           }
           if (res.checksumOnly) {
@@ -1241,7 +1243,7 @@
             var intro = document.createElement("p");
             intro.className = "hint";
             intro.style.marginBottom = "8px";
-            intro.textContent = "Found " + r.validCount + " valid 12th words:";
+            intro.textContent = "Using the first 11 words, found " + r.validCount + " valid 12th words:";
             wordFinderOut.appendChild(intro);
             var grid = document.createElement("div");
             grid.style.display = "flex";
@@ -1290,7 +1292,7 @@
             var intro = document.createElement("p");
             intro.className = "hint";
             intro.style.marginBottom = "8px";
-            intro.textContent = "Found " + r.validCount + " valid 24th words (showing first " + show.length + "):";
+            intro.textContent = "Using the first 23 words, found " + r.validCount + " valid 24th words (showing first " + show.length + "):";
             wordFinderOut.appendChild(intro);
             var grid = document.createElement("div");
             grid.style.display = "flex";
@@ -1573,7 +1575,7 @@
             showEntropySalt(rolls, flips, r.saltHex);
             showToast(r.lowEntropy
               ? "Demo phrase generated. Not enough randomness for real use."
-              : "Generated " + r.wordCount + "-word mnemonic from your rolls");
+              : "Generated " + r.wordCount + "-word seed phrase from your rolls");
             successChime();
             updateEntropyProgress();
             deriveKeys();
@@ -1645,10 +1647,10 @@
           clearFeatureError(recoveryErrorEl);
           var mn = mnemonicInput.value.trim();
           var target = recoveryTarget ? recoveryTarget.value.trim() : "";
-          if (!mn) { showFeatureError(recoveryErrorEl, "Recovery", "Enter a mnemonic in Step 1 first.", { userInput: true }); return; }
+          if (!mn) { showFeatureError(recoveryErrorEl, "Recovery", "Enter a seed phrase in Step 1 first.", { userInput: true }); return; }
           if (!target) { showFeatureError(recoveryErrorEl, "Recovery", "Enter the target address to match.", { userInput: true }); return; }
           var recoveryLangInfo = detectMnemonicLanguageInfo(mn, false);
-          if (!recoveryLangInfo) { showFeatureError(recoveryErrorEl, "Recovery", "Mnemonic is invalid.", { userInput: true }); return; }
+          if (!recoveryLangInfo) { showFeatureError(recoveryErrorEl, "Recovery", "Seed phrase is invalid.", { userInput: true }); return; }
           if (recoveryOut) { recoveryOut.style.display = "block"; recoveryOut.innerHTML = '<p class="hint">Scanning ' + WALLET_PATHS.length + ' paths...</p>'; }
           var passEl = document.getElementById("bip39Pass");
           var pass = passEl ? passEl.value : "";
@@ -1707,7 +1709,7 @@
           var mn = mnemonicInput.value.trim();
           var treeLangInfo = mn ? detectMnemonicLanguageInfo(mn, false) : null;
           if (!mn || !treeLangInfo) {
-            showFeatureError(treeErrorEl, "Tree", "Enter a valid mnemonic in Step 1 first.", { userInput: true });
+            showFeatureError(treeErrorEl, "Tree", "Enter a valid seed phrase in Step 1 first.", { userInput: true });
             return;
           }
           var passEl = document.getElementById("bip39Pass");
@@ -1952,7 +1954,7 @@
           note.className = "hint";
           note.style.marginTop = "8px";
           note.style.marginBottom = "0";
-          note.textContent = "Read only. The Home is untouched.";
+          note.textContent = "Read only. Seed to address is untouched.";
           learnPathBuilderHost.appendChild(note);
         }
         if (learnPathAccount) {
@@ -2262,14 +2264,11 @@
             learnRenderWalletMismatch(document.getElementById("walletMismatchHost"),
               learnWalletMismatchDemo(mnemonicForDerive, passphrase, context));
 
-            if (segments.length) {
-              var lastSeg = segments[segments.length - 1];
-              var parentPath = "m/" + segments.slice(0, -1).map(function (s) { return s.raw; }).join("/");
-              if (parentPath === "m/") parentPath = "m";
-              var idxVal = lastSeg.value == null ? 0 : lastSeg.value;
-              learnRenderStep4(document.getElementById("learnStep4Live"),
-                learnHardenedComparison(mnemonicForDerive, passphrase, parentPath, idxVal, context));
-            }
+            /* The hardened vs normal comparison only exists on secp256k1.
+             * Always use a Bitcoin path here, even when the main page is set
+             * to a Solana, Sui or Aptos path. */
+            learnRenderStep4(document.getElementById("learnStep4Live"),
+              learnHardenedComparison(mnemonicForDerive, passphrase, "m/84'/0'/0'/0", 0, context));
 
             learnRenderStep5(document.getElementById("learnStep5Live"),
               learnAddressPipeline(mnemonicForDerive, passphrase, context));

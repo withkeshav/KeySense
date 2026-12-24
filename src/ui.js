@@ -118,8 +118,23 @@ function initLearnPath() {
   showStep(0);
 }
 
+function initSecretFields() {
+  document.querySelectorAll("[data-secret-toggle]").forEach(function (button) {
+    const input = document.getElementById(button.getAttribute("data-secret-toggle"));
+    if (!input) return;
+    button.addEventListener("click", function () {
+      const revealed = input.type === "text";
+      input.type = revealed ? "password" : "text";
+      button.textContent = revealed ? "Show" : "Hide";
+      button.setAttribute("aria-pressed", String(!revealed));
+      button.setAttribute("aria-label", revealed ? "Show passphrase" : "Hide passphrase");
+    });
+  });
+}
+
 function initUiBasics() {
   initTheme();
   initTabs();
   initLearnPath();
+  initSecretFields();
 }

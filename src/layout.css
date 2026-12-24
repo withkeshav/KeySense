@@ -145,8 +145,13 @@ body > footer { margin-left: var(--rail-width); border-top: 1px solid var(--bord
 .lesson-check legend { line-height: 1.55; margin-bottom: 18px; }
 .course-answer { display: flex; align-items: center; gap: 14px; padding: 12px; min-height: 48px; margin: 8px 0; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
 .course-answer:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.course-answer.is-correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+.course-answer.is-wrong { border-color: var(--error); }
+.course-answer-tag { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.course-answer.is-correct .course-answer-tag { color: var(--success); border: 1px solid var(--success); }
+.course-answer.is-wrong .course-answer-tag { color: var(--error); border: 1px solid var(--error); }
 .course-answer input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--accent); margin: 0; }
-.course-feedback:not(:empty) { margin-top: 18px; }
+.course-feedback:not(:empty) { margin-top: 18px; font-weight: 600; }
 .course-feedback[data-correct="true"] { color: var(--success); }
 .course-feedback[data-correct="false"] { color: var(--error); }
 .lesson-transfer .hint { margin-top: 14px; }

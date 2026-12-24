@@ -43,14 +43,14 @@
   <meta name="twitter:image:alt" content="KeySense - Wallet Learning and Key Tools">
 
   <link rel="stylesheet" href="./src/viz-tokens.css?v=7fbf9894">
-  <link rel="stylesheet" href="./src/styles.css?v=abc4e44e">
-  <link rel="stylesheet" href="./src/layout.css?v=8c5ee44f">
+  <link rel="stylesheet" href="./src/styles.css?v=22a5d799">
+  <link rel="stylesheet" href="./src/layout.css?v=fb6faec5">
 
   <!-- The site menu is defined once in src/site-nav.js and rendered on this page
        and on every lab page, so all of them show the same groups and items.
        It is loaded first so the menu and the saved theme are in place before
        the heavier libraries below have arrived. -->
-  <script defer src="./src/site-nav.js?v=fade55c7"></script>
+  <script defer src="./src/site-nav.js?v=82019088"></script>
 
   <!-- Libraries are served from this site, not a CDN. That keeps the number of
        parties who can alter key generation down to one, makes the page work with
@@ -79,16 +79,16 @@
   <script defer src="./src/entropy-compare.js?v=21777731"></script>
   <script defer src="./src/learn-visuals.js?v=f9a41535"></script>
   <script defer src="./src/course-content.js?v=22d1b5b6"></script>
-  <script defer src="./src/course.js?v=3930547f"></script>
+  <script defer src="./src/course.js?v=6a731bbc"></script>
   <script defer src="./src/learn-recovery.js?v=ba31dcb1"></script>
   <script defer src="./src/restore-lab.js?v=79f3a52d"></script>
   <script defer src="./src/path-puzzle.js?v=38fec740"></script>
-  <script defer src="./src/learn-live.js?v=1b20374a"></script>
-  <script defer src="./src/path-recovery.js?v=1a39e00a"></script>
+  <script defer src="./src/learn-live.js?v=fd82c913"></script>
+  <script defer src="./src/path-recovery.js?v=52c4fc1e"></script>
   <script defer src="./src/tree-inspector.js?v=c21741ca"></script>
   <script defer src="./src/paper-wallet.js?v=8707864a"></script>
-  <script defer src="./src/ui.js?v=878bfd5e"></script>
-  <script defer src="./src/main.js?v=5849cff5"></script>
+  <script defer src="./src/ui.js?v=3a4610d9"></script>
+  <script defer src="./src/main.js?v=7e924c78"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -116,7 +116,7 @@
       <ul class="nav-fallback">
         <li><a href="./labs/wallet-lab.html">Wallet Lab</a></li>
         <li><a href="./labs/transactions.html">Transaction Lab</a></li>
-        <li><a href="./labs/simulators.html">Protocol Lab</a></li>
+        <li><a href="./labs/simulators.html">Simulators</a></li>
       </ul>
     </nav>
     <div class="sidebar-note"><p class="eyebrow">Learn · inspect · explain</p><p>Understand the rules.<br>Question the result.</p><p class="hint">Public examples only.<br>Never enter a real wallet backup.</p></div>
@@ -132,8 +132,8 @@
     <!-- Sticky seed bar: always visible on scroll, display-only. The seed is the center of everything below.
          Hide masks the phrase so it cannot be read over your shoulder; Clear empties it along with all derived results. -->
     <div class="seed-bar" id="seedBar">
-      <span class="seed-bar-label">Mnemonic</span>
-      <code class="seed-bar-value seed-bar-empty" id="seedBarValue">No mnemonic generated - click Generate on Home</code>
+      <span class="seed-bar-label">Seed phrase</span>
+      <code class="seed-bar-value seed-bar-empty" id="seedBarValue">No seed phrase generated - click Generate on Seed to address</code>
       <div class="seed-bar-actions">
         <button type="button" id="seedBarToggle" class="seed-bar-btn" disabled>Hide</button>
         <button type="button" id="seedBarClear" class="seed-bar-btn" disabled>Clear</button>
@@ -160,17 +160,18 @@
 
       <!-- DERIVE -->
       <div class="tab-content active" data-content="derive" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Home</p><h2>Inspect the path. Check the result.</h2><p>Use disposable examples to explore keys and addresses. All calculations stay in this browser.</p><p class="hint" style="margin-top:8px;">New here? <a href="#" id="homeStartCourse" style="color:var(--accent);font-weight:600;">Start with the Wallet course</a> &middot; <a href="#" id="homeTrustLink" style="color:var(--accent);font-weight:600;">Offline use and verification</a></p></div>
+        <div class="panel-heading"><p class="eyebrow">Seed to address</p><h2>Turn 12 words into an address.</h2><p>Make a practice seed, pick a chain, see the address. All calculations stay in this browser.</p><p class="hint" style="margin-top:8px;">New here? <a href="#" id="homeStartCourse" style="color:var(--accent);font-weight:600;">Start with the Wallet course</a> &middot; <a href="#" id="homeTrustLink" style="color:var(--accent);font-weight:600;">Offline use and verification</a></p></div>
         <div class="card">
           <div class="card-title">
             <span>Step 1: Seed phrase</span>
             <span class="badge">BIP39</span>
-            <label class="dev-mode-toggle" title="Simple: the browser CSPRNG picks the seed. Expert: add your own dice rolls or coin flips to the pool.">
-              <input type="checkbox" id="expertModeToggle" aria-label="Expert mode"> Expert mode
+            <label class="dev-mode-toggle" title="Off: the browser CSPRNG picks the seed. On: add your own dice rolls or coin flips to the pool.">
+              <input type="checkbox" id="expertModeToggle" aria-label="Own randomness"> Own randomness
             </label>
           </div>
-          <label for="mnemonic">Mnemonic (12 to 24 words)</label>
-          <textarea id="mnemonic" placeholder="Click Generate below, or type/paste a BIP39 mnemonic." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+          <p class="hint" id="ownRandomnessHint" style="margin:-6px 0 12px;display:none;">Off: seeds use the browser CSPRNG. On: add your own dice rolls or coin flips. They are mixed with browser randomness by default; Reproducible mode uses your typed input alone.</p>
+          <label for="mnemonic">Seed phrase (12 to 24 words)</label>
+          <textarea id="mnemonic" placeholder="Click Generate below, or type/paste a BIP39 seed phrase." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
           <p class="hint" style="margin-top:6px;"><strong>Never type a real seed here.</strong> Any seed you enter or generate stays in this browser tab and is shown on screen in plain text. Use disposable examples only. For a wallet you actually use, generate and sign on a trusted offline machine.</p>
           <div class="action-buttons" style="margin-top: 12px;">
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;width:100%;">
@@ -202,14 +203,16 @@
             </div>
           </div>
           <div style="margin-top:16px;">
-            <label for="bip39Pass">BIP39 passphrase <span class="label-chip">optional extra passphrase</span></label>
-            <input id="bip39Pass" type="password" placeholder="Leave blank for standard derivation" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:6px;">
-            <p class="hint" style="margin-top:6px;">Same mnemonic + different passphrase → completely different wallet. Any string is valid; there is no wrong passphrase, only wrong <em>remembering</em>. If you lose it, you lose the wallet permanently.</p>
+            <label for="bip39Pass">BIP39 passphrase <span class="label-chip">optional extra password</span></label>
+            <div class="secret-field">
+              <input id="bip39Pass" type="password" placeholder="Leave blank for standard derivation" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              <button type="button" class="secret-toggle" data-secret-toggle="bip39Pass" aria-label="Show passphrase" aria-pressed="false">Show</button>
+            </div>
+            <p class="hint" style="margin-top:6px;">Optional extra password. Change it and you get a different wallet, with no error. Any string is valid; there is no wrong passphrase, only wrong <em>remembering</em>. If you lose it, you lose the wallet permanently.</p>
           </div>
           <div class="warning-box" style="margin-top:12px;">
             <p><strong>Security:</strong> The app does not upload wallet inputs. Browser extensions, copied data and print systems can expose them. Offline use does not make a compromised device safe. Use disposable examples only.</p>
           </div>
-          <p class="hint" style="margin-top:12px;">Off: seeds use the browser CSPRNG. On: add your own dice rolls or coin flips. They are mixed with browser randomness by default; Reproducible mode uses your typed input alone.</p>
 
           <!-- Accordion: Physical entropy lab (your own randomness) - hidden unless Expert mode is on -->
           <div class="acc-wrap" id="entropyAccord" style="display:none;">
@@ -318,7 +321,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Step 2: Presets</div>
+          <div class="card-title">Step 2: Pick a chain or wallet</div>
           <p class="hint" style="margin-bottom:12px;">Don't know which derivation path to use? Just pick any preset that matches your chain. The path is a template you can customize below. To understand what each path segment does, visit the <strong>Key paths</strong> tab or the <strong>Blockchain Guide</strong> tab.</p>
           <div class="preset-grid">
             <button type="button" class="btn-preset" data-preset="eth"><span class="preset-name">Ethereum (MetaMask)</span><span class="preset-path">m/44'/60'/0'/0/0</span></button>
@@ -341,10 +344,10 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Step 3: Custom path</span>
+            <span>Step 3: Optional: change the path</span>
             <span class="badge">BIP44</span>
             <label class="dev-mode-toggle" title="Advanced: free-form paths, XPUB/XPRV, batch derive, extended-key import">
-              <input type="checkbox" id="devModeToggle" aria-label="Expert mode"> Expert mode
+              <input type="checkbox" id="devModeToggle" aria-label="Advanced path tools"> Advanced path tools
             </label>
           </div>
           <!-- Row 1: purpose · coin_type · account -->
@@ -413,7 +416,7 @@
               <div class="dev-out-grid" id="devUtxoAllOut"></div>
             </div>
             <h4>Batch derive (same path, varying index)</h4>
-            <p class="hint" style="margin:0 0 8px;">Varies the <strong>last</strong> path component (address index). Max 50 rows. Uses mnemonic + passphrase + segment fields / custom path base.</p>
+            <p class="hint" style="margin:0 0 8px;">Varies the <strong>last</strong> path component (address index). Max 50 rows. Uses seed phrase + passphrase + segment fields / custom path base.</p>
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:8px;">
               <div>
                 <label for="devBatchFrom">From index</label>
@@ -462,7 +465,7 @@
           <div class="card-title">Step 4: Results</div>
           <div class="output-label" id="addressLabel">Address</div>
           <div class="output-row">
-            <div class="output-value" id="address">Run Derive to generate</div>
+            <div class="output-value" id="address">Pick a chain above to see the address</div>
             <button type="button" id="copyAddressBtn" class="btn-secondary btn-copy" data-copy="address" title="Copy address" disabled style="padding:4px 10px;font-size:11px;">Copy</button>
             <div class="qr-wrap" id="qrHost" title="Address QR"></div>
           </div>
@@ -504,7 +507,7 @@
             <span>Vanity address miner</span>
             <span class="badge">EVM · fully offline</span>
           </div>
-          <p class="hint">Brute-forces random secp256k1 keypairs until an address matches your pattern. Runs on the main thread in small batches - UI stays responsive, works 100% offline (no CDN needed).</p>
+          <p class="hint">Makes random keys until an address matches your letters.</p>
 
           <div style="margin-top:14px;">
             <label id="vanityInputLabel" for="vanityPattern">Prefix to match (e.g. <code style="font-family:var(--mono)">0xcafe</code> - case-insensitive)</label>
@@ -529,7 +532,7 @@
           <div id="vanityDiffHint" class="hint" style="margin-top:8px;"></div>
 
           <div class="action-buttons" style="margin-top:14px;">
-            <button type="button" id="vanityStart" class="btn-primary">Start mining</button>
+            <button type="button" id="vanityStart" class="btn-primary">Start searching</button>
             <button type="button" id="vanityStop" class="btn-danger" disabled>Stop</button>
           </div>
 
@@ -558,7 +561,7 @@
         <div class="danger-zone">
           <h2>Critical security warning - read this</h2>
           <p><strong>Brain wallets are always unsafe for real money.</strong> Attackers precompute hashes of billions of phrases: quotes, lyrics, passwords, Bible verses, Wikipedia sentences. Funds on brain wallets are routinely stolen within hours. Even a "strong" passphrase has far less entropy than 12 random BIP39 words.</p>
-          <p>Use the <strong>Home</strong> tab for real wallets. This tab exists solely to demonstrate cryptographic concepts.</p>
+          <p>Never use this, or any web page, for a real wallet.</p>
         </div>
         <div class="card">
           <div class="card-title">
@@ -579,9 +582,12 @@
           </div>
 
           <div style="margin-top:14px;">
-            <label for="brainBip39Pass">BIP39 passphrase <span class="label-chip">optional "25th word" applied to the derived mnemonic</span></label>
-            <input id="brainBip39Pass" type="password" placeholder="Extra passphrase - leave blank for no extra protection" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:6px;">
-            <p class="hint" style="margin-top:6px;">Adds another layer: the mnemonic is always the same SHA-256 output, but this extra word changes every derived key.</p>
+            <label for="brainBip39Pass">BIP39 passphrase <span class="label-chip">optional "25th word" applied to the derived seed phrase</span></label>
+            <div class="secret-field">
+              <input id="brainBip39Pass" type="password" placeholder="Extra passphrase - leave blank for no extra protection" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+              <button type="button" class="secret-toggle" data-secret-toggle="brainBip39Pass" aria-label="Show passphrase" aria-pressed="false">Show</button>
+            </div>
+            <p class="hint" style="margin-top:6px;">Adds another layer: the seed phrase is always the same SHA-256 output, but this extra word changes every derived key.</p>
           </div>
 
           <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;">
@@ -599,7 +605,7 @@
             <div style="flex:1;min-width:200px;">
               <label for="brainCustomPath">Custom derivation path <span class="label-chip">optional override, empty means fixed paths</span></label>
               <input id="brainCustomPath" type="text" placeholder="m/44'/60'/0'/0/0" autocomplete="off" spellcheck="false" style="margin-top:6px;font-family:var(--mono);font-size:13px;">
-              <p class="hint" style="margin-top:6px;margin-bottom:0;">Optional. When filled, one extra address is derived at this path for comparison. The 5 fixed paths above are always derived unchanged.</p>
+              <p class="hint" style="margin-top:6px;margin-bottom:0;">Optional. When filled, one extra address is derived at this path for comparison. The 5 standard addresses are always shown.</p>
             </div>
             <button type="button" id="brainSyncPathBtn" class="btn-secondary" style="flex-shrink:0;">Sync from account</button>
           </div>
@@ -610,7 +616,7 @@
           <div id="brainError" class="error" style="display:none;margin-top:8px;"></div>
 
           <div id="brainOutput" style="display:none;margin-top:18px;">
-            <div class="output-label">BIP39 mnemonic (24 words - SHA-256 hash of your phrase as entropy)</div>
+            <div class="output-label">BIP39 seed phrase (24 words - SHA-256 hash of your phrase as entropy)</div>
             <div class="output-value" id="brainMnemonic">—</div>
 
             <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
@@ -665,17 +671,17 @@
         <div class="panel-heading"><p class="eyebrow">Reference</p><h2>Different chains. Different rules.</h2><p>Compare formats and supported paths before drawing conclusions from an address.</p></div>
         <div class="card">
           <div class="card-title">What this toolkit does</div>
-          <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Home holds seed and path controls, example printing and the Physical entropy lab. Key paths shows the derivation steps and tree inspector. Advanced practice offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only. Wallet Lab, Transaction Lab and Protocol Lab are linked in the sidebar for transaction and security lessons.</p>
+          <p class="hint" style="margin-bottom: 12px;">KeySense runs locally in your browser and never sends wallet inputs to a server. Seed to address holds seed and path controls, example printing and the Physical entropy lab. Key paths shows the derivation steps and tree inspector. Advanced practice offers limited word and path searches. Every supported chain works offline when the full set of files stays together. Use disposable examples only. Address and Signing Lab, Transaction Lab and Simulators are linked in the sidebar for transaction and security lessons.</p>
           <p class="hint" style="margin-bottom: 0;"><strong>Stack:</strong> <code style="font-family:var(--mono);font-size:0.92em;">ethers v5</code> (BIP32 + UTXO crypto); <code style="font-family:var(--mono);font-size:0.92em;">tweetnacl</code> + inline SLIP-0010 (Solana, Sui, Aptos); <code style="font-family:var(--mono);font-size:0.92em;">qrcode</code>; <code style="font-family:var(--mono);font-size:0.92em;">@noble/hashes</code> (BLAKE2b for Sui, SHA3-256 for Aptos). UTXO chains use zero extra libraries - pure inline Bech32 + ethers primitives. Theme stored in <code style="font-family:var(--mono);font-size:0.92em;">localStorage</code>. All libraries live in <code style="font-family:var(--mono);font-size:0.92em;">src/vendor/</code> and are served from this site. The hosted release may load Cloudflare Web Analytics; downloaded copies do not. To run it air-gapped, clone the repository and open the page with any local server.</p>
         </div>
         <div class="card">
           <div class="card-title">What the main toolkit does not do</div>
-          <p class="hint" style="margin-bottom:0;">The Home and Learn pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./labs/wallet-lab.html" style="color:var(--accent);font-weight:600;">Wallet Lab</a> works offline for address formats and local signing; <a href="./labs/transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./labs/simulators.html" style="color:var(--accent);font-weight:600;">Protocol Lab</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
+          <p class="hint" style="margin-bottom:0;">The Seed to address and Key paths pages compute only. They do not <strong>sign</strong> a transaction, <strong>broadcast</strong> to any network or <strong>hold</strong> funds at any point, and there is nothing here to check a balance against or log into. Separate lab pages teach more of the transaction path: <a href="./labs/wallet-lab.html" style="color:var(--accent);font-weight:600;">Address and Signing Lab</a> works offline for address formats and local signing; <a href="./labs/transactions.html" style="color:var(--accent);font-weight:600;">Transaction Lab</a> reviews and broadcasts only already signed transactions and never accepts a private key; <a href="./labs/simulators.html" style="color:var(--accent);font-weight:600;">Simulators</a> uses dummy data to simulate sweeps, replace-by-fee, atomic swaps and DEX swaps. No page creates or manages a wallet, holds funds or checks balances.</p>
         </div>
         <div class="card" id="trustOffline">
           <div class="card-title">Offline use and trust checks</div>
           <p class="hint">Keep the complete folder together and open <code>index.html</code> in a browser. The page works with the network off, including Solana, Sui and Aptos. The hosted package adds CSP allowances for Cloudflare Web Analytics; Cloudflare can collect visit data only if its zone injects the beacon. Default downloads stay tracker-free.</p>
-          <p class="hint" style="margin-top:8px;">Key paths recomputes official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser with the same code as Home. <a href="#" id="openVerifyFromTrust" style="color:var(--accent);font-weight:600;">Open the live verification checks</a>.</p>
+          <p class="hint" style="margin-top:8px;">Key paths recomputes official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser with the same code as Seed to address. <a href="#" id="openVerifyFromTrust" style="color:var(--accent);font-weight:600;">Open the live verification checks</a>.</p>
           <p class="hint" style="margin-top:8px;"><strong>Randomness:</strong> Simple mode uses the browser CSPRNG. The Physical entropy lab mixes typed dice or coin flips with a fresh browser salt by default. Reproducible mode uses typed input alone. The saved salt field replays a mixed seed from the same rolls and salt.</p>
           <p class="hint" style="margin-top:8px;"><strong>What this page cannot prove:</strong> a compromised device, browser extension or tampered copy can still mislead you. Check the code or hashes and use a trusted device for anything real. See <a href="./SECURITY.md" style="color:var(--accent);font-weight:600;">SECURITY.md</a> and <a href="./PRIVACY.md" style="color:var(--accent);font-weight:600;">PRIVACY.md</a>.</p>
         </div>
@@ -691,7 +697,7 @@
         </div>
         <div class="card">
           <div class="card-title">Blockchain derivation reference</div>
-          <p class="hint" style="margin-bottom:12px;">Click any row to load that preset into the Home and see the real address for the seed you have loaded.</p>
+          <p class="hint" style="margin-bottom:12px;">Click any row to load that preset into Seed to address and see the real address for the seed you have loaded.</p>
           <p class="hint" style="margin-bottom: 16px;">Each row is a common convention. Your wallet might use a different path for recovery - always check its docs.</p>
           <div style="overflow-x:auto;">
           <table class="guide-table">
@@ -699,25 +705,25 @@
               <tr><th>Blockchain</th><th>Derivation path</th><th>Coin type</th><th>Notes</th></tr>
             </thead>
             <tbody>
-              <tr class="guide-row" data-preset="eth" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Ethereum</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>MetaMask, Trust Wallet, most EVM “account 0”</td></tr>
-              <tr class="guide-row" data-preset="btc-native" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Bitcoin (Native SegWit)</strong></td><td><code>m/84'/0'/0'/0/0</code></td><td>0</td><td><code>bc1q…</code> addresses (BIP84)</td></tr>
-              <tr class="guide-row" data-preset="btc-segwit" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Bitcoin (Wrapped SegWit)</strong></td><td><code>m/49'/0'/0'/0/0</code></td><td>0</td><td><code>3…</code> nested SegWit (BIP49)</td></tr>
-              <tr class="guide-row" data-preset="btc-legacy" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Bitcoin (Legacy)</strong></td><td><code>m/44'/0'/0'/0/0</code></td><td>0</td><td><code>1…</code> P2PKH (BIP44)</td></tr>
-              <tr class="guide-row" data-preset="btc-taproot" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Bitcoin (Taproot)</strong></td><td><code>m/86'/0'/0'/0/0</code></td><td>0</td><td><code>bc1p…</code> (BIP86) - experimental on some altcoins</td></tr>
-              <tr class="guide-row" data-preset="solana" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Solana</strong></td><td><code>m/44'/501'/0'/0'</code></td><td>501</td><td>Phantom / Solflare-style; Ed25519 not secp256k1</td></tr>
-              <tr class="guide-row" data-preset="polygon" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Polygon</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
-              <tr class="guide-row" data-preset="bsc" tabindex="0" role="button" title="Load this preset on Home"><td><strong>BSC</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
-              <tr class="guide-row" data-preset="avalanche" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Avalanche C-Chain</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
-              <tr class="guide-row" data-preset="tron" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Tron</strong></td><td><code>m/44'/195'/0'/0/0</code></td><td>195</td><td>TronLink-style; secp256k1, Base58 <code>T…</code> address</td></tr>
+              <tr class="guide-row" data-preset="eth" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Ethereum</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>MetaMask, Trust Wallet, most EVM “account 0”</td></tr>
+              <tr class="guide-row" data-preset="btc-native" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Bitcoin (Native SegWit)</strong></td><td><code>m/84'/0'/0'/0/0</code></td><td>0</td><td><code>bc1q…</code> addresses (BIP84)</td></tr>
+              <tr class="guide-row" data-preset="btc-segwit" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Bitcoin (Wrapped SegWit)</strong></td><td><code>m/49'/0'/0'/0/0</code></td><td>0</td><td><code>3…</code> nested SegWit (BIP49)</td></tr>
+              <tr class="guide-row" data-preset="btc-legacy" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Bitcoin (Legacy)</strong></td><td><code>m/44'/0'/0'/0/0</code></td><td>0</td><td><code>1…</code> P2PKH (BIP44)</td></tr>
+              <tr class="guide-row" data-preset="btc-taproot" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Bitcoin (Taproot)</strong></td><td><code>m/86'/0'/0'/0/0</code></td><td>0</td><td><code>bc1p…</code> (BIP86) - experimental on some altcoins</td></tr>
+              <tr class="guide-row" data-preset="solana" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Solana</strong></td><td><code>m/44'/501'/0'/0'</code></td><td>501</td><td>Phantom / Solflare-style; Ed25519 not secp256k1</td></tr>
+              <tr class="guide-row" data-preset="polygon" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Polygon</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
+              <tr class="guide-row" data-preset="bsc" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>BSC</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
+              <tr class="guide-row" data-preset="avalanche" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Avalanche C-Chain</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
+              <tr class="guide-row" data-preset="tron" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Tron</strong></td><td><code>m/44'/195'/0'/0/0</code></td><td>195</td><td>TronLink-style; secp256k1, Base58 <code>T…</code> address</td></tr>
               <tr><td><strong>Arbitrum</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
               <tr><td><strong>Optimism</strong></td><td><code>m/44'/60'/0'/0/0</code></td><td>60</td><td>Same as Ethereum (EVM)</td></tr>
-              <tr class="guide-row" data-preset="ltc" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Litecoin</strong></td><td><code>m/44'/2'/0'/0/0</code></td><td>2</td><td>Legacy; use purpose 84/49 for SegWit-style LTC</td></tr>
-              <tr class="guide-row" data-preset="doge" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Dogecoin</strong></td><td><code>m/44'/3'/0'/0/0</code></td><td>3</td><td>Legacy-style; SegWit less universal on DOGE</td></tr>
+              <tr class="guide-row" data-preset="ltc" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Litecoin</strong></td><td><code>m/44'/2'/0'/0/0</code></td><td>2</td><td>Legacy; use purpose 84/49 for SegWit-style LTC</td></tr>
+              <tr class="guide-row" data-preset="doge" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Dogecoin</strong></td><td><code>m/44'/3'/0'/0/0</code></td><td>3</td><td>Legacy-style; SegWit less universal on DOGE</td></tr>
               <tr><td><strong>Bitcoin Cash</strong></td><td><code>m/44'/145'/0'/0/0</code></td><td>145</td><td>Not modeled in this tool - would need BCH params</td></tr>
               <tr><td><strong>Cardano</strong></td><td><code>m/1852'/1815'/0'/0/0</code></td><td>1815</td><td>CIP-1852; different from BIP44-only wallets</td></tr>
-              <tr class="guide-row" data-preset="cosmos" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Cosmos</strong></td><td><code>m/44'/118'/0'/0/0</code></td><td>118</td><td>secp256k1 + Bech32 with <code>cosmos</code> HRP (Keplr-style)</td></tr>
-              <tr class="guide-row" data-preset="sui" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Sui</strong></td><td><code>m/44'/784'/0'/0'</code></td><td>784</td><td>Ed25519 (SLIP-0010); address = 0x + BLAKE2b-256(0x00 || pubkey), not the pubkey itself</td></tr>
-              <tr class="guide-row" data-preset="aptos" tabindex="0" role="button" title="Load this preset on Home"><td><strong>Aptos</strong></td><td><code>m/44'/637'/0'/0'</code></td><td>637</td><td>Ed25519 (SLIP-0010); legacy address (SDK default) = 0x + SHA3-256(pubkey || 0x00). SingleKey accounts from the same seed use a different address. SHA3-256, not Keccak-256</td></tr>
+              <tr class="guide-row" data-preset="cosmos" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Cosmos</strong></td><td><code>m/44'/118'/0'/0/0</code></td><td>118</td><td>secp256k1 + Bech32 with <code>cosmos</code> HRP (Keplr-style)</td></tr>
+              <tr class="guide-row" data-preset="sui" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Sui</strong></td><td><code>m/44'/784'/0'/0'</code></td><td>784</td><td>Ed25519 (SLIP-0010); address = 0x + BLAKE2b-256(0x00 || pubkey), not the pubkey itself</td></tr>
+              <tr class="guide-row" data-preset="aptos" tabindex="0" role="button" title="Load this preset in Seed to address"><td><strong>Aptos</strong></td><td><code>m/44'/637'/0'/0'</code></td><td>637</td><td>Ed25519 (SLIP-0010); legacy address (SDK default) = 0x + SHA3-256(pubkey || 0x00). SingleKey accounts from the same seed use a different address. SHA3-256, not Keccak-256</td></tr>
             </tbody>
           </table>
         </div>
@@ -805,10 +811,10 @@ BIP39 Checksum (4-8 bits)
 Split into 11-bit chunks - each maps to a word from the 2048-word list
     |
     v
-Mnemonic phrase (12 or 24 words)
+Seed phrase (12 or 24 words)
     |
     v
-PBKDF2(mnemonic, passphrase, 2048 rounds) - 512-bit seed
+PBKDF2(seed phrase, passphrase, 2048 rounds) - 512-bit seed
               </code>
             </div>
 
@@ -837,7 +843,7 @@ PBKDF2(mnemonic, passphrase, 2048 rounds) - 512-bit seed
               <summary>Go deeper: where the randomness comes from, and why dice still matter</summary>
               <div class="warning-box" style="margin-top:10px;">
                 <p>By default this tool uses the browser CSPRNG. It is a thin wrapper over the operating system. The system seeds itself from hardware noise, such as thermal noise in the CPU and interrupt timing.</p>
-                <p style="margin-top:8px;">To add your own source, open the <a href="#" id="learnOpenEntropy" style="color:var(--accent);font-weight:600;">Physical entropy lab</a> on Home with Expert mode on. It mixes dice rolls or coin flips with browser randomness by default. Reproducible mode uses the SHA-256 hash of your input alone. Real dice add a source outside your machine, so malware on it cannot predict them. The simulate buttons use the browser CSPRNG, so real throws are what count.</p>
+                <p style="margin-top:8px;">To add your own source, open the <a href="#" id="learnOpenEntropy" style="color:var(--accent);font-weight:600;">Physical entropy lab</a> in Seed to address with Own randomness on. It mixes dice rolls or coin flips with browser randomness by default. Reproducible mode uses the SHA-256 hash of your input alone. Real dice add a source outside your machine, so malware on it cannot predict them. The simulate buttons use the browser CSPRNG, so real throws are what count.</p>
               </div>
             </details>
 
@@ -967,13 +973,13 @@ Child keys: CKD(parent, index) - child private key + child chain code
               <div class="learn-segment"><span class="learn-seg-label">index</span> <span class="learn-seg-desc">The nth address in this chain. Most wallets increment this for each new address</span></div>
             </div>
             <div style="margin-top:16px;padding:14px;background:var(--code-bg);border-radius:var(--radius-sm);border:1px solid var(--border);">
-              <div class="card-title" style="font-size:12px;margin-bottom:8px;">With your current path (Home, Step 3)</div>
+              <div class="card-title" style="font-size:12px;margin-bottom:8px;">With your current path (Seed to address, Step 3)</div>
               <div id="learnStep3Live"></div>
             </div>
 
             <div style="margin-top:14px;padding:14px;background:var(--code-bg);border-radius:var(--radius-sm);border:1px solid var(--border);">
               <div class="card-title" style="font-size:12px;margin-bottom:6px;">Try it: move account and index</div>
-              <p class="hint" style="margin-bottom:10px;">Read only preview. Moving these sliders never changes the Home. It shows how the account and index segments reshape a Bitcoin path.</p>
+              <p class="hint" style="margin-bottom:10px;">Read only preview. Moving these sliders never changes Seed to address. It shows how the account and index segments reshape a Bitcoin path.</p>
               <label for="learnPathAccount" style="font-size:11px;">Account: <span id="learnPathAccountLabel">0</span></label>
               <input id="learnPathAccount" type="range" min="0" max="9" step="1" value="0" style="width:100%;margin-top:6px;" aria-label="Preview account segment">
               <label for="learnPathIndex" style="font-size:11px;margin-top:10px;">Address index: <span id="learnPathIndexLabel">0</span></label>
@@ -989,7 +995,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
                 <button type="button" class="btn-secondary" id="learnTryLegacyBtn">Try m/44'/0'/0'/0/0 in Derive</button>
                 <button type="button" class="btn-secondary" id="learnTryNativeBtn">Try m/84'/0'/0'/0/0 in Derive</button>
               </div>
-              <p class="hint" style="margin-top:8px;margin-bottom:0;">Each button loads one path into the Home using the same presets as Step 2 there. Click one, note the address, then click the other.</p>
+              <p class="hint" style="margin-top:8px;margin-bottom:0;">Each button loads one path into Seed to address using the same presets as Step 2 there. Click one, note the address, then click the other.</p>
             </div>
 
             <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--border);">
@@ -1267,7 +1273,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         <!-- 3g: live self-verification against official BIP vectors -->
         <div class="card" id="verifyCard">
           <div class="card-title">This page verifies itself</div>
-          <p class="hint" style="margin-bottom:12px;">Trust nothing, including this tool. The checks below recompute the official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser, with the same code the Home uses. Every row must read PASS. A FAIL means this copy of the page is broken or has been tampered with. Do not use it. Download it again from the official repository.</p>
+          <p class="hint" style="margin-bottom:12px;">Trust nothing, including this tool. The checks below recompute the official BIP39, BIP32, BIP44 and BIP84 test vectors in your browser, with the same code Seed to address uses. Every row must read PASS. A FAIL means this copy of the page is broken or has been tampered with. Do not use it. Download it again from the official repository.</p>
           <div id="learnVerifyHost"></div>
         </div>
 
@@ -1361,7 +1367,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
             <dt>Entropy</dt><dd>The actual random data behind a seed. Everything else - words, keys, addresses - is derived from it. Its length in bits is the real strength of a wallet.</dd>
             <dt>Checksum</dt><dd>A few extra bits computed from the entropy and appended before encoding, so that typos produce an invalid phrase instead of a different valid-looking wallet.</dd>
             <dt>Mnemonic</dt><dd>The technical BIP39 name for the 12-24 word seed phrase: a human-writable encoding of entropy plus checksum, one word per 11 bits.</dd>
-            <dt>BIP39 seed</dt><dd>Not the words themselves. The 512-bit value PBKDF2 produces from the mnemonic plus passphrase; the root of all keys.</dd>
+            <dt>BIP39 seed</dt><dd>Not the words themselves. The 512-bit value PBKDF2 produces from the seed phrase plus passphrase; the root of all keys.</dd>
             <dt>Master key / chain code</dt><dd>The two halves of HMAC-SHA512 at the root: the first private key, and the entropy used to derive children deterministically.</dd>
             <dt>xprv / xpub</dt><dd>Serialized extended keys: a key plus its chain code. An xpub alone can derive child addresses but no private keys.</dd>
             <dt>Hardened (')</dt><dd>A derivation step that needs the parent private key. It cannot be computed from an xpub, which is why account levels are hardened.</dd>
@@ -1387,7 +1393,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         <!-- 3h: wordlist explorer -->
         <div class="card">
           <div class="card-title">Wordlist explorer</div>
-          <p class="hint" style="margin-bottom:12px;">The 2048 words in the selected BIP39 language. Change Language on Home to see another list. Type to search - the uniqueness of the first four characters is checked live below.</p>
+          <p class="hint" style="margin-bottom:12px;">The 2048 words in the selected BIP39 language. Change Language in Seed to address to see another list. Type to search - the uniqueness of the first four characters is checked live below.</p>
           <label for="wordlistSearch" style="font-size:11px;">Search the wordlist</label>
           <input id="wordlistSearch" type="text" autocomplete="off" spellcheck="false" placeholder="aband..." style="margin-top:6px;margin-bottom:12px;font-family:var(--mono);font-size:13px;max-width:260px;">
           <div id="wordlistExplorerHost"></div>
@@ -1396,7 +1402,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
         <!-- HD Derivation Tree Inspector -->
         <div class="card">
           <div class="card-title">HD derivation tree inspector</div>
-          <p class="hint" style="margin-bottom:12px;">Step 1: click <strong>Build tree from current seed</strong> below (uses the mnemonic from the Home). Step 2: the root and its first branches appear. Click any node to derive its keys; click a branch node again to expand or collapse its children.</p>
+          <p class="hint" style="margin-bottom:12px;">Step 1: click <strong>Build tree from current seed</strong> below (uses the seed phrase from Seed to address). Step 2: the root and its first branches appear. Click any node to derive its keys; click a branch node again to expand or collapse its children.</p>
           <div class="action-buttons" style="margin-bottom:12px;">
             <button type="button" id="treeBuildBtn" class="btn-primary">Build tree from current seed</button>
           </div>
@@ -1417,26 +1423,26 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <ul class="list-plain">
             <li><strong style="color:var(--accent);">Visualize the tree</strong> - click "Build tree from current seed" above to see every derivation branch and click nodes to derive keys.</li>
             <li><strong style="color:var(--accent);">Find a lost path</strong> - on the Advanced practice tab, use "Path recovery" to scan 12 common wallet paths and match a known address back to its derivation.</li>
-            <li><strong style="color:var(--accent);">Bring your own entropy</strong> - on Home, enable Expert mode to open "Physical entropy lab". There you type your own dice rolls, so the seed does not depend on your computer alone.</li>
+            <li><strong style="color:var(--accent);">Bring your own entropy</strong> - in Seed to address, turn on Own randomness to open "Physical entropy lab". There you type your own dice rolls, so the seed does not depend on your computer alone.</li>
           </ul>
         </div>
       </div>
 
       <!-- ADVANCED PRACTICE -->
       <div class="tab-content" data-content="experiments" role="tabpanel">
-        <div class="panel-heading"><p class="eyebrow">Advanced practice</p><h2>Investigate with clear limits.</h2><p>Study candidates and common paths. These helpers are not a full wallet recovery service.</p></div>
+        <div class="panel-heading"><p class="eyebrow">Advanced practice</p><h2>Practise wallet recovery</h2><p>Study candidates and common paths. These helpers are not a full wallet recovery service.</p></div>
         <div class="warning-box" style="margin-bottom:16px;">
-          <p><strong>Advanced practice, disposable examples only.</strong> The typo, missing-word and path helpers use the words and passphrase from Home. The restore practice cards use a fixed public phrase instead. None of these helpers checks balances, proves ownership or guarantees recovery. Never enter a real wallet backup. No accounts, scores or saved progress.</p>
+          <p><strong>Advanced practice, disposable examples only.</strong> The typo, missing-word and path helpers use the words and passphrase from Seed to address. The restore practice cards use a fixed public phrase instead. None of these helpers checks balances, proves ownership or guarantees recovery. Never enter a real wallet backup. No accounts, scores or saved progress.</p>
         </div>
 
         <!-- Mnemonic diagnostics -->
         <div class="card">
           <div class="card-title">Explore seed typos and missing words</div>
-          <p class="hint" style="margin-bottom:12px;">Study typo suggestions and possible last words using a disposable phrase in Home. A candidate that passes the checksum is not proof of the original wallet.</p>
+          <p class="hint" style="margin-bottom:12px;">Study typo suggestions and possible last words using a disposable phrase in Seed to address. The 12th word finder uses the first 11 words; the 24th word finder uses the first 23 words. Many endings can pass the checksum, so a match is not proof of the original wallet.</p>
           <div class="action-buttons" style="margin-top:6px;">
             <button type="button" id="typoCheckBtn" class="btn-secondary">Check &amp; suggest fixes</button>
-            <button type="button" id="find12thBtn" class="btn-secondary">Find 12th word</button>
-            <button type="button" id="find24thBtn" class="btn-secondary">Find 24th word</button>
+            <button type="button" id="find12thBtn" class="btn-secondary">List possible 12th words (first 11 words)</button>
+            <button type="button" id="find24thBtn" class="btn-secondary">List possible 24th words (first 23 words)</button>
           </div>
           <div id="typoSuggestOut" style="margin-top:10px;display:none;"></div>
           <div id="wordFinderOut" style="margin-top:10px;display:none;"></div>
@@ -1448,7 +1454,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
           <p class="hint" style="margin-bottom:12px;">Compare an expected public address against 12 listed wallet paths. The search is limited: it does not scan every account or address index. No match does not prove the words are wrong.</p>
           <label for="recoveryTarget">Expected public example address</label>
           <input id="recoveryTarget" type="text" placeholder="0x... / bc1q... / T... / cosmos..." autocomplete="off" style="margin-top:6px;">
-          <p class="hint" style="margin-top:6px;">Uses the example words and BIP39 passphrase from Home. It makes no blockchain request.</p>
+          <p class="hint" style="margin-top:6px;">Uses the example words and BIP39 passphrase from Seed to address. It makes no blockchain request.</p>
           <div class="action-buttons" style="margin-top:10px;">
             <button type="button" id="recoveryScanBtn" class="btn-secondary">Scan paths</button>
           </div>
@@ -1499,7 +1505,7 @@ Child keys: CKD(parent, index) - child private key + child chain code
             <button type="button" id="testRestoreRun" class="btn-secondary">Restore and compare</button>
           </div>
           <div id="testRestoreOut" style="margin-top:12px;"></div>
-          <p class="hint" style="margin-top:12px;">An address match is an identity check. It shows the same public keys were rebuilt. Spend control is separate: it depends on who holds the signing key and which rules apply. The separate Wallet Lab can sign locally on an offline page, and the Transaction Lab can broadcast an already signed transaction only when you choose. KeySense does not check balances or create wallets.</p>
+          <p class="hint" style="margin-top:12px;">An address match is an identity check. It shows the same public keys were rebuilt. Spend control is separate: it depends on who holds the signing key and which rules apply. The separate Address and Signing Lab can sign locally on an offline page, and the Transaction Lab can broadcast an already signed transaction only when you choose. KeySense does not check balances or create wallets.</p>
           <p class="warning-box">Never test a live seed in a website. Use the wallet's own restore flow on a trusted device, and use public examples here.</p>
         </div>
 

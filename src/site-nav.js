@@ -39,7 +39,7 @@
    * own document, and its id matches data-lab-page on that page. Lab pages
    * live in labs/; index.html and the lab pages share this one menu. */
   var ITEMS = [
-    { id: 'derive', label: 'Home', group: 'tools', hash: 'home' },
+    { id: 'derive', label: 'Seed to address', group: 'tools', hash: 'home' },
     { id: 'learn', label: 'Key paths', group: 'tools', hash: 'key-paths' },
     { id: 'experiments', label: 'Advanced practice', group: 'tools', hash: 'advanced-practice' },
     { id: 'course', label: 'Wallet course', group: 'learning', hash: 'wallet-course' },
@@ -48,7 +48,7 @@
     { id: 'brain', label: 'Brain Wallet Lab', group: 'labs', hash: 'brain' },
     { id: 'wallet', label: 'Wallet Lab', group: 'labs', page: 'labs/wallet-lab.html' },
     { id: 'transactions', label: 'Transaction Lab', group: 'labs', page: 'labs/transactions.html' },
-    { id: 'simulators', label: 'Protocol Lab', group: 'labs', page: 'labs/simulators.html' }
+    { id: 'simulators', label: 'Simulators', group: 'labs', page: 'labs/simulators.html' }
   ];
   ITEMS.forEach(function (item) {
     item.href = item.hash ? './index.html#' + item.hash : './' + item.page;

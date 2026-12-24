@@ -210,7 +210,7 @@ function learnRenderStep1(hostEl, breakdown) {
     note.className = "hint";
     note.style.marginBottom = "8px";
     note.textContent = "No valid seed is loaded, or the checksum failed. This box uses the " +
-      "standard public test phrase instead. Generate a seed on Home, or fix the " +
+      "standard public test phrase instead. Generate a seed in Seed to address, or fix the " +
       "checksum below, to see your own.";
     hostEl.appendChild(note);
   }
@@ -827,7 +827,7 @@ function learnRenderWalletMismatch(hostEl, demo) {
   note.style.marginBottom = "0";
   note.textContent = "Send BTC to the first address, restore the same words in a wallet defaulting to " +
     "the second, and it will show a zero balance. The funds are not lost. They are one purpose byte away, " +
-    "recoverable by entering the correct path or trying the other preset on Home.";
+    "recoverable by entering the correct path or trying the other preset in Seed to address.";
   hostEl.appendChild(note);
 }
 
@@ -1227,20 +1227,43 @@ function learnDiagramWordsToBits(host, breakdown) {
   var words = breakdown.words;
   var first = words[0];
   var last = words[words.length - 1];
-  /* The size comes back from the row, so the boxes and the canvas cannot
-   * disagree. Four boxes and three gaps is 792 wide, and it says so itself. */
-  var row = V.flow({ nodes: [
+  /* A vertical flow stays readable on a phone and never needs sideways swiping.
+   * The boxes and gaps are laid out one per line, so the canvas cannot clip a
+   * box at the right edge. */
+  var nodeW = 280;
+  var nodeH = 52;
+  var gap = 30;
+  var top = 12;
+  var left = 10;
+  var nodes = [
     { label: first.word, sub: "word 1", role: "secret" },
     { label: first.binary || "?", sub: "its 11-bit index", role: "hashed", arrow: { role: "secret", label: "11 bits" } },
     { label: last.word, sub: "the last word", role: "secret", arrow: { role: "hashed" } },
     { label: (11 - breakdown.checksumBits) + " + " + breakdown.checksumBits + " bits",
       sub: "entropy then checksum", role: "address", arrow: { role: "secret", label: "split" } }
-  ] });
+  ];
+  var children = [];
+  nodes.forEach(function (n, i) {
+    var y = top + i * (nodeH + gap);
+    if (i > 0) {
+      var a = n.arrow || {};
+      children.push(V.arrow({
+        from: [left + nodeW / 2, y - gap],
+        to: [left + nodeW / 2, y],
+        role: a.role || n.role,
+        label: a.label,
+        dashed: a.dashed,
+        noMarker: a.noMarker
+      }));
+    }
+    children.push(V.box({ x: left, y: y, w: nodeW, h: nodeH, label: n.label, sub: n.sub, role: n.role }));
+  });
+  var height = top + nodes.length * nodeH + (nodes.length - 1) * gap + 18;
   learnDiagramHost(host,
     "Your own words: " + breakdown.entropyBits + " bits of entropy plus a " + breakdown.checksumBits +
     " bit checksum, which is why " + breakdown.wordCount + " words carry " + (breakdown.wordCount * 11) +
     " bits of information in total.",
-    V.diagram({ width: row.width, height: row.height, ariaLabel: "Words become 11 bit numbers, and the last word carries the checksum", children: row.children }));
+    V.diagram({ width: 300, height: height, ariaLabel: "Words become 11 bit numbers, and the last word carries the checksum", children: children }));
 }
 
 /* Step 1: how many guesses each way of making a phrase needs. */
@@ -1331,7 +1354,7 @@ function learnDiagramAddressPipeline(host, pipe) {
     var g = V.group({ x: 0, y: y, w: 700, h: 74, title: label, children: [] });
     var x = 14;
     boxes.forEach(function (b, i) {
-      g.appendChild(V.box({ x: x, y: y + 20, w: 150, h: 44, label: b, sub: b.sub, role: b.role }));
+      g.appendChild(V.box({ x: x, y: y + 20, w: 150, h: 44, label: b.label, sub: b.sub, role: b.role }));
       if (i < boxes.length - 1) g.appendChild(V.arrow({ from: [x + 150, y + 42], to: [x + 172, y + 42], role: b.role, label: b.how }));
       x += 172;
     });
@@ -1376,7 +1399,7 @@ function learnDiagramFormats(host) {
     })
   })];
   learnDiagramHost(host,
-    "The format only changes how the address is written. All four come from the same underlying key, and the box above shows the real ones for your seed.",
+    "The format only changes how this Bitcoin key's address is written. One seed gives a different key per chain; the grid below shows the real addresses for your seed.",
     V.diagram({ width: 710, height: 106, ariaLabel: "Four Bitcoin address formats from one key", children: children }));
 }
 
@@ -1397,11 +1420,11 @@ function learnRenderDiagrams(opts) {
     learnDiagramRandomnessChart("vizStep1Chart", breakdown);
     learnDiagramSeedSplit("vizStep2", learnMasterKeyBreakdown(opts.mnemonic, opts.passphrase, context));
     learnDiagramPathLadder("vizStep3", opts.path);
-    if (opts.path) {
-      var segs = learnPathSegments(opts.path);
-      var parentPath = "m/" + segs.slice(0, -1).map(function (s) { return s.raw; }).join("/");
-      learnDiagramHardenedBranch("vizStep4", learnHardenedComparison(opts.mnemonic, opts.passphrase, parentPath, 0, context), parentPath);
-    }
+    /* The hardened vs normal demo is only meaningful on a secp256k1 path.
+     * Keep the illustrative path fixed even when the main page is set to a
+     * Solana, Sui or Aptos path. */
+    var hardenedParent = "m/84'/0'/0'/0";
+    learnDiagramHardenedBranch("vizStep4", learnHardenedComparison(opts.mnemonic, opts.passphrase, hardenedParent, 0, context), hardenedParent);
     learnDiagramAddressPipeline("vizStep5", learnAddressPipeline(opts.mnemonic, opts.passphrase, context));
     learnDiagramFormats("vizStep6");
   } catch (e) {

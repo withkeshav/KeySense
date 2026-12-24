@@ -17,17 +17,17 @@ const nav = ctx.KeySenseNav;
 const plain = value => JSON.parse(JSON.stringify(value));
 assert.ok(nav, "site-nav exposes KeySenseNav");
 
-assert.strictEqual(nav.DEFAULT_VIEW, "derive", "default view is Home");
+assert.strictEqual(nav.DEFAULT_VIEW, "derive", "default view is Seed to address");
 assert.deepStrictEqual(plain(nav.groups()).map(g => g.label), ["Tools", "Learning", "Labs"], "group labels and order");
 const items = plain(nav.items());
 assert.deepStrictEqual(
   items.map(item => item.label),
-  ["Home", "Key paths", "Advanced practice", "Wallet course", "Blockchain guide", "Vanity Lab", "Brain Wallet Lab", "Wallet Lab", "Transaction Lab", "Protocol Lab"],
+  ["Seed to address", "Key paths", "Advanced practice", "Wallet course", "Blockchain guide", "Vanity Lab", "Brain Wallet Lab", "Wallet Lab", "Transaction Lab", "Simulators"],
   "menu labels and order"
 );
 assert.deepStrictEqual(
   items.filter(item => item.group === "tools").map(item => item.label),
-  ["Home", "Key paths", "Advanced practice"],
+  ["Seed to address", "Key paths", "Advanced practice"],
   "Tools group"
 );
 assert.deepStrictEqual(
@@ -37,7 +37,7 @@ assert.deepStrictEqual(
 );
 assert.deepStrictEqual(
   items.filter(item => item.group === "labs").map(item => item.label),
-  ["Vanity Lab", "Brain Wallet Lab", "Wallet Lab", "Transaction Lab", "Protocol Lab"],
+  ["Vanity Lab", "Brain Wallet Lab", "Wallet Lab", "Transaction Lab", "Simulators"],
   "Labs group includes Vanity Lab and Brain Wallet Lab"
 );
 assert.strictEqual(nav.groupOf("vanity"), "labs", "Vanity Lab is a lab");
@@ -68,8 +68,8 @@ assert.strictEqual(nav.hrefFor("wallet", "wallet"), "./wallet-lab.html", "lab si
 assert.strictEqual(nav.hrefFor("transactions", "wallet"), "./transactions.html", "lab sibling Transaction link");
 assert.strictEqual(nav.hrefFor("derive", "index"), "./index.html#home", "index hash link from index");
 assert.strictEqual(nav.hrefFor("derive", "wallet"), "../index.html#home", "index hash link from lab page");
-assert.strictEqual(nav.tabForHash(""), "derive", "empty hash opens Home");
-assert.strictEqual(nav.tabForHash("#"), "derive", "bare hash opens Home");
+assert.strictEqual(nav.tabForHash(""), "derive", "empty hash opens Seed to address");
+assert.strictEqual(nav.tabForHash("#"), "derive", "bare hash opens Seed to address");
 assert.strictEqual(nav.tabForHash("#mainContent"), "", "unknown anchor leaves view alone");
 assert.strictEqual(nav.tabForHash("#vanity"), "vanity", "deep link opens Vanity Lab");
 assert.strictEqual(nav.tabForHash("#brain"), "brain", "deep link opens Brain Wallet Lab");
@@ -78,6 +78,6 @@ assert.strictEqual(nav.groupOf("missing"), "", "unknown group returns empty");
 
 const copy = nav.items();
 copy[0].label = "Changed";
-assert.strictEqual(nav.item("derive").label, "Home", "callers receive copies, not shared state");
+assert.strictEqual(nav.item("derive").label, "Seed to address", "callers receive copies, not shared state");
 
 console.log("nav tests passed: 1");
